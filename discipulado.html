@@ -3,124 +3,628 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Discipulado | Iglesia Familias de Paz</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Escuela de Discipulado 2027 | Iglesia Familias de Paz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
   <style>
-    .portal-body { background-color: var(--bg-main); min-height: 100vh; display: flex; flex-direction: column; }
-    .portal-header { background: #FFFFFF; border-bottom: 1px solid var(--border-light); padding: 16px 0; }
-    .auth-card { background: white; max-width: 420px; margin: 80px auto; padding: 40px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); }
-    .form-group { margin-bottom: 20px; text-align: left; }
-    .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; }
-    .form-group input { width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-light); font-size: 1rem; }
-    .form-group input:focus { border-color: var(--accent-orange); outline: none; }
-    .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-top: 30px; }
-    .class-card { background: white; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 24px; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); }
-    .video-container { position: relative; padding-bottom: 56.25%; height: 0; }
-    .video-container iframe { position: absolute; top:0; left:0; width:100%; height:100%; border:none; }
-    .class-content { padding: 24px; }
-    .grade-badge { font-size: 1.5rem; font-weight: 800; color: var(--accent-orange); }
+    :root {
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --navy: #0F172A;
+      --navy-soft: #1E293B;
+      --gold: #F59E0B;
+      --gold-deep: #D97706;
+      --gold-soft: #FEF3C7;
+      --sky: #0284C7;
+      --sky-soft: #E0F2FE;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.14);
+    }
 
-    .portal-header-flex { display: flex; justify-content: space-between; align-items: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    @media (max-width: 768px) {
-      .portal-header-flex { flex-direction: column; gap: 15px; text-align: center; }
-      #userHeaderActions { flex-direction: column; align-items: center; gap: 8px; margin-top: 5px; }
-      #userHeaderActions span { margin-right: 0 !important; margin-bottom: 6px; }
-      .dashboard-grid { grid-template-columns: 1fr; gap: 20px; }
-      .auth-card { margin: 40px auto; padding: 24px 16px; }
+    /* Sticky Glass Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      width: 94%;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+    .brand img {
+      height: 76px;
+      width: auto;
+      object-fit: contain;
+    }
+    .brand-title { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; display: block; }
+    .brand-sub { font-size: 0.85rem; color: var(--gold-deep); font-weight: 700; display: block; }
+
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(245, 158, 11, 0.36); }
+    .btn-live {
+      background: linear-gradient(135deg, #0EA5E9, #0284C7);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+    }
+    .btn-live:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--navy); background: #F8FAFC; }
+
+    .container {
+      width: 94%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 18px 64px 18px;
+      flex: 1;
+    }
+
+    /* Modern Login View */
+    .login-shell {
+      max-width: 440px;
+      margin: 48px auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-logo {
+      height: 112px;
+      width: auto;
+      margin: 0 auto 18px auto;
+      display: block;
+      border-radius: 14px;
+    }
+    .login-shell h1 { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; letter-spacing: -0.02em; }
+    .login-shell p { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
+    .field { text-align: left; margin-bottom: 16px; position: relative; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+    .field input:focus { outline: none; border-color: var(--gold); background: #FFFFFF; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14); }
+    .eye-toggle { position: absolute; right: 14px; top: 38px; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+
+    /* Hero Student Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #172554 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-left { display: flex; align-items: center; gap: 20px; position: relative; z-index: 2; }
+    .avatar-ring { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+    .avatar-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: linear-gradient(135deg, #334155, #1E293B);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-cam {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #0F172A;
+      border: 2.5px solid #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease;
+    }
+    .avatar-cam:hover { transform: scale(1.1); }
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .hero-left h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .photo-mini-actions { display: flex; gap: 12px; margin-top: 4px; }
+    .photo-mini-btn {
+      background: none;
+      border: none;
+      color: #CBD5E1;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline;
+    }
+    .photo-mini-btn:hover { color: #FCD34D; }
+
+    /* Interactive Metric Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+    .metric-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #CBD5E1; }
+    .metric-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric-value { font-size: 1.7rem; font-weight: 800; margin: 4px 0 6px 0; letter-spacing: -0.02em; }
+    .metric-detail-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .metric-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    /* Main Content Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.9fr 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+    .section-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+    }
+    .class-card:hover { box-shadow: var(--shadow-md); }
+    .video-box { position: relative; padding-bottom: 56.25%; height: 0; background: #0F172A; }
+    .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .class-body { padding: 22px 24px; }
+    .class-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .num-badge {
+      background: var(--navy);
+      color: #FCD34D;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .nivel-tag { font-size: 0.76rem; font-weight: 700; color: var(--gold-deep); text-transform: uppercase; letter-spacing: 0.04em; }
+    .class-body h3 { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .class-body p { font-size: 0.92rem; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .class-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Side Grades Card */
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grade-item { padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .grade-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(6px);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 600px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-tabs { display: flex; background: #F1F5F9; padding: 6px; gap: 6px; }
+    .modal-tab {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .modal-tab.active { background: #FFFFFF; color: var(--navy); box-shadow: var(--shadow-sm); }
+    .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+    .att-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #F8FAFC;
+    }
+    .pill-status { font-size: 0.76rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+    .pill-status.presente { background: var(--green-soft); color: var(--green); }
+    .pill-status.ausente { background: var(--red-soft); color: var(--red); }
+    .pill-status.sin-registro { background: #E2E8F0; color: #475569; }
+
+    @media (max-width: 820px) {
+      .metrics-grid, .content-grid { grid-template-columns: 1fr; }
+      .hero-banner { padding: 22px 20px; }
+      .topbar-inner { padding: 10px 16px; }
+      .container { padding: 20px 16px 48px 16px; }
     }
   </style>
 </head>
-<body class="portal-body">
-
-  <header class="portal-header">
-    <div class="container portal-header-flex">
-      <a href="/" class="logo-link">
-        <div class="logo-icon"><i class="ri-book-open-line"></i></div>
-        <div class="logo-text">
-          <span class="logo-title">DISCIPULADO IFDP</span>
-          <span class="logo-subtitle">Portal del Estudiante</span>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <img src="/images/logos-2027/logo-2027-color.png" alt="Iglesia Familias de Paz 2027">
+        <div>
+          <span class="brand-title">Escuela de Discipulado</span>
+          <span class="brand-sub">Iglesia Familias de Paz · Edición 2027</span>
         </div>
       </a>
-      <div id="userHeaderActions" style="display: none;">
-        <span id="welcomeUserName" style="font-weight: 600; margin-right: 15px;"></span>
-        <button onclick="logout()" class="btn btn-outline" style="padding: 8px 18px; font-size: 0.85rem;"><i class="ri-logout-box-r-line"></i> Salir</button>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-ghost" style="padding:10px 18px; font-size:0.9rem;"><i class="ri-arrow-left-line"></i> Volver al Inicio</a>
+        <div id="userHeaderActions" style="display:none; align-items:center; gap:12px;">
+          <span id="welcomeUserName" style="font-weight:700; font-size:0.92rem; color:var(--navy);"></span>
+          <button onclick="logout()" class="btn btn-ghost" style="padding:10px 18px; font-size:0.9rem;"><i class="ri-logout-box-r-line"></i> Salir</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container" style="flex: 1; padding: 40px 0;">
-    
-    <!-- LOGIN FORM -->
-    <div id="loginView" class="auth-card">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <div class="logo-icon" style="margin: 0 auto 15px auto;"><i class="ri-user-shared-line"></i></div>
-        <h2>Acceso Estudiantes</h2>
-        <p style="font-size: 0.9rem; color: var(--text-secondary);">Ingresa con tus credenciales de discipulado.</p>
-      </div>
+  <main class="container">
+    <!-- LOGIN -->
+    <div id="loginView" class="login-shell">
+      <img src="/images/logos-2027/logo-2027-con-sub.jpeg" alt="Logo Oficial 2027" class="login-logo">
+      <h1>Bienvenido a Casa</h1>
+      <p>Ingresa a tu Escuela de Discipulado con tu nombre de usuario y contraseña.</p>
       <form id="loginForm">
-        <div class="form-group">
-          <label>Usuario o Email</label>
-          <input type="text" id="loginUsername" placeholder="Ej: alumno1" required>
+        <div class="field">
+          <label>Nombre de Usuario o Email</label>
+          <input type="text" id="loginUsername" placeholder="Ej: Juan Pérez" autocomplete="username" required>
         </div>
-        <div class="form-group" style="position:relative;">
+        <div class="field">
           <label>Contraseña</label>
-          <input type="password" id="loginPassword" placeholder="••••••••" required>
-          <i class="ri-eye-line" style="position:absolute; right:12px; top:36px; cursor:pointer; color:var(--text-muted);" onclick="const p=document.getElementById('loginPassword'); p.type = p.type==='password'?'text':'password'; this.classList.toggle('ri-eye-off-line'); this.classList.toggle('ri-eye-line');"></i>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+          <i class="ri-eye-line eye-toggle" onclick="const p=document.getElementById('loginPassword'); p.type=p.type==='password'?'text':'password'; this.classList.toggle('ri-eye-off-line'); this.classList.toggle('ri-eye-line');"></i>
         </div>
-        <div id="loginError" style="color: #DC2626; font-size: 0.85rem; margin-bottom: 15px; display: none;"></div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Ingresar al Portal</button>
+        <div id="loginError" style="color:var(--red); font-size:0.84rem; font-weight:600; margin-bottom:14px; display:none;"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%; padding:13px;">Ingresar al Portal <i class="ri-arrow-right-line"></i></button>
       </form>
     </div>
 
-    <!-- DASHBOARD ESTUDIANTE -->
-    <div id="dashboardView" style="display: none;">
-      <div style="margin-bottom: 20px;">
-        <span class="section-badge"><i class="ri-graduation-cap-line"></i> Estudiante Activo</span>
-        <h1 id="studentNameTitle" style="margin: 8px 0 2px 0;">Bienvenido</h1>
-        <p id="studentNivelSubtitle" style="color: var(--text-secondary); margin-bottom: 16px;">Nivel 1: Corderitos</p>
-
-        <!-- Resumen rápido: Promedio & Asistencia -->
-        <div id="studentStatsBar" style="display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px;">
-          <div style="background: white; border: 1px solid var(--border-light); border-left: 4px solid var(--accent-orange); border-radius: var(--radius-md); padding: 14px 22px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm); flex: 1; min-width: 130px;">
-            <div>
-              <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em;">Promedio</div>
-              <div id="statAvgGrade" style="font-size: 1.8rem; font-weight: 800; color: var(--accent-orange); line-height: 1.1;">—</div>
-            </div>
-            <i class="ri-bar-chart-fill" style="font-size: 1.8rem; color: rgba(255,148,31,0.2);"></i>
+    <!-- DASHBOARD -->
+    <div id="dashboardView" style="display:none;">
+      <section class="hero-banner">
+        <div class="hero-left">
+          <div class="avatar-ring">
+            <div id="studentAvatarBox" class="avatar-circle"></div>
+            <label for="photoInput" class="avatar-cam" title="Subir foto opcional"><i class="ri-camera-fill"></i></label>
+            <input type="file" id="photoInput" accept="image/*" style="display:none;">
           </div>
-          <div style="background: white; border: 1px solid var(--border-light); border-left: 4px solid #0284C7; border-radius: var(--radius-md); padding: 14px 22px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm); flex: 1; min-width: 130px;">
-            <div>
-              <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em;">Asistencia</div>
-              <div id="statAttendance" style="font-size: 1.8rem; font-weight: 800; color: #0284C7; line-height: 1.1;">—</div>
+          <div>
+            <span class="level-pill"><i class="ri-award-fill"></i> <span id="studentNivelSubtitle">Nivel 1: Corderitos</span></span>
+            <h1 id="studentNameTitle">Hola, Estudiante</h1>
+            <div class="photo-mini-actions">
+              <button type="button" class="photo-mini-btn" onclick="document.getElementById('photoInput').click()">
+                <span id="photoActionLabel">Agregar foto de perfil (opcional)</span>
+              </button>
+              <button type="button" id="removePhotoBtn" class="photo-mini-btn" style="color:#FCA5A5; display:none;" onclick="removeStudentPhoto()">Quitar foto</button>
             </div>
-            <i class="ri-calendar-check-fill" style="font-size: 1.8rem; color: rgba(2,132,199,0.15);"></i>
           </div>
         </div>
-      </div>
+        <div style="position:relative; z-index:2;">
+          <a href="https://www.youtube.com/@iglesiafamiliasdepaz" target="_blank" rel="noopener" class="btn btn-live">
+            <i class="ri-vidicon-fill"></i> Entrar a Clase en Vivo (Zoom / YouTube)
+          </a>
+        </div>
+      </section>
 
-      <div class="dashboard-grid">
-        <!-- Columna Izquierda: Clases Grabadas & Materiales -->
+      <!-- Tarjetas Interactivas de Asistencia y Promedio -->
+      <section class="metrics-grid">
+        <div class="metric-card" onclick="openDetailModal('attendance')">
+          <div>
+            <div class="metric-label">Control de Clases</div>
+            <div class="metric-value" style="color:var(--sky);">Asistencia: <span id="statAttendance">—</span></div>
+            <span class="metric-detail-pill" style="background:var(--sky-soft); color:var(--sky);">
+              Ver detalle <i class="ri-arrow-right-s-line"></i>
+            </span>
+          </div>
+          <div class="metric-icon" style="background:var(--sky-soft); color:var(--sky);"><i class="ri-calendar-check-fill"></i></div>
+        </div>
+
+        <div class="metric-card" onclick="openDetailModal('grades')">
+          <div>
+            <div class="metric-label">Rendimiento Académico</div>
+            <div class="metric-value" style="color:var(--gold-deep);">Promedio: <span id="statAvgGrade">—</span></div>
+            <span class="metric-detail-pill" style="background:var(--gold-soft); color:var(--gold-deep);">
+              Ver detalle <i class="ri-arrow-right-s-line"></i>
+            </span>
+          </div>
+          <div class="metric-icon" style="background:var(--gold-soft); color:var(--gold-deep);"><i class="ri-bar-chart-box-fill"></i></div>
+        </div>
+      </section>
+
+      <section class="content-grid">
         <div>
-          <h3 style="margin-bottom: 20px;"><i class="ri-video-line text-orange"></i> Clases Grabadas & Presentaciones PPT</h3>
+          <h2 class="section-heading"><i class="ri-play-circle-fill" style="color:var(--gold);"></i> Clases de tu Nivel</h2>
           <div id="classesList"></div>
         </div>
-
-        <!-- Columna Derecha: Calificaciones & Evolución -->
         <div>
-          <h3 style="margin-bottom: 20px;"><i class="ri-file-chart-line text-orange"></i> Mis Notas & Evolución</h3>
-          <div style="background: white; border-radius: var(--radius-md); padding: 24px; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+          <h2 class="section-heading"><i class="ri-file-list-3-fill" style="color:var(--gold);"></i> Resumen de Notas</h2>
+          <div class="side-card">
             <div id="gradesContainer"></div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
-
   </main>
 
+  <!-- MODAL DETALLE -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:1.05rem; font-weight:800;">Detalle de Asistencia y Notas</h3>
+          <span id="modalNivelBadge" style="font-size:0.78rem; color:#FCD34D; font-weight:700;"></span>
+        </div>
+        <button onclick="closeDetailModal()" style="background:none; border:none; color:#FFF; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="tabBtnAttendance" class="modal-tab active" onclick="switchDetailTab('attendance')"><i class="ri-calendar-check-line"></i> Asistencia por Clase</button>
+        <button id="tabBtnGrades" class="modal-tab" onclick="switchDetailTab('grades')"><i class="ri-medal-line"></i> Mis Notas</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalAttendancePanel"></div>
+        <div id="modalGradesPanel" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const LIVE_CLASS_LINK = 'https://www.youtube.com/@iglesiafamiliasdepaz';
+    let currentUser = null;
+
+    function isFemaleName(nombre) {
+      if (!nombre) return false;
+      const first = nombre.trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const knownFemale = ['jocelyn','yocelyn','katherine','marjorie','gisel','lore','isabel','raquel','esther','ruth','abigail','noemi','belen','carmen','pilar','soledad','paz','luz','flor','miriam','ingrid','scarlett','nicole','natalie','stephanie','danitza','susana','anais'];
+      const knownMale = ['joshua','luca','elias','matias','nicolas','tomas','lucas','andres','moises','alexis','luis','carlos','boris','dennis','chris'];
+      if (knownMale.includes(first)) return false;
+      if (knownFemale.includes(first)) return true;
+      return first.endsWith('a');
+    }
+
+    function getDefaultLegoAvatar(nombre) {
+      return isFemaleName(nombre)
+        ? '/images/logos-2027/avatar-lego-mujer.svg'
+        : '/images/logos-2027/avatar-lego-hombre.svg';
+    }
+
+    function renderAvatar(nombre, fotoUrl) {
+      const box = document.getElementById('studentAvatarBox');
+      const lbl = document.getElementById('photoActionLabel');
+      const rm = document.getElementById('removePhotoBtn');
+      if (fotoUrl) {
+        box.innerHTML = `<img src="${fotoUrl}" alt="Foto de perfil">`;
+        lbl.textContent = 'Cambiar foto';
+        rm.style.display = 'inline';
+      } else {
+        const legoSrc = getDefaultLegoAvatar(nombre);
+        box.innerHTML = `<img src="${legoSrc}" alt="Avatar predeterminado">`;
+        lbl.textContent = 'Subir foto propia (opcional)';
+        rm.style.display = 'none';
+      }
+    }
+
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const c = document.createElement('canvas');
+          c.width = 300; c.height = 300;
+          const ctx = c.getContext('2d');
+          const m = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, 300, 300);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
+          const res = await fetch('/api/student/photo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ fotoUrl: dataUrl })
+          });
+          if (res.ok) renderAvatar(currentUser?.nombre, dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    async function removeStudentPhoto() {
+      const res = await fetch('/api/student/photo', { method: 'DELETE', credentials: 'include' });
+      if (res.ok) renderAvatar(currentUser?.nombre, null);
+    }
+
+    function openDetailModal(tab) {
+      document.getElementById('detailModal').style.display = 'flex';
+      switchDetailTab(tab || 'attendance');
+    }
+    function closeDetailModal() { document.getElementById('detailModal').style.display = 'none'; }
+    function switchDetailTab(tab) {
+      const isG = tab === 'grades';
+      document.getElementById('modalAttendancePanel').style.display = isG ? 'none' : 'block';
+      document.getElementById('modalGradesPanel').style.display = isG ? 'block' : 'none';
+      document.getElementById('tabBtnAttendance').classList.toggle('active', !isG);
+      document.getElementById('tabBtnGrades').classList.toggle('active', isG);
+    }
+
     async function checkAuth() {
       const res = await fetch('/api/me');
       const data = await res.json();
@@ -134,10 +638,10 @@
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const username = document.getElementById('loginUsername').value;
+      const username = document.getElementById('loginUsername').value.trim().replace(/\s+/g, ' ');
       const password = document.getElementById('loginPassword').value;
-      const errorDiv = document.getElementById('loginError');
-
+      const err = document.getElementById('loginError');
+      err.style.display = 'none';
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
@@ -146,48 +650,53 @@
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
-
         if (res.ok) {
-          if (data.user.role !== 'student') {
-            errorDiv.textContent = 'Este portal es solo para estudiantes.';
-            errorDiv.style.display = 'block';
+          if (data.user.role !== 'student' && data.user.role !== 'admin') {
+            err.textContent = 'Este portal es solo para estudiantes.';
+            err.style.display = 'block';
             return;
           }
           showDashboard(data.user);
         } else {
-          errorDiv.textContent = data.error || 'Usuario o contraseña incorrectos';
-          errorDiv.style.display = 'block';
+          err.textContent = data.error || 'Usuario o contraseña incorrectos';
+          err.style.display = 'block';
         }
-      } catch (err) {
-        errorDiv.textContent = 'Error de conexión. Verifica tu internet.';
-        errorDiv.style.display = 'block';
+      } catch {
+        err.textContent = 'Error de conexión.';
+        err.style.display = 'block';
       }
     });
 
     async function showDashboard(user) {
+      currentUser = user;
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('dashboardView').style.display = 'block';
       document.getElementById('userHeaderActions').style.display = 'flex';
       document.getElementById('welcomeUserName').textContent = user.nombre;
       document.getElementById('studentNameTitle').textContent = `Hola, ${user.nombre}`;
-      if (user.nivel) document.getElementById('studentNivelSubtitle').textContent = user.nivel;
+      if (user.nivel) {
+        document.getElementById('studentNivelSubtitle').textContent = user.nivel;
+        document.getElementById('modalNivelBadge').textContent = user.nivel;
+      }
 
-      let data = { classes: [], grades: [], attendance: [] };
+      let data = { student: null, classes: [], evaluations: [], grades: [], attendance: [] };
       try {
         const res = await fetch('/api/student/dashboard');
         if (res.ok) data = await res.json();
-      } catch (e) {
-        data = { classes: [], grades: [], attendance: [] };
-      }
+      } catch {}
 
-      let zoomLink = 'https://us06web.zoom.us/j/84648640655?pwd=vVix5PRmxa6LBkCOVB3aJneT2iUPtT.1'; // Nivel 1 & 2
-      if(user.nivel && user.nivel.includes('Nivel 3')) {
-        zoomLink = 'https://us06web.zoom.us/j/88054596656?pwd=Ces8EsjuxL5zufNdhrsiu7XPMScumH.1';
-      }
-      // Llenar barra de resumen (promedio + asistencia)
+      renderAvatar(user.nombre, data.student?.fotoUrl || user.fotoUrl || null);
+
+      const sortedClasses = (data.classes || []).slice().sort((a, b) => {
+        const na = (a.numeroClase !== null && a.numeroClase !== undefined) ? Number(a.numeroClase) : -1;
+        const nb = (b.numeroClase !== null && b.numeroClase !== undefined) ? Number(b.numeroClase) : -1;
+        return nb - na;
+      });
+
       const totalAtt = data.attendance ? data.attendance.length : 0;
       const presentAtt = data.attendance ? data.attendance.filter(a => a.status === 'presente').length : 0;
       const attPercent = totalAtt > 0 ? Math.round((presentAtt / totalAtt) * 100) + '%' : 'N/A';
+
       let avgGrade = 'N/A';
       if (data.evaluations && data.evaluations.length > 0) {
         const sum = data.evaluations.reduce((acc, e) => {
@@ -198,65 +707,82 @@
       } else if (data.grades && data.grades.length > 0) {
         avgGrade = (data.grades.reduce((acc, g) => acc + g.nota, 0) / data.grades.length).toFixed(1);
       }
-      document.getElementById('statAvgGrade').textContent = avgGrade;
+
       document.getElementById('statAttendance').textContent = attPercent;
+      document.getElementById('statAvgGrade').textContent = avgGrade;
 
-
-      const classesDiv = document.getElementById('classesList');
-      const sortedClasses = (data.classes || []).slice().reverse();
-      classesDiv.innerHTML = sortedClasses.map(c => `
-        <div class="class-card">
-          <div class="video-container">
-            <iframe src="https://www.youtube.com/embed/${c.youtubeId}" allowfullscreen></iframe>
-          </div>
-          <div class="class-content">
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-orange); text-transform:uppercase;">${c.nivel}</span>
-            <h3 style="margin: 6px 0 10px 0;">${c.titulo}</h3>
-            <p style="font-size:0.95rem; margin-bottom: 16px;">${c.descripcion}</p>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="${zoomLink}" target="_blank" class="btn btn-primary" style="background:#0284C7; font-size:0.85rem;"><i class="ri-vidicon-line"></i> Unirse a Zoom en Vivo</a>
-              ${c.pptUrl ? `<a href="${c.pptUrl}" target="_blank" class="btn btn-outline" style="font-size:0.85rem;"><i class="ri-file-ppt-2-line text-orange"></i> Ver PPT</a>` : ''}
+      document.getElementById('classesList').innerHTML = sortedClasses.length === 0
+        ? `<div class="side-card" style="text-align:center; color:var(--muted);">Aún no hay clases publicadas para tu nivel.</div>`
+        : sortedClasses.map(c => `
+          <article class="class-card">
+            <div class="video-box">
+              <iframe src="https://www.youtube.com/embed/${c.youtubeId}?rel=0&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
-            ${c.anexosYoutube ? `<div style="margin-top:14px;"><strong style="font-size:0.85rem; color:var(--text-secondary);">Videos complementarios:</strong>${c.anexosYoutube.split(',').filter(Boolean).map((url,i)=>{url=url.trim(); let yid=url; if(url.includes('v=')) yid=url.split('v=')[1].split('&')[0]; else if(url.includes('youtu.be/')) yid=url.split('youtu.be/')[1].split('?')[0]; return `<a href="https://youtube.com/watch?v=${yid}" target="_blank" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:0.85rem;color:#0284C7;"><i class="ri-youtube-line" style="color:#EA4335;"></i>Video complementario ${i+1}</a>`}).join('')}</div>` : ''}
-          </div>
-        </div>
-      `).join('');
-
-      // Render Notas y Asistencia (detalle individual, el resumen ya está arriba)
-      const gradesDiv = document.getElementById('gradesContainer');
-      const allLevelEvals = data.evaluations || [];
-
-      if (allLevelEvals.length > 0) {
-        gradesDiv.innerHTML = allLevelEvals.map(e => {
-          const g = data.grades ? data.grades.find(gr => (gr.evaluationId && gr.evaluationId === e.id) || gr.unidad === e.titulo) : null;
-          const notaFinal = g && !isNaN(g.nota) ? g.nota : 1.0;
-          const pct = g && g.porcentaje ? g.porcentaje : Math.round((notaFinal / 7.0) * 100);
-          const obs = g && g.observaciones ? g.observaciones : (!g ? 'Sin nota registrada (calificación por defecto: 1.0)' : '');
-          return `
-            <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed var(--border-light);">
-              <div style="display:flex; justify-content:space-between; font-weight:700;">
-                <span>${e.titulo}</span>
-                <span style="color:${notaFinal >= 4.0 ? 'var(--accent-orange)' : '#DC2626'}; font-size:1.1rem;">
-                  ${notaFinal} <span style="font-size:0.8rem; color:var(--text-secondary);">(${pct}%)</span>
-                </span>
+            <div class="class-body">
+              <div class="class-meta">
+                ${c.numeroClase ? `<span class="num-badge">Clase #${c.numeroClase}</span>` : ''}
+                <span class="nivel-tag">${c.nivel}</span>
               </div>
-              ${obs ? `<div style="font-size:0.85rem; font-style:italic; margin-top:4px; color:${!g ? 'var(--text-muted)' : 'inherit'};">"${obs}"</div>` : ''}
+              <h3>${c.titulo}</h3>
+              <p>${c.descripcion || ''}</p>
+              <div class="class-actions">
+                <a href="${LIVE_CLASS_LINK}" target="_blank" rel="noopener" class="btn btn-live" style="padding:9px 16px; font-size:0.82rem;"><i class="ri-vidicon-line"></i> Unirse en Vivo</a>
+                ${c.pptUrl ? `<a href="${c.pptUrl}" target="_blank" class="btn btn-ghost" style="padding:9px 16px; font-size:0.82rem;"><i class="ri-file-ppt-2-line" style="color:var(--gold-deep);"></i> Ver PPT</a>` : ''}
+              </div>
+              ${c.anexosYoutube ? `<div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);"><strong style="font-size:0.82rem; color:var(--muted);">Videos complementarios:</strong>${c.anexosYoutube.split(',').filter(Boolean).map((url,i)=>{url=url.trim(); let yid=url; if(url.includes('v=')) yid=url.split('v=')[1].split('&')[0]; else if(url.includes('youtu.be/')) yid=url.split('youtu.be/')[1].split('?')[0]; return `<a href="https://youtube.com/watch?v=${yid}" target="_blank" style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:0.84rem;color:var(--sky);font-weight:600;text-decoration:none;"><i class="ri-youtube-fill" style="color:#EF4444;"></i>Video complementario ${i+1}</a>`}).join('')}</div>` : ''}
+            </div>
+          </article>
+        `).join('');
+
+      const allEvals = data.evaluations || [];
+      const gradesHtml = allEvals.length > 0
+        ? allEvals.map(e => {
+            const g = data.grades ? data.grades.find(gr => (gr.evaluationId && gr.evaluationId === e.id) || gr.unidad === e.titulo) : null;
+            const notaFinal = g && !isNaN(g.nota) ? g.nota : 1.0;
+            const pct = g && g.porcentaje ? g.porcentaje : Math.round((notaFinal / 7.0) * 100);
+            const obs = g && g.observaciones ? g.observaciones : (!g ? 'Sin nota registrada (1.0 por defecto)' : '');
+            return `
+              <div class="grade-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong style="font-size:0.9rem;">${e.titulo}</strong>
+                  <span style="font-weight:800; font-size:1.1rem; color:${notaFinal >= 4.0 ? 'var(--gold-deep)' : 'var(--red)'};">${notaFinal} <small style="color:var(--muted); font-weight:600;">(${pct}%)</small></span>
+                </div>
+                ${obs ? `<p style="font-size:0.8rem; color:var(--muted); margin-top:4px; font-style:italic;">"${obs}"</p>` : ''}
+              </div>
+            `;
+          }).join('')
+        : `<p style="color:var(--muted); font-size:0.9rem;">Aún no hay calificaciones registradas.</p>`;
+
+      document.getElementById('gradesContainer').innerHTML = gradesHtml;
+      document.getElementById('modalGradesPanel').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--gold-soft); border-radius:12px; padding:12px 16px; margin-bottom:14px;">
+          <strong style="color:#92400E;">Promedio General</strong>
+          <span style="font-size:1.4rem; font-weight:800; color:var(--gold-deep);">${avgGrade}</span>
+        </div>
+        ${gradesHtml}
+      `;
+
+      const attMap = new Map((data.attendance || []).map(a => [a.classId, a.status]));
+      document.getElementById('modalAttendancePanel').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--sky-soft); border-radius:12px; padding:12px 16px; margin-bottom:14px;">
+          <strong style="color:#075985;">Asistencia Total (${presentAtt}/${totalAtt} clases)</strong>
+          <span style="font-size:1.35rem; font-weight:800; color:var(--sky);">${attPercent}</span>
+        </div>
+        ${sortedClasses.map(c => {
+          const st = attMap.get(c.id);
+          const cls = st === 'presente' ? 'presente' : (st === 'ausente' ? 'ausente' : 'sin-registro');
+          const txt = st === 'presente' ? '✓ Presente' : (st === 'ausente' ? '✗ Ausente' : 'Sin registro');
+          return `
+            <div class="att-item">
+              <div>
+                ${c.numeroClase ? `<span class="num-badge" style="font-size:0.68rem; margin-right:6px;">Clase #${c.numeroClase}</span>` : ''}
+                <strong style="font-size:0.88rem;">${c.titulo}</strong>
+              </div>
+              <span class="pill-status ${cls}">${txt}</span>
             </div>
           `;
-        }).join('');
-      } else if (!data.grades || data.grades.length === 0) {
-        gradesDiv.innerHTML = `<p style="color:var(--text-secondary);">Aún no hay calificaciones registradas.</p>`;
-      } else {
-        gradesDiv.innerHTML = data.grades.map(g => `
-          <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed var(--border-light);">
-            <div style="display:flex; justify-content:space-between; font-weight:700;">
-              <span>${g.unidad}</span>
-              <span style="color:var(--accent-orange); font-size:1.1rem;">${g.nota} <span style="font-size:0.8rem; color:var(--text-secondary);">(${g.porcentaje}%)</span></span>
-            </div>
-            ${g.observaciones ? `<div style="font-size:0.85rem; font-style:italic; margin-top:4px;">"${g.observaciones}"</div>` : ''}
-          </div>
-        `).join('');
-      }
+        }).join('')}
+      `;
     }
 
     async function logout() {

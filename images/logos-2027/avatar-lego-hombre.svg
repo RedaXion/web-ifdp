@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bgM" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="headM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="100" fill="url(#bgM)"/>
+  <!-- Torso LEGO -->
+  <path d="M52 195 L62 138 C64 130 72 126 82 126 L118 126 C128 126 136 130 138 138 L148 195 Z" fill="#1E293B"/>
+  <path d="M88 126 L100 144 L112 126 Z" fill="#F59E0B"/>
+  <!-- Neck -->
+  <rect x="86" y="114" width="28" height="16" rx="5" fill="#EAB308"/>
+  <!-- Stud on top of LEGO head -->
+  <rect x="82" y="34" width="36" height="14" rx="4" fill="#EAB308"/>
+  <!-- LEGO Head -->
+  <rect x="60" y="44" width="80" height="76" rx="22" fill="url(#headM)"/>
+  <!-- Hair (Male LEGO style) -->
+  <path d="M58 68 C58 42 74 34 100 34 C126 34 142 42 142 68 C134 56 122 54 100 54 C78 54 66 56 58 68 Z" fill="#334155"/>
+  <!-- Eyes -->
+  <circle cx="84" cy="80" r="5" fill="#0F172A"/>
+  <circle cx="116" cy="80" r="5" fill="#0F172A"/>
+  <circle cx="85.8" cy="78.2" r="1.6" fill="#FFFFFF"/>
+  <circle cx="117.8" cy="78.2" r="1.6" fill="#FFFFFF"/>
+  <!-- Smile -->
+  <path d="M84 96 Q100 108 116 96" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

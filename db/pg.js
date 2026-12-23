@@ -1,28 +1,393 @@
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
+
+const hasPostgres = Boolean(process.env.DATABASE_URL);
+
+// ==========================================================================
+// MODO LOCALHOST SIN POSTGRES (Solo si no existe DATABASE_URL en entorno)
+// En Railway siempre existe DATABASE_URL y se usa 100% PostgreSQL real.
+// ==========================================================================
+function createLocalPool() {
+  const localDbPath = path.join(__dirname, 'local_dev.json');
+
+  function getDefaultData() {
+    return {
+      page_visits: [],
+      users: [
+        {
+          id: 'u_admin_1',
+          nombre: 'Director Escuela Discipulado Christopher RodVal',
+          username: 'admin',
+          email: 'chris.rodval@gmail.com',
+          password_hash: bcrypt.hashSync('admin123', 10),
+          role: 'admin',
+          nivel: 'Admin',
+          foto_url: null,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 'u_paidagogo_1',
+          nombre: 'Paidagogo Juan Pérez',
+          username: 'paidagogo1',
+          email: 'paidagogo@ifdp.cl',
+          password_hash: bcrypt.hashSync('profe123', 10),
+          role: 'paidagogo',
+          nivel: 'Nivel 1: Corderitos',
+          foto_url: null,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 'u_student_1',
+          nombre: 'Juan Pérez',
+          username: 'Juan Pérez',
+          email: 'juan.perez@ifdp.cl',
+          password_hash: bcrypt.hashSync('123456', 10),
+          role: 'student',
+          nivel: 'Nivel 1: Corderitos',
+          foto_url: null,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 'u_student_2',
+          nombre: 'María González',
+          username: 'alumno1',
+          email: 'maria@ifdp.cl',
+          password_hash: bcrypt.hashSync('estudiante123', 10),
+          role: 'student',
+          nivel: 'Nivel 1: Corderitos',
+          foto_url: null,
+          created_at: new Date().toISOString()
+        }
+      ],
+      classes: [
+        {
+          id: 'c_1',
+          titulo: 'La Identidad del Hijo de Dios',
+          nivel: 'Nivel 1: Corderitos',
+          numero_clase: 1,
+          youtube_id: '7lUWHMbaw_A',
+          ppt_url: '',
+          apunte_url: '',
+          descripcion: 'Comprendemos el fundamento del nuevo nacimiento y nuestra adopción como hijos de Dios.',
+          anexos_youtube: '',
+          visible: true,
+          created_at: '2026-08-01T10:00:00.000Z'
+        },
+        {
+          id: 'c_2',
+          titulo: 'El Poder de la Oración Diaria',
+          nivel: 'Nivel 1: Corderitos',
+          numero_clase: 2,
+          youtube_id: '7lUWHMbaw_A',
+          ppt_url: '',
+          apunte_url: '',
+          descripcion: 'Cómo cultivar una vida íntima de oración y comunión con el Espíritu Santo.',
+          anexos_youtube: '',
+          visible: true,
+          created_at: '2026-08-08T10:00:00.000Z'
+        }
+      ],
+      evaluations: [
+        {
+          id: 'e_1',
+          titulo: 'Evaluación Unidad 1: Fundamentos',
+          nivel: 'Nivel 1: Corderitos',
+          puntaje_total: 30,
+          created_at: '2026-08-10T10:00:00.000Z'
+        },
+        {
+          id: 'e_2',
+          titulo: 'Evaluación Unidad 2: Oración y Palabra',
+          nivel: 'Nivel 1: Corderitos',
+          puntaje_total: 30,
+          created_at: '2026-08-24T10:00:00.000Z'
+        }
+      ],
+      grades: [
+        {
+          id: 'g_1',
+          student_id: 'u_student_1',
+          evaluation_id: 'e_1',
+          unidad: 'Evaluación Unidad 1: Fundamentos',
+          puntaje_obtenido: 27,
+          puntaje_total: 30,
+          nota: 6.4,
+          porcentaje: 90,
+          observaciones: 'Excelente comprensión y participación en clase.',
+          created_at: '2026-08-12T10:00:00.000Z'
+        },
+        {
+          id: 'g_2',
+          student_id: 'u_student_1',
+          evaluation_id: 'e_2',
+          unidad: 'Evaluación Unidad 2: Oración y Palabra',
+          puntaje_obtenido: 25,
+          puntaje_total: 30,
+          nota: 5.9,
+          porcentaje: 83,
+          observaciones: 'Muy buen avance en el estudio bíblico.',
+          created_at: '2026-08-26T10:00:00.000Z'
+        }
+      ],
+      attendance: [
+        { id: 'a_1', class_id: 'c_1', student_id: 'u_student_1', status: 'presente', created_at: '2026-08-01T10:00:00.000Z' },
+        { id: 'a_2', class_id: 'c_2', student_id: 'u_student_1', status: 'presente', created_at: '2026-08-08T10:00:00.000Z' }
+      ],
+      nota_noa: [],
+      prayer_requests: []
+    };
+  }
+
+  function load() {
+    if (!fs.existsSync(localDbPath)) {
+      const def = getDefaultData();
+      fs.writeFileSync(localDbPath, JSON.stringify(def, null, 2));
+      return def;
+    }
+    return JSON.parse(fs.readFileSync(localDbPath, 'utf8'));
+  }
+
+  function save(data) {
+    fs.writeFileSync(localDbPath, JSON.stringify(data, null, 2));
+  }
+
+  function sortClassesDesc(list) {
+    return list.slice().sort((a, b) => {
+      const na = (a.numero_clase !== null && a.numero_clase !== undefined) ? Number(a.numero_clase) : -1;
+      const nb = (b.numero_clase !== null && b.numero_clase !== undefined) ? Number(b.numero_clase) : -1;
+      if (nb !== na) return nb - na;
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
+  }
+
+  function mapClassRow(c) {
+    return {
+      id: c.id,
+      titulo: c.titulo,
+      nivel: c.nivel,
+      numeroClase: c.numero_clase !== undefined ? c.numero_clase : null,
+      youtubeId: c.youtube_id,
+      pptUrl: c.ppt_url,
+      apunteUrl: c.apunte_url,
+      descripcion: c.descripcion,
+      anexosYoutube: c.anexos_youtube,
+      visible: c.visible !== false
+    };
+  }
+
+  return {
+    async query(sql, params = []) {
+      const s = sql.replace(/\s+/g, ' ').trim();
+      const db = load();
+
+      // Page visits
+      if (s.startsWith('INSERT INTO page_visits')) {
+        db.page_visits.push({ id: db.page_visits.length + 1, session_id: params[0], visited_at: new Date().toISOString() });
+        save(db);
+        return { rows: [] };
+      }
+      if (s.startsWith('SELECT COUNT(*) FROM page_visits')) {
+        return { rows: [{ count: String(db.page_visits.length) }] };
+      }
+      if (s.startsWith("SELECT COUNT(*) FROM users WHERE role = 'student'")) {
+        return { rows: [{ count: String(db.users.filter(u => u.role === 'student').length) }] };
+      }
+
+      // Login
+      if (s.startsWith('SELECT * FROM users WHERE LOWER(TRIM(username))')) {
+        const needle = String(params[0] || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const found = db.users.filter(u =>
+          (u.username || '').trim().replace(/\s+/g, ' ').toLowerCase() === needle ||
+          (u.email || '').trim().toLowerCase() === needle ||
+          (u.nombre || '').trim().replace(/\s+/g, ' ').toLowerCase() === needle
+        );
+        return { rows: found };
+      }
+
+      // Update student photo
+      if (s.startsWith('UPDATE users SET foto_url = $1 WHERE id = $2')) {
+        const u = db.users.find(x => x.id === params[1]);
+        if (u) {
+          u.foto_url = params[0];
+          save(db);
+        }
+        return { rows: u ? [u] : [] };
+      }
+
+      // Student profile
+      if (s.startsWith('SELECT id, nombre, nivel, foto_url as "fotoUrl" FROM users WHERE id = $1')) {
+        const u = db.users.find(x => x.id === params[0]);
+        return { rows: u ? [{ id: u.id, nombre: u.nombre, nivel: u.nivel, fotoUrl: u.foto_url || null }] : [] };
+      }
+
+      // Student classes by nivel
+      if (s.includes('FROM classes WHERE nivel = $1')) {
+        let list = db.classes.filter(c => c.nivel === params[0]);
+        if (s.includes('visible = true')) {
+          list = list.filter(c => c.visible !== false);
+        }
+        return { rows: sortClassesDesc(list).map(mapClassRow) };
+      }
+
+      // Admin all classes
+      if (s.includes('FROM classes ORDER BY')) {
+        return { rows: sortClassesDesc(db.classes).map(mapClassRow) };
+      }
+
+      // Class visibility toggle
+      if (s.startsWith('SELECT visible FROM classes WHERE id = $1')) {
+        const c = db.classes.find(x => x.id === params[0]);
+        return { rows: c ? [{ visible: c.visible }] : [] };
+      }
+      if (s.startsWith('UPDATE classes SET visible = $1 WHERE id = $2')) {
+        const c = db.classes.find(x => x.id === params[1]);
+        if (c) { c.visible = params[0]; save(db); }
+        return { rows: [] };
+      }
+
+      // Insert class
+      if (s.startsWith('INSERT INTO classes')) {
+        db.classes.push({
+          id: params[0],
+          titulo: params[1],
+          nivel: params[2],
+          numero_clase: params[3],
+          youtube_id: params[4],
+          ppt_url: params[5],
+          apunte_url: params[6],
+          descripcion: params[7],
+          anexos_youtube: params[8],
+          visible: params[9],
+          created_at: new Date().toISOString()
+        });
+        save(db);
+        return { rows: [] };
+      }
+
+      // Update class
+      if (s.startsWith('UPDATE classes SET titulo = $1')) {
+        const hasVisible = s.includes('visible = $9');
+        const id = hasVisible ? params[9] : params[8];
+        const c = db.classes.find(x => x.id === id);
+        if (c) {
+          c.titulo = params[0];
+          c.nivel = params[1];
+          c.numero_clase = params[2];
+          c.youtube_id = params[3];
+          c.ppt_url = params[4];
+          c.apunte_url = params[5];
+          c.descripcion = params[6];
+          c.anexos_youtube = params[7];
+          if (hasVisible) c.visible = params[8];
+          save(db);
+        }
+        return { rows: [] };
+      }
+
+      // Delete class
+      if (s.startsWith('DELETE FROM classes WHERE id = $1')) {
+        db.classes = db.classes.filter(x => x.id !== params[0]);
+        save(db);
+        return { rows: [] };
+      }
+
+      // Evaluations
+      if (s.includes('FROM evaluations WHERE nivel = $1')) {
+        const list = db.evaluations.filter(e => e.nivel === params[0]).map(e => ({
+          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total
+        }));
+        return { rows: list };
+      }
+      if (s.includes('FROM evaluations')) {
+        const list = db.evaluations.map(e => ({
+          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total
+        }));
+        return { rows: list };
+      }
+
+      // Grades
+      if (s.includes('FROM grades WHERE student_id = $1')) {
+        const list = db.grades.filter(g => g.student_id === params[0]).map(g => ({
+          id: g.id, studentId: g.student_id, evaluationId: g.evaluation_id, unidad: g.unidad,
+          puntajeObtenido: g.puntaje_obtenido, puntajeTotal: g.puntaje_total,
+          nota: g.nota, porcentaje: g.porcentaje, observaciones: g.observaciones
+        }));
+        return { rows: list };
+      }
+      if (s.includes('FROM grades')) {
+        const list = db.grades.map(g => ({
+          id: g.id, studentId: g.student_id, evaluationId: g.evaluation_id, unidad: g.unidad,
+          puntajeObtenido: g.puntaje_obtenido, puntajeTotal: g.puntaje_total,
+          nota: g.nota, porcentaje: g.porcentaje, observaciones: g.observaciones
+        }));
+        return { rows: list };
+      }
+
+      // Attendance
+      if (s.includes('FROM attendance WHERE student_id = $1')) {
+        const list = db.attendance.filter(a => a.student_id === params[0]).map(a => ({
+          id: a.id, classId: a.class_id, studentId: a.student_id, status: a.status
+        }));
+        return { rows: list };
+      }
+      if (s.includes('FROM attendance')) {
+        const list = db.attendance.map(a => ({
+          id: a.id, classId: a.class_id, studentId: a.student_id, status: a.status
+        }));
+        return { rows: list };
+      }
+
+      // Users list (admin / paidagogo)
+      if (s.includes('FROM users WHERE role = $1 AND nivel = $2')) {
+        return { rows: db.users.filter(u => u.role === params[0] && u.nivel === params[1]) };
+      }
+      if (s.includes('FROM users WHERE role = $1')) {
+        return { rows: db.users.filter(u => u.role === params[0]) };
+      }
+      if (s.includes('FROM users ORDER BY')) {
+        return { rows: db.users.map(u => ({ id: u.id, nombre: u.nombre, username: u.username, email: u.email, role: u.role, nivel: u.nivel, fotoUrl: u.foto_url || null })) };
+      }
+
+      // Prayer requests
+      if (s.includes('FROM prayer_requests')) {
+        return { rows: db.prayer_requests };
+      }
+      if (s.includes('FROM nota_noa')) {
+        return { rows: db.nota_noa };
+      }
+
+      return { rows: [] };
+    }
+  };
+}
 
 // Utilizamos DATABASE_URL desde .env o el entorno de Railway
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
-});
+const pool = hasPostgres
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+    })
+  : createLocalPool();
 
 // Función para inicializar la base de datos
 async function initDB() {
-  if (!process.env.DATABASE_URL) {
-    console.warn('⚠️ No se ha provisto DATABASE_URL. El servidor no podrá conectarse a PostgreSQL.');
+  if (!hasPostgres) {
+    console.log('ℹ️ Modo Localhost activo (sin DATABASE_URL): usando db/local_dev.json para pruebas locales.');
     return;
   }
-  
+
   try {
     const initSqlPath = path.join(__dirname, 'init.sql');
     const initSql = fs.readFileSync(initSqlPath, 'utf8');
     await pool.query(initSql);
-    // Migrations
+    // Migrations seguras (no afectan datos existentes)
     try {
       await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS anexos_youtube TEXT');
       await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS visible BOOLEAN DEFAULT TRUE');
+      await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS numero_clase INTEGER');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS foto_url TEXT');
       await pool.query('ALTER TABLE grades ADD COLUMN IF NOT EXISTS evaluation_id VARCHAR(50) REFERENCES evaluations(id) ON DELETE CASCADE');
       await pool.query('UPDATE grades SET evaluation_id = evaluations.id FROM evaluations WHERE grades.evaluation_id IS NULL AND grades.unidad = evaluations.titulo');
       await pool.query(`CREATE TABLE IF NOT EXISTS page_visits (
@@ -30,7 +395,7 @@ async function initDB() {
         visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         session_id VARCHAR(100)
       )`);
-    } catch(e) {
+    } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }
     console.log('✅ Base de datos PostgreSQL inicializada correctamente.');

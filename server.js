@@ -12,8 +12,8 @@ const PORT = process.env.PORT || 3000;
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 app.use(session({
   secret: 'ifdp_secret_key_discipulado_2026',
@@ -94,12 +94,167 @@ function getYoutubeId(url) {
 }
 
 // --------------------------------------------------------------------------
+// PREDICACIONES AUTOMÁTICAS DESDE YOUTUBE (@iglesiafamiliasdepaz)
+// Filtra automáticamente SOLO predicaciones (excluye En Vivo, Podcasts y Shorts)
+// --------------------------------------------------------------------------
+const YT_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UCcgpamwj34bvCGeYdbRsHMw';
+const YT_PLAYLIST_ID = process.env.YOUTUBE_PREDICACIONES_PLAYLIST_ID || '';
+let ytSermonsCache = { ts: 0, items: [] };
+
+const FALLBACK_SERMONS = [
+  {
+    videoId: 'ftdDltX8JvM',
+    titulo: 'Más Allá de las Apariencias',
+    predicador: 'Pastor Christopher Rodríguez',
+    numero: '120',
+    fecha: '2026-12-21',
+    thumbnail: 'https://i.ytimg.com/vi/ftdDltX8JvM/hqdefault.jpg',
+    thumbnailHd: 'https://i.ytimg.com/vi/ftdDltX8JvM/maxresdefault.jpg',
+    url: 'https://www.youtube.com/watch?v=ftdDltX8JvM'
+  },
+  {
+    videoId: 'z7Od9oO_A7U',
+    titulo: 'La Lucha',
+    predicador: 'Apóstol Billy Bunster',
+    numero: '119',
+    fecha: '2026-12-20',
+    thumbnail: 'https://i.ytimg.com/vi/z7Od9oO_A7U/hqdefault.jpg',
+    thumbnailHd: 'https://i.ytimg.com/vi/z7Od9oO_A7U/maxresdefault.jpg',
+    url: 'https://www.youtube.com/watch?v=z7Od9oO_A7U'
+  },
+  {
+    videoId: 'SJEXdrOG85Y',
+    titulo: 'Flancos Abiertos',
+    predicador: 'Pastor Christopher Rodríguez',
+    numero: '118',
+    fecha: '2026-12-14',
+    thumbnail: 'https://i.ytimg.com/vi/SJEXdrOG85Y/hqdefault.jpg',
+    thumbnailHd: 'https://i.ytimg.com/vi/SJEXdrOG85Y/maxresdefault.jpg',
+    url: 'https://www.youtube.com/watch?v=SJEXdrOG85Y'
+  }
+];
+
+function decodeXmlEntities(str) {
+  return (str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function isPredicacionEntry(title, link) {
+  const t = title.toLowerCase();
+  // Excluir Shorts, Podcasts, Transmisiones en Vivo y otros eventos
+  if (link && link.includes('/shorts/')) return false;
+  if (title.includes('#')) return false;
+  const excluded = [
+    'podcast',
+    'familias con propósito',
+    'familias con proposito',
+    'reunión domingo',
+    'reunion domingo',
+    'reunión miércoles',
+    'reunion miercoles',
+    'en vivo',
+    'transmisión',
+    'transmision',
+    'licenciatura',
+    'orden de batalla',
+    'invitación',
+    'invitacion',
+    'visita apostólica | iglesia',
+    'visita apostolica | iglesia'
+  ];
+  if (excluded.some(k => t.includes(k))) return false;
+
+  // Patrón oficial de predicaciones del canal: termina en "| 120" o menciona predicador
+  if (/\|\s*\d+\s*$/.test(title)) return true;
+  if (/(pastor|pastora|apóstol|apostol|maestro|profeta|evangelista)/i.test(title)) return true;
+  return false;
+}
+
+function parseSermonMeta(rawTitle) {
+  const parts = rawTitle.split('|').map(p => p.trim()).filter(Boolean);
+  let numero = '';
+  if (parts.length > 1 && /^\d+$/.test(parts[parts.length - 1])) {
+    numero = parts.pop();
+  }
+  const titulo = parts[0] || rawTitle;
+  const predicador = parts.length > 1 ? parts[1] : 'Iglesia Familias de Paz';
+  return { titulo, predicador, numero };
+}
+
+app.get('/api/youtube/predicaciones', async (req, res) => {
+  const now = Date.now();
+  if (ytSermonsCache.items.length > 0 && (now - ytSermonsCache.ts) < 30 * 60 * 1000) {
+    return res.json({ source: 'cache', items: ytSermonsCache.items });
+  }
+
+  const feedUrl = YT_PLAYLIST_ID
+    ? `https://www.youtube.com/feeds/videos.xml?playlist_id=${YT_PLAYLIST_ID}`
+    : `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
+
+  try {
+    const response = await fetch(feedUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const xml = await response.text();
+    const entryRegex = /<entry>([\s\S]*?)<\/entry>/g;
+    const sermons = [];
+    let match;
+
+    while ((match = entryRegex.exec(xml)) !== null) {
+      const block = match[1];
+      const vidMatch = block.match(/<yt:videoId>(.*?)<\/yt:videoId>/);
+      const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/);
+      const pubMatch = block.match(/<published>(.*?)<\/published>/);
+      const linkMatch = block.match(/<link[^>]+href="([^"]+)"/);
+      if (!vidMatch || !titleMatch) continue;
+
+      const videoId = vidMatch[1].trim();
+      const rawTitle = decodeXmlEntities(titleMatch[1].trim());
+      const link = linkMatch ? linkMatch[1] : `https://www.youtube.com/watch?v=${videoId}`;
+      const fecha = pubMatch ? pubMatch[1].slice(0, 10) : '';
+
+      if (YT_PLAYLIST_ID || isPredicacionEntry(rawTitle, link)) {
+        const { titulo, predicador, numero } = parseSermonMeta(rawTitle);
+        sermons.push({
+          videoId,
+          titulo,
+          predicador,
+          numero,
+          fecha,
+          thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          thumbnailHd: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+          url: `https://www.youtube.com/watch?v=${videoId}`
+        });
+      }
+      if (sermons.length >= 6) break;
+    }
+
+    const finalItems = sermons.length > 0 ? sermons : FALLBACK_SERMONS;
+    ytSermonsCache = { ts: now, items: finalItems };
+    res.json({ source: YT_PLAYLIST_ID ? 'playlist' : 'rss-filtered', items: finalItems });
+  } catch (err) {
+    console.warn('YouTube RSS fallback:', err.message);
+    res.json({ source: 'fallback', items: ytSermonsCache.items.length ? ytSermonsCache.items : FALLBACK_SERMONS });
+  }
+});
+
+// --------------------------------------------------------------------------
 // RUTAS DE AUTENTICACIÓN
 // --------------------------------------------------------------------------
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
+  const cleanUsername = (username || '').trim().replace(/\s+/g, ' ');
   try {
-    const userRes = await pool.query('SELECT * FROM users WHERE LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($1)', [username || '']);
+    const userRes = await pool.query(
+      "SELECT * FROM users WHERE LOWER(TRIM(username)) = LOWER($1) OR LOWER(TRIM(COALESCE(email, ''))) = LOWER($1) OR LOWER(TRIM(nombre)) = LOWER($1)",
+      [cleanUsername]
+    );
     if (userRes.rows.length === 0) {
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
@@ -116,7 +271,8 @@ app.post('/api/login', async (req, res) => {
       nombre: user.nombre,
       email: user.email,
       role: user.role,
-      nivel: user.nivel
+      nivel: user.nivel,
+      fotoUrl: user.foto_url || null
     };
 
     res.json({ success: true, user: req.session.user });
@@ -163,18 +319,18 @@ function authRole(roles = []) {
 app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
   const userId = req.query.studentId || req.session.user.id;
   try {
-    const studentRes = await pool.query('SELECT id, nombre, nivel FROM users WHERE id = $1', [userId]);
+    const studentRes = await pool.query('SELECT id, nombre, nivel, foto_url as "fotoUrl" FROM users WHERE id = $1', [userId]);
     // Para paidagogos: filtrar por su propio nivel, no por el del estudiante buscado
     const callerNivel = req.session.user.nivel;
     const studentNivel = (req.session.user.role === 'paidagogo') ? callerNivel : studentRes.rows[0]?.nivel;
 
-    let classesQuery = 'SELECT id, titulo, nivel, youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes WHERE nivel = $1';
+    let classesQuery = 'SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes WHERE nivel = $1';
     let classesParams = [studentNivel];
 
     if (req.session.user.role === 'student') {
       classesQuery += ' AND (visible = true OR visible IS NULL)';
     }
-    classesQuery += ' ORDER BY created_at ASC';
+    classesQuery += ' ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC';
 
     const classesRes = await pool.query(classesQuery, classesParams);
     const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations WHERE nivel = $1 ORDER BY created_at ASC', [studentNivel]);
@@ -195,6 +351,36 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
   } catch(err) {
     console.error(err);
     res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+// Foto de perfil opcional del estudiante
+app.post('/api/student/photo', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
+  const { fotoUrl } = req.body;
+  if (fotoUrl && typeof fotoUrl === 'string' && !fotoUrl.startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Formato de imagen inválido.' });
+  }
+  if (fotoUrl && fotoUrl.length > 3 * 1024 * 1024) {
+    return res.status(400).json({ error: 'La imagen es demasiado grande. Intenta con una más liviana.' });
+  }
+  try {
+    await pool.query('UPDATE users SET foto_url = $1 WHERE id = $2', [fotoUrl || null, req.session.user.id]);
+    req.session.user.fotoUrl = fotoUrl || null;
+    res.json({ success: true, fotoUrl: fotoUrl || null });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar la foto de perfil' });
+  }
+});
+
+app.delete('/api/student/photo', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
+  try {
+    await pool.query('UPDATE users SET foto_url = $1 WHERE id = $2', [null, req.session.user.id]);
+    req.session.user.fotoUrl = null;
+    res.json({ success: true, fotoUrl: null });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar la foto de perfil' });
   }
 });
 
@@ -416,7 +602,7 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
       FROM grades
     `);
     const attRes = await pool.query('SELECT id, class_id as "classId", student_id as "studentId", status FROM attendance');
-    const classesRes = await pool.query('SELECT id, titulo, nivel, youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes ORDER BY created_at ASC');
+    const classesRes = await pool.query('SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC');
     const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations ORDER BY created_at ASC');
     const noaRes = await pool.query('SELECT id, pedagogo_id as "pedagogoId", evaluacion_id as "evaluacionId", archivo_url as "archivoUrl", fecha_subida as "fechaSubida" FROM nota_noa');
     const prayerRes = await pool.query('SELECT id, nombre, motivo, fecha FROM prayer_requests ORDER BY fecha DESC');
@@ -716,15 +902,16 @@ app.post('/api/admin/attendance', authRole(['admin']), async (req, res) => {
 
 // Crear/Subir clase con PPT y Youtube
 app.post('/api/admin/classes', authRole(['admin']), async (req, res) => {
-  const { titulo, nivel, youtubeUrl, pptUrl, apunteUrl, descripcion, anexos_youtube, visible } = req.body;
+  const { titulo, nivel, numeroClase, youtubeUrl, pptUrl, apunteUrl, descripcion, anexos_youtube, visible } = req.body;
   const newId = 'c_' + Date.now();
   const yId = getYoutubeId(youtubeUrl);
   const isVisible = visible === true || visible === 'true';
+  const parsedNum = (numeroClase !== undefined && numeroClase !== null && numeroClase !== '') ? parseInt(numeroClase, 10) : null;
   
   try {
     await pool.query(
-      'INSERT INTO classes (id, titulo, nivel, youtube_id, ppt_url, apunte_url, descripcion, anexos_youtube, visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-      [newId, titulo, nivel || 'Nivel 1: Corderitos', yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', isVisible]
+      'INSERT INTO classes (id, titulo, nivel, numero_clase, youtube_id, ppt_url, apunte_url, descripcion, anexos_youtube, visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+      [newId, titulo, nivel || 'Nivel 1: Corderitos', isNaN(parsedNum) ? null : parsedNum, yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', isVisible]
     );
     res.json({ success: true, id: newId });
   } catch(err) {
@@ -750,20 +937,22 @@ app.put('/api/admin/classes/:id/toggle-visibility', authRole(['admin']), async (
 });
 
 app.put('/api/admin/classes/:id', authRole(['admin']), async (req, res) => {
-  const { titulo, nivel, youtubeUrl, pptUrl, apunteUrl, descripcion, anexos_youtube, visible } = req.body;
+  const { titulo, nivel, numeroClase, youtubeUrl, pptUrl, apunteUrl, descripcion, anexos_youtube, visible } = req.body;
   const yId = getYoutubeId(youtubeUrl);
+  const parsedNum = (numeroClase !== undefined && numeroClase !== null && numeroClase !== '') ? parseInt(numeroClase, 10) : null;
+  const cleanNum = isNaN(parsedNum) ? null : parsedNum;
   
   try {
     if (visible !== undefined) {
       const isVisible = visible === true || visible === 'true';
       await pool.query(
-        'UPDATE classes SET titulo = $1, nivel = $2, youtube_id = $3, ppt_url = $4, apunte_url = $5, descripcion = $6, anexos_youtube = $7, visible = $8 WHERE id = $9',
-        [titulo, nivel, yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', isVisible, req.params.id]
+        'UPDATE classes SET titulo = $1, nivel = $2, numero_clase = $3, youtube_id = $4, ppt_url = $5, apunte_url = $6, descripcion = $7, anexos_youtube = $8, visible = $9 WHERE id = $10',
+        [titulo, nivel, cleanNum, yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', isVisible, req.params.id]
       );
     } else {
       await pool.query(
-        'UPDATE classes SET titulo = $1, nivel = $2, youtube_id = $3, ppt_url = $4, apunte_url = $5, descripcion = $6, anexos_youtube = $7 WHERE id = $8',
-        [titulo, nivel, yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', req.params.id]
+        'UPDATE classes SET titulo = $1, nivel = $2, numero_clase = $3, youtube_id = $4, ppt_url = $5, apunte_url = $6, descripcion = $7, anexos_youtube = $8 WHERE id = $9',
+        [titulo, nivel, cleanNum, yId, pptUrl || '', apunteUrl || '', descripcion || '', anexos_youtube || '', req.params.id]
       );
     }
     res.json({ success: true });

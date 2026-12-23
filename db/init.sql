@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'student',
     nivel VARCHAR(100),
+    foto_url TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS classes (
     id VARCHAR(50) PRIMARY KEY,
     titulo VARCHAR(150) NOT NULL,
     nivel VARCHAR(100) NOT NULL,
+    numero_clase INTEGER,
     youtube_id VARCHAR(50),
     ppt_url TEXT,
     apunte_url TEXT,
