@@ -6,11 +6,11 @@
   <title>Iglesia Familias de Paz | San Felipe, Chile · 2027</title>
   <meta name="description" content="Iglesia Familias de Paz en San Felipe, Chile. Cobertura Centro Cristiano Internacional (CCINT) — Ministerios Ebenezer.">
   <meta name="theme-color" content="#0F172A">
-  <link rel="icon" type="image/png" href="images/logos-2027/logo-2027-color.png">
-  <link rel="apple-touch-icon" href="images/logos-2027/logo-2027-color.png">
+  <link rel="icon" type="image/png" href="images/logos-2027/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/logos-2027/apple-touch-icon.png">
   <meta property="og:title" content="Iglesia Familias de Paz | San Felipe, Chile">
   <meta property="og:description" content="Miles vienen caminando a casa, y los estamos esperando. Reuniones Domingo 10:00 AM y Miércoles 8:00 PM.">
-  <meta property="og:image" content="images/logos-2027/logo-2027-con-sub.png">
+  <meta property="og:image" content="images/logos-2027/app-icon-512.png">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -84,11 +84,13 @@
       gap: 14px;
       flex-shrink: 0;
     }
-    /* Logo bien grande y protagonista en la barra superior */
+    /* Logo nítido sin deformar en la barra superior */
     .brand-logo-img {
-      height: 84px;
+      height: 64px;
       width: auto;
+      max-width: 140px;
       object-fit: contain;
+      flex-shrink: 0;
       transition: transform 0.2s ease;
     }
     .brand-link:hover .brand-logo-img { transform: scale(1.03); }
@@ -954,7 +956,7 @@
       .hero-logo-png { width: 155px; }
       .hero-strip { padding: 14px 16px; font-size: 0.84rem; }
       .btn { white-space: normal; text-align: center; }
-      .brand-logo-img { height: 58px; }
+      .brand-logo-img { height: 48px; max-width: 96px; }
       .dual-logos-row { grid-template-columns: 1fr; gap: 14px; }
       .logo-divider { width: 100%; height: 1px; }
       .cuna-feature-body { padding: 26px 20px; }

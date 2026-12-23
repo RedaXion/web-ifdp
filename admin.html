@@ -4,28 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | Discipulado IFDP</title>
+  <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/logos-2027/apple-touch-icon.png">
+  <meta name="theme-color" content="#0F172A">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
+    html, body { overflow-x: hidden; max-width: 100%; }
     .portal-body { background-color: var(--bg-main); min-height: 100vh; }
-    .portal-header { background: #0F172A; color: white; padding: 16px 0; }
-    .auth-card { background: white; max-width: 420px; margin: 80px auto; padding: 40px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); }
+    .portal-header { background: #0F172A; color: white; padding: 14px 0; }
+    .admin-header-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .admin-hero-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    .admin-action-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .admin-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .admin-card-full { grid-column: span 2; }
+    .auth-card { background: white; max-width: 420px; margin: 60px auto; padding: 36px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--border-light); }
     .form-group { margin-bottom: 16px; text-align: left; }
     .form-group label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-light); font-size: 0.95rem; }
-    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
-    .admin-card { background: white; padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+    .admin-card { background: white; padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); min-width: 0; }
     .badge-role { font-size:0.75rem; font-weight:700; text-transform:uppercase; padding:3px 8px; border-radius:4px; }
     .role-admin { background:#FEE2E2; color:#DC2626; }
     .role-paidagogo { background:#E0F2FE; color:#0284C7; }
     .role-student { background:#FEF3C7; color:#D97706; }
+
+    @media (max-width: 768px) {
+      main.container, .portal-header .container { width: 100%; padding-left: 14px; padding-right: 14px; }
+      main.container { padding-top: 20px !important; padding-bottom: 40px !important; }
+      .admin-header-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+      .admin-header-inner .logo-link { justify-content: center; }
+      .admin-header-inner .logo-title { font-size: 0.95rem !important; }
+      .admin-header-inner .logo-subtitle { font-size: 0.72rem !important; }
+      #userHeaderActions[style*="block"],
+      #userHeaderActions[style*="flex"] {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid rgba(255,255,255,0.14);
+        padding-top: 8px;
+        width: 100%;
+      }
+      #welcomeUserName { margin-right: 0 !important; font-size: 0.8rem; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .admin-hero-bar { flex-direction: column; align-items: stretch; }
+      .admin-hero-bar h2 { font-size: 1.35rem; margin-top: 6px; }
+      .admin-action-btns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; width: 100%; }
+      .admin-action-btns .btn { width: 100%; padding: 10px 8px !important; font-size: 0.78rem !important; justify-content: center; text-align: center; }
+      .admin-stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+      .admin-stats-grid > div { padding: 14px 10px !important; }
+      .admin-stats-grid > div:last-child { grid-column: span 2; }
+      .admin-grid { grid-template-columns: 1fr !important; gap: 16px !important; margin-top: 16px !important; }
+      .admin-card-full { grid-column: span 1 !important; }
+      .admin-card { padding: 16px 14px !important; }
+      .admin-card h3 { font-size: 1rem; }
+      #adminClassesList > div > div { flex-wrap: wrap !important; gap: 8px !important; }
+      #adminUsersList > div { flex-wrap: wrap !important; gap: 8px !important; }
+      .auth-card { margin: 28px auto; padding: 26px 18px; }
+    }
   </style>
 </head>
 <body class="portal-body">
 
   <header class="portal-header">
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="container admin-header-inner">
       <a href="/" class="logo-link" style="color: white;">
         <div class="logo-icon" style="background: var(--accent-orange);"><i class="ri-shield-keyhole-line"></i></div>
         <div class="logo-text">
@@ -67,12 +110,12 @@
 
     <!-- DASHBOARD ADMIN -->
     <div id="dashboardView" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <div class="admin-hero-bar">
         <div>
           <span class="section-badge"><i class="ri-settings-4-line"></i> Dashboard de Administración</span>
           <h2>Gestión de Clases, Contenidos & Usuarios</h2>
         </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+        <div class="admin-action-btns">
           <button onclick="exportCSV()" class="btn btn-outline" style="border-color: #0F172A; color: #0F172A;"><i class="ri-file-excel-2-line"></i> Exportar CSV</button>
           <button onclick="openEvalModal()" class="btn btn-primary" style="background: #ea580c; border-color: #ea580c;"><i class="ri-file-add-line"></i> + Crear Evaluación</button>
           <button onclick="openClassModal()" class="btn btn-primary"><i class="ri-video-add-line"></i> + Subir Nueva Clase</button>
@@ -91,7 +134,7 @@
       </div>
 
       <!-- RECUADRO DE ESTADÍSTICAS -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-bottom:28px;">
+      <div class="admin-stats-grid">
         <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
           <div style="font-size:2rem; font-weight:800; color:#0284C7;" id="statTotal">—</div>
           <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Visitas Totales</div>
@@ -149,7 +192,7 @@
 
       <!-- Panel de Motivos de Oración -->
       <div class="admin-grid" style="margin-top: 30px;">
-        <div class="admin-card" style="grid-column: span 2;">
+        <div class="admin-card admin-card-full">
           <h3 style="margin-bottom: 20px;"><i class="ri-heart-line text-orange"></i> Motivos de Oración</h3>
           <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom: 15px;">Listado de peticiones y motivos de oración enviados desde la web principal.</p>
           <div id="adminPrayerRequestsList" style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;"></div>
