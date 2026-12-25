@@ -253,32 +253,45 @@ async function saveUserProgress(userId, data) {
   };
 }
 
-let plenitudCache = null;
+const commentaryCache = new Map();
+const COMMENTARY_NAMES = {
+  plenitud: 'Biblia Plenitud',
+  diariovivir: 'Biblia del Diario Vivir',
+  matthewhenry: 'Comentario Matthew Henry'
+};
 
-function getPlenitudCommentary(bookNum, chapterNum) {
-  if (!plenitudCache) {
-    const p = path.join(DATA_DIR, 'plenitud.json.gz');
-    if (!fs.existsSync(p)) return { bookIntro: '', entries: [] };
+function getCommentary(sourceCode, bookNum, chapterNum) {
+  const code = COMMENTARY_NAMES[sourceCode] ? sourceCode : 'plenitud';
+  if (!commentaryCache.has(code)) {
+    const p = path.join(DATA_DIR, `${code}.json.gz`);
+    if (!fs.existsSync(p)) return { source: COMMENTARY_NAMES[code], code, bookIntro: '', chapterIntro: '', entries: [] };
     const raw = zlib.gunzipSync(fs.readFileSync(p)).toString('utf8');
-    plenitudCache = JSON.parse(raw);
+    commentaryCache.set(code, JSON.parse(raw));
   }
+  const cache = commentaryCache.get(code);
   const b = String(parseInt(bookNum, 10) || 43);
   const c = String(parseInt(chapterNum, 10) || 1);
   const key = `${b}:${c}`;
   return {
-    source: 'Biblia Plenitud',
+    source: COMMENTARY_NAMES[code],
+    code,
     book: Number(b),
     chapter: Number(c),
-    bookIntro: (plenitudCache.books && plenitudCache.books[b]) || '',
-    chapterIntro: (plenitudCache.chapters && plenitudCache.chapters[key]) || '',
-    entries: (plenitudCache.verses && plenitudCache.verses[key]) || []
+    bookIntro: (cache.books && cache.books[b]) || '',
+    chapterIntro: (cache.chapters && cache.chapters[key]) || '',
+    entries: (cache.verses && cache.verses[key]) || []
   };
+}
+
+function getPlenitudCommentary(bookNum, chapterNum) {
+  return getCommentary('plenitud', bookNum, chapterNum);
 }
 
 module.exports = {
   loadMeta,
   getChapter,
   searchBible,
+  getCommentary,
   getPlenitudCommentary,
   getUserHighlights,
   upsertUserHighlight,

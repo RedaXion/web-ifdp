@@ -85,7 +85,7 @@ app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
     const total = await pool.query('SELECT COUNT(*) FROM page_visits');
     const today = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= CURRENT_DATE");
     const week = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= date_trunc('week', CURRENT_DATE)");
-    const students = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'student'");
+    const students = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'student' AND nivel IS NOT NULL AND TRIM(nivel) <> ''");
     let songsCount = 0;
     let servicesCount = 0;
     let prayerCount = 0;
@@ -2429,7 +2429,21 @@ app.get('/juego', (req, res) => {
 // --------------------------------------------------------------------------
 app.get('/api/biblia/meta', (req, res) => {
   try {
-    res.json(bibleStore.loadMeta());
+    const meta = bibleStore.loadMeta();
+    const isAuth = Boolean(req.session && req.session.user);
+    res.json({
+      ...meta,
+      authenticated: isAuth,
+      versions: (meta.versions || []).map(v => ({
+        ...v,
+        locked: Boolean(v.requiresAuth && !isAuth)
+      })),
+      commentaries: [
+        { code: 'plenitud', name: 'Biblia Plenitud', requiresAuth: false, locked: false },
+        { code: 'diariovivir', name: 'Biblia del Diario Vivir', requiresAuth: true, locked: !isAuth },
+        { code: 'matthewhenry', name: 'Comentario Matthew Henry', requiresAuth: true, locked: !isAuth }
+      ]
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al cargar metadatos de la Biblia' });
@@ -2438,7 +2452,12 @@ app.get('/api/biblia/meta', (req, res) => {
 
 app.get('/api/biblia/search', (req, res) => {
   try {
-    const version = req.query.version || 'rv1960';
+    let version = req.query.version || 'rv1960';
+    const meta = bibleStore.loadMeta();
+    const vm = (meta.versions || []).find(v => v.code === version);
+    if (vm && vm.requiresAuth && !(req.session && req.session.user)) {
+      version = 'rv1960';
+    }
     const q = req.query.q || '';
     res.json({ results: bibleStore.searchBible(version, q, 50) });
   } catch (err) {
@@ -2508,17 +2527,26 @@ app.put('/api/biblia/user/progress', async (req, res) => {
   }
 });
 
-app.get('/api/biblia/comentarios/plenitud/:book/:chapter', (req, res) => {
+app.get('/api/biblia/comentarios/:source/:book/:chapter', (req, res) => {
   try {
-    res.json(bibleStore.getPlenitudCommentary(req.params.book, req.params.chapter));
+    const src = String(req.params.source || 'plenitud').toLowerCase();
+    if (src !== 'plenitud' && !(req.session && req.session.user)) {
+      return res.status(401).json({ error: 'Inicia sesión para desbloquear este comentario bíblico.' });
+    }
+    res.json(bibleStore.getCommentary(src, req.params.book, req.params.chapter));
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Error al cargar comentario de Biblia Plenitud' });
+    res.status(500).json({ error: 'Error al cargar comentario bíblico' });
   }
 });
 
 app.get('/api/biblia/:version/:book/:chapter', (req, res) => {
   try {
+    const meta = bibleStore.loadMeta();
+    const vm = (meta.versions || []).find(v => v.code === req.params.version);
+    if (vm && vm.requiresAuth && !(req.session && req.session.user)) {
+      return res.status(401).json({ error: 'Inicia sesión para desbloquear esta versión de la Biblia.' });
+    }
     const data = bibleStore.getChapter(req.params.version, req.params.book, req.params.chapter);
     res.json(data);
   } catch (err) {

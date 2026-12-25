@@ -159,7 +159,7 @@
     </div>
 
     <div class="music-bar">
-      <button type="button" id="musicBtn" class="btn btn-gold" onclick="toggleMusic()"><i class="ri-play-fill"></i> Música 1.3x</button>
+      <button type="button" id="musicBtn" class="btn btn-gold" onclick="toggleMusic()"><i class="ri-volume-up-fill"></i> Mutear 1.1x</button>
       <select id="songSelect" onchange="changeSong(this.value)">
         <option value="0">🐝 Las Avispas (¡Evento especial!)</option>
         <option value="1">💃 Así como David Danzaba</option>
@@ -168,7 +168,7 @@
         <option value="4">🔥 El Espíritu y la Novia — CCINT</option>
         <option value="5">✨ Ante Ti / Me Gozaré — CCINT</option>
       </select>
-      <span style="font-size:0.74rem; color:#FCD34D; font-weight:800;">Velocidad: 1.3x</span>
+      <span style="font-size:0.74rem; color:#FCD34D; font-weight:800;">Velocidad: 1.1x</span>
     </div>
 
     <div id="guestWrap" style="display:none; justify-content:center; gap:8px; margin-top:10px;">
@@ -200,38 +200,47 @@
     ];
     const audio = document.getElementById('bgAudio');
     let songIdx = 0;
-    let musicOn = false;
+    let musicMuted = false;
     audio.src = SONGS[0].url;
-    audio.playbackRate = 1.3;
+    audio.playbackRate = 1.1;
     audio.addEventListener('ended', () => {
       songIdx = (songIdx + 1) % SONGS.length;
       document.getElementById('songSelect').value = String(songIdx);
       audio.src = SONGS[songIdx].url;
-      audio.playbackRate = 1.3;
-      if (musicOn) audio.play().catch(() => {});
+      audio.playbackRate = 1.1;
+      if (!musicMuted) audio.play().catch(() => {});
     });
+
+    function ensureMusicPlaying() {
+      if (musicMuted) return;
+      audio.playbackRate = 1.1;
+      if (audio.paused) audio.play().catch(() => {});
+    }
 
     function toggleMusic() {
       const btn = document.getElementById('musicBtn');
-      musicOn = !musicOn;
-      if (musicOn) {
-        audio.playbackRate = 1.3;
-        audio.play().catch(() => {});
-        btn.innerHTML = '<i class="ri-pause-fill"></i> Pausar 1.3x';
-      } else {
+      musicMuted = !musicMuted;
+      audio.muted = musicMuted;
+      if (musicMuted) {
         audio.pause();
-        btn.innerHTML = '<i class="ri-play-fill"></i> Música 1.3x';
+        btn.innerHTML = '<i class="ri-volume-mute-fill"></i> Activar 1.1x';
+      } else {
+        audio.playbackRate = 1.1;
+        audio.play().catch(() => {});
+        btn.innerHTML = '<i class="ri-volume-up-fill"></i> Mutear 1.1x';
       }
     }
     function changeSong(idx) {
       songIdx = Number(idx) || 0;
       audio.src = SONGS[songIdx].url;
-      audio.playbackRate = 1.3;
-      if (musicOn) audio.play().catch(() => {});
+      audio.playbackRate = 1.1;
+      if (!musicMuted) audio.play().catch(() => {});
     }
     function isLasAvispasPlaying() {
-      return musicOn && SONGS[songIdx].isAvispas && !audio.paused;
+      return !musicMuted && SONGS[songIdx].isAvispas && !audio.paused;
     }
+    // Intentar iniciar música apenas carga o al primer toque
+    audio.play().then(() => { audio.playbackRate = 1.1; }).catch(() => {});
 
     // =========================================================================
     // EFECTOS DE SONIDO RETRO (Web Audio API)
@@ -257,7 +266,25 @@
       osc.connect(gain); gain.connect(actx.destination);
       osc.start(); osc.stop(actx.currentTime + dur);
     }
-    const sfxJump = () => playTone(260, 620, 0.14, 'square', 0.07);
+    // Sonido de salto clásico estilo Mario Bros (dos etapas ascendentes bouncy)
+    const sfxJump = () => {
+      if (!sfxOn) return;
+      ensureAudioCtx();
+      if (!actx) return;
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(196, t);
+      osc.frequency.exponentialRampToValueAtTime(392, t + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(784, t + 0.145);
+      gain.gain.setValueAtTime(0.085, t);
+      gain.gain.setValueAtTime(0.095, t + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.165);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(t); osc.stop(t + 0.17);
+    };
     const sfxDuck = () => playTone(220, 120, 0.08, 'triangle', 0.05);
     const sfxBless = () => { playTone(523, 784, 0.18, 'triangle', 0.1); setTimeout(() => playTone(659, 1046, 0.25, 'triangle', 0.1), 130); };
     const sfxLevel = () => { playTone(440, 660, 0.12, 'square', 0.07); setTimeout(() => playTone(660, 880, 0.18, 'square', 0.07), 110); };
@@ -288,7 +315,7 @@
     let clouds = [{ x: 140, y: 48, w: 68 }, { x: 420, y: 74, w: 86 }, { x: 690, y: 42, w: 72 }];
     let sceneryOffset = 0;
 
-    let score = 0, level = 1, speed = 6.2, running = false, gameOver = false, frame = 0, spawnTimer = 58;
+    let score = 0, level = 1, speed = 4.3, running = false, gameOver = false, frame = 0, spawnTimer = 95;
     let invincibilityTimer = 0; // 10 segundos de bendición
 
     // Evento Pastor Pop-Up (esquina superior derecha)
@@ -304,11 +331,11 @@
     let popupHideTimer = 0;
 
     // Evento Pastor corriendo + aceite + "Te bendigo"
-    let blessCooldown = 980; // ~16s
+    let blessCooldown = 1150;
     let pastorEvent = null; // { phase: 'enter'|'pour'|'exit', x, y, timer }
 
-    // Evento Las Avispas (diablo + Dios + enjambre de avispas)
-    let avispasCooldown = 360;
+    // Evento Las Avispas (diablo + Dios + enjambre de avispas — espaciado)
+    let avispasCooldown = 780;
     let avispasEvent = null; // { devilX, devilY, devilHp, fleeing, godAlpha, wasps: [], timer }
 
     // =========================================================================
@@ -376,12 +403,12 @@
     function resetGame() {
       obstacles = []; particles = []; sweatDrops = []; oilDrops = [];
       player.y = GROUND - 50; player.h = 50; player.vy = 0; player.grounded = true; player.ducking = false; player.scared = 0;
-      score = 0; level = 1; speed = 6.2; spawnTimer = 58;
+      score = 0; level = 1; speed = 4.3; spawnTimer = 95;
       invincibilityTimer = 0; pastorEvent = null; avispasEvent = null;
-      popupCooldown = 360; blessCooldown = 840; avispasCooldown = 260;
+      popupCooldown = 420; blessCooldown = 1050; avispasCooldown = 780;
       gameOver = false; running = true;
       document.getElementById('blessPill').style.display = 'none';
-      if (musicOn) { audio.playbackRate = 1.3; audio.play().catch(() => {}); }
+      ensureMusicPlaying();
       showPastorPopup('¡A correr la carrera de la fe!');
     }
 
@@ -508,131 +535,154 @@
     }
 
     // =========================================================================
-    // PERSONAJE PRINCIPAL + GOTAS DE SUDOR + PASTOR + ACEITE
+    // PERSONAJE PRINCIPAL ESTILO METAL SLUG (multi-frame detallado + sudor)
     // =========================================================================
     function drawRunner() {
       const px = Math.floor(player.x), py = Math.floor(player.y);
-      const step = Math.floor(frame / 5) % 2;
+      const runCycle = Math.floor(frame / 4) % 4; // 4 fases reales de carrera
+      const bob = player.grounded ? [0, -2, 0, -2][runCycle] : -1;
+
+      // Sombra bajo los pies en el suelo
+      const shW = player.grounded ? 26 : Math.max(10, 26 - Math.floor((GROUND - (py + player.h)) * 0.14));
+      ctx.fillStyle = 'rgba(0,0,0,0.24)';
+      ctx.fillRect(px + 18 - shW / 2, GROUND - 2, shW, 4);
 
       // Aura dorada de invencibilidad (10s tras "Te bendigo")
       if (invincibilityTimer > 0) {
         ctx.save();
         ctx.fillStyle = `rgba(252, 211, 77, ${0.28 + Math.sin(frame * 0.25) * 0.14})`;
-        ctx.beginPath(); ctx.arc(px + 17, py + player.h / 2, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + 18, py + player.h / 2, 36, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(px + 17, py + player.h / 2, 30 + Math.sin(frame * 0.3) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px + 18, py + player.h / 2, 32 + Math.sin(frame * 0.3) * 3, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
       if (player.ducking) {
-        // Agachado pixel-art
-        ctx.fillStyle = '#0F172A'; ctx.fillRect(px, py + 8, 36, 14);
-        ctx.fillStyle = '#F59E0B'; ctx.fillRect(px + 4, py + 12, 22, 4); // cinta
-        ctx.fillStyle = '#FDE68A'; ctx.fillRect(px + 20, py, 16, 14); // cabeza
-        ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 20, py - 2, 16, 5); // pelo
-        ctx.fillStyle = '#0F172A'; ctx.fillRect(px + 30, py + 5, 3, 3); // ojo
-        ctx.fillStyle = '#DC2626'; ctx.fillRect(px + 2, py + 22, 10, 6); // zapato 1
-        ctx.fillRect(px + 22, py + 22, 10, 6); // zapato 2
+        // Deslizamiento / agachado estilo arcade
+        ctx.fillStyle = '#0B1120'; ctx.fillRect(px - 2, py + 7, 40, 15);
+        ctx.fillStyle = '#334155'; ctx.fillRect(px, py + 9, 26, 9); // chaqueta
+        ctx.fillStyle = '#F59E0B'; ctx.fillRect(px - 10, py + 11, 14, 5); // cinta al viento
+        ctx.fillStyle = '#FBD38D'; ctx.fillRect(px + 22, py - 1, 16, 15); // cabeza
+        ctx.fillStyle = '#DC2626'; ctx.fillRect(px + 21, py + 1, 17, 4); // bandana
+        ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 20, py - 3, 18, 5); // cabello
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(px + 32, py + 6, 3, 3); // ojo
+        ctx.fillStyle = '#92400E'; ctx.fillRect(px + 2, py + 22, 12, 6); // bota 1
+        ctx.fillRect(px + 20, py + 22, 12, 6); // bota 2
         return;
       }
 
-      // Bufanda/capa IFDP flotando atrás
-      ctx.fillStyle = '#F59E0B';
-      ctx.fillRect(px - 8, py + 20 + (step ? 2 : 0), 12, 6);
-      ctx.fillRect(px - 14, py + 22 + (step ? -1 : 2), 8, 5);
+      const by = py + bob;
 
-      // Cuerpo / polera IFDP azul marino
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(px + 6, py + 18, 22, 20);
-      ctx.fillStyle = '#FCD34D';
-      ctx.fillRect(px + 13, py + 22, 8, 8); // insignia dorada
+      // Cinta / bufanda roja-dorada ondeando (Metal Slug style)
+      const wf = [0, 3, 1, -2][runCycle];
+      ctx.fillStyle = '#B91C1C'; ctx.fillRect(px - 12, by + 11 + wf, 14, 4);
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(px - 18, by + 14 - wf, 12, 4);
+      ctx.fillStyle = '#DC2626'; ctx.fillRect(px - 6, by + 10, 10, 4);
 
-      // Cabeza pixelada
-      ctx.fillStyle = '#FBD38D';
-      ctx.fillRect(px + 6, py + 2, 22, 18);
-      // Cabello
-      ctx.fillStyle = '#1E293B';
-      ctx.fillRect(px + 4, py, 26, 7);
-      ctx.fillRect(px + 4, py + 5, 5, 7);
-      // Ojos (asustado si obstáculo cerca!)
+      // Mochila de aventurero sombreada
+      ctx.fillStyle = '#475569'; ctx.fillRect(px - 3, by + 20, 11, 16);
+      ctx.fillStyle = '#64748B'; ctx.fillRect(px - 2, by + 21, 7, 12);
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(px - 2, by + 25, 7, 3); // correa
+
+      // Pierna trasera (articulada 4 frames)
+      const l1 = [[-6, 38, 12, 10], [-2, 39, 10, 10], [8, 38, 10, 10], [2, 39, 11, 10]][runCycle];
+      const l2 = [[10, 38, 11, 10], [6, 38, 11, 10], [-4, 38, 12, 10], [0, 38, 10, 10]][runCycle];
+      // Pierna 1 (sombreada)
+      ctx.fillStyle = '#1E3A8A'; ctx.fillRect(px + 10 + l1[0] * 0.5, by + l1[1], 8, 8);
+      ctx.fillStyle = '#172554'; ctx.fillRect(px + 10 + l1[0], by + l1[1] + 5, 9, 6);
+      ctx.fillStyle = '#78350F'; ctx.fillRect(px + 9 + l1[0], by + l1[1] + 9, 11, 5); // bota
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(px + 16 + l1[0], by + l1[1] + 10, 4, 3); // puntera
+
+      // Torso / chaqueta táctica IFDP con pliegues y cinturón
+      ctx.fillStyle = '#0F172A'; ctx.fillRect(px + 6, by + 17, 22, 21);
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 8, by + 18, 14, 15);
+      ctx.fillStyle = '#334155'; ctx.fillRect(px + 10, by + 19, 6, 12); // brillo tela
+      ctx.fillStyle = '#FCD34D'; ctx.fillRect(px + 18, by + 21, 7, 7); // emblema IFDP
+      ctx.fillStyle = '#78350F'; ctx.fillRect(px + 6, by + 33, 22, 4); // cinturón
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(px + 15, by + 33, 5, 4); // hebilla
+
+      // Pierna delantera
+      ctx.fillStyle = '#2563EB'; ctx.fillRect(px + 12 + l2[0] * 0.4, by + l2[1], 8, 8);
+      ctx.fillStyle = '#1D4ED8'; ctx.fillRect(px + 12 + l2[0], by + l2[1] + 4, 9, 6);
+      ctx.fillStyle = '#92400E'; ctx.fillRect(px + 11 + l2[0], by + l2[1] + 9, 12, 5); // bota
+      ctx.fillStyle = '#FCD34D'; ctx.fillRect(px + 18 + l2[0], by + l2[1] + 10, 5, 3); // puntera
+
+      // Brazo delantero balanceándose + guante
+      const armX = [4, 0, -4, 0][runCycle];
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 14 + armX, by + 22, 9, 6);
+      ctx.fillStyle = '#FBD38D'; ctx.fillRect(px + 22 + armX, by + 22, 6, 5);
+      ctx.fillStyle = '#DC2626'; ctx.fillRect(px + 25 + armX, by + 22, 4, 5); // muñequera
+
+      // Cabeza detallada (sombras + bandana + cabello spiky)
+      ctx.fillStyle = '#92400E'; ctx.fillRect(px + 6, by + 2, 23, 17); // borde piel
+      ctx.fillStyle = '#FBD38D'; ctx.fillRect(px + 8, by + 3, 20, 15);
+      ctx.fillStyle = '#FDE68A'; ctx.fillRect(px + 16, by + 4, 11, 7); // brillo frente
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 4, by - 1, 26, 7); // cabello
+      ctx.fillStyle = '#334155'; ctx.fillRect(px + 9, by - 3, 14, 3); // mechón
+      ctx.fillStyle = '#DC2626'; ctx.fillRect(px + 6, by + 5, 23, 4); // bandana
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(px + 24, by + 5, 5, 4);
+
+      // Ojos expresivos (asustado si obstáculo cerca!)
       const scared = player.scared > 0;
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(px + 18, py + 8, scared ? 7 : 5, scared ? 7 : 5);
+      ctx.fillRect(px + 19, by + 9, scared ? 7 : 6, scared ? 6 : 5);
       ctx.fillStyle = '#0F172A';
-      ctx.fillRect(px + 21, py + 10, 3, 3);
-      // Boca (O de susto o sonrisa)
+      ctx.fillRect(px + 22, by + 10, 3, 3);
       if (scared) {
-        ctx.fillStyle = '#991B1B';
-        ctx.fillRect(px + 19, py + 15, 5, 4);
+        ctx.fillStyle = '#7F1D1D'; ctx.fillRect(px + 19, by + 16, 6, 4);
       } else {
-        ctx.fillStyle = '#7C2D12';
-        ctx.fillRect(px + 18, py + 15, 6, 2);
+        ctx.fillStyle = '#9A3412'; ctx.fillRect(px + 19, by + 16, 6, 2);
       }
 
-      // Brazos animados
-      ctx.fillStyle = '#FBD38D';
-      ctx.fillRect(px + (step ? 2 : 26), py + 22, 6, 11);
-      // Piernas animadas + zapatillas
-      ctx.fillStyle = '#1E3A8A';
-      if (player.grounded) {
-        ctx.fillRect(px + 8, py + 38, 7, step ? 9 : 6);
-        ctx.fillRect(px + 19, py + 38, 7, step ? 6 : 9);
-        ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(px + 8, py + (step ? 46 : 43), 9, 4);
-        ctx.fillRect(px + 19, py + (step ? 43 : 46), 9, 4);
-      } else {
-        ctx.fillRect(px + 6, py + 38, 8, 8);
-        ctx.fillRect(px + 20, py + 36, 8, 8);
-        ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(px + 5, py + 45, 9, 4);
-        ctx.fillRect(px + 21, py + 43, 9, 4);
-      }
-
-      // Gotitas de sudor cuando se asusta o en niveles altos
+      // Gotitas de sudor
       sweatDrops.forEach(s => {
-        ctx.fillStyle = '#38BDF8';
-        ctx.fillRect(s.x, s.y, 4, 6);
-        ctx.fillStyle = '#E0F2FE';
-        ctx.fillRect(s.x + 1, s.y + 1, 2, 2);
+        ctx.fillStyle = '#0284C7'; ctx.fillRect(s.x - 1, s.y - 1, 6, 8);
+        ctx.fillStyle = '#38BDF8'; ctx.fillRect(s.x, s.y, 4, 6);
+        ctx.fillStyle = '#E0F2FE'; ctx.fillRect(s.x + 1, s.y + 1, 2, 2);
       });
     }
 
     function drawPastorRunner() {
       if (!pastorEvent) return;
       const x = Math.floor(pastorEvent.x), y = Math.floor(pastorEvent.y);
-      const step = Math.floor(frame / 4) % 2;
+      const rc = Math.floor(frame / 3) % 4;
+      const pBob = [0, -2, 0, -2][rc];
+      const legA = [[-7, 12], [-2, 10], [7, 12], [2, 10]][rc];
+      const legB = [[7, 12], [2, 10], [-7, 12], [-2, 10]][rc];
 
-      // Piernas corriendo rápido
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(x + 14, y + 52, 8, step ? 14 : 9);
-      ctx.fillRect(x + 28, y + 52, 8, step ? 9 : 14);
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(x + 14, y + (step ? 64 : 59), 10, 4);
-      ctx.fillRect(x + 28, y + (step ? 59 : 64), 10, 4);
+      // Sombra pastor
+      ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + 10, GROUND - 2, 34, 4);
 
-      // Traje oscuro
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(x + 10, y + 32, 32, 22);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(x + 22, y + 34, 8, 16);
+      // Piernas traje articuladas corriendo rápido
+      ctx.fillStyle = '#0B1120'; ctx.fillRect(x + 18 + legA[0], y + 50 + pBob, 9, legA[1]);
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(x + 22 + legB[0], y + 50 + pBob, 9, legB[1]);
+      ctx.fillStyle = '#334155'; ctx.fillRect(x + 17 + legA[0], y + 61 + pBob, 12, 5); // zapato A
+      ctx.fillStyle = '#475569'; ctx.fillRect(x + 21 + legB[0], y + 61 + pBob, 12, 5); // zapato B
+
+      // Saco oscuro con solapas, camisa blanca y corbata dorada
+      ctx.fillStyle = '#0F172A'; ctx.fillRect(x + 8, y + 30 + pBob, 36, 24);
+      ctx.fillStyle = '#1E293B'; ctx.fillRect(x + 10, y + 31 + pBob, 10, 21);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x + 21, y + 32 + pBob, 10, 17);
+      ctx.fillStyle = '#D97706'; ctx.fillRect(x + 24, y + 34 + pBob, 4, 14); // corbata
 
       // Cabeza real pixelada del Pastor Christopher
       if (pastorImg.complete) {
-        ctx.drawImage(pastorImg, x + 4, y - 6, 44, 42);
+        ctx.drawImage(pastorImg, x + 4, y - 8 + pBob, 44, 42);
       }
 
-      // Botellita de aceite dorado + globo "Te bendigo!"
+      // Brazo + botellita de aceite dorado + globo "¡Te bendigo!"
       if (pastorEvent.phase === 'pour') {
-        ctx.fillStyle = '#FCD34D';
-        ctx.fillRect(x - 10, y + 26, 12, 10);
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(x - 4, y + 30 + pBob, 14, 7);
+        ctx.fillStyle = '#FCD34D'; ctx.fillRect(x - 14, y + 25 + pBob, 12, 11);
+        ctx.fillStyle = '#92400E'; ctx.fillRect(x - 16, y + 28 + pBob, 4, 4);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(x - 18, y - 34, 96, 24);
+        ctx.fillRect(x - 20, y - 36, 98, 24);
         ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
-        ctx.strokeRect(x - 18, y - 34, 96, 24);
+        ctx.strokeRect(x - 20, y - 36, 98, 24);
         ctx.fillStyle = '#0F172A';
         ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('¡Te bendigo!', x + 30, y - 18);
+        ctx.fillText('¡Te bendigo!', x + 29, y - 20);
       }
     }
 
@@ -758,8 +808,8 @@
           sfxLevel();
           showPastorPopup(`¡Nivel ${level}! ¡Dios renueva tus fuerzas!`);
         }
-        score += 0.17;
-        speed = Math.min(15.5, 6.2 + (level - 1) * 0.85 + score * 0.008);
+        score += 0.14;
+        speed = Math.min(9.8, 4.3 + (level - 1) * 0.52 + score * 0.004);
         document.getElementById('scoreEl').textContent = Math.floor(score);
         document.getElementById('levelEl').textContent = level;
 
@@ -815,7 +865,7 @@
           avispasCooldown--;
           if (avispasCooldown <= 0 && !avispasEvent) {
             avispasEvent = { devilX: W - 120, devilY: 42, fleeing: false, godAlpha: 0, wasps: [], timer: 0 };
-            avispasCooldown = 780;
+            avispasCooldown = 1650;
           }
         }
         if (avispasEvent) {
@@ -856,7 +906,7 @@
             const h = 34 + Math.random() * 18;
             obstacles.push({ type: 'cactus', x: W + 10, y: GROUND - h, w: 22, h });
           }
-          spawnTimer = Math.max(38, Math.floor(86 - speed * 2.5 + Math.random() * 34));
+          spawnTimer = Math.max(66, Math.floor(124 - speed * 3.8 + Math.random() * 44));
         }
 
         // Colisiones + susto/gotas de sudor

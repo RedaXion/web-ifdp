@@ -5,21 +5,80 @@
       "abbr": "RV1960",
       "name": "Reina-Valera 1960",
       "default": true,
-      "versesCount": 31102
+      "versesCount": 31102,
+      "requiresAuth": false
     },
     {
       "code": "rvc",
       "abbr": "RVC",
       "name": "Reina Valera Contemporánea",
       "default": false,
-      "versesCount": 31103
+      "versesCount": 31103,
+      "requiresAuth": false
     },
     {
       "code": "pdt",
       "abbr": "PDT",
       "name": "Palabra de Dios para Todos",
       "default": false,
-      "versesCount": 31104
+      "versesCount": 31104,
+      "requiresAuth": false
+    },
+    {
+      "code": "nvi",
+      "abbr": "NVI",
+      "name": "Nueva Versión Internacional",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "dhh",
+      "abbr": "DHH",
+      "name": "Dios Habla Hoy (1996)",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "btx3",
+      "abbr": "BTX3",
+      "name": "La Biblia Textual 3ª Ed.",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31083
+    },
+    {
+      "code": "bj1998",
+      "abbr": "BJ",
+      "name": "Biblia de Jerusalén 1998",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31335
+    },
+    {
+      "code": "rv95",
+      "abbr": "RV95",
+      "name": "Reina-Valera 1995",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31100
+    },
+    {
+      "code": "bl95",
+      "abbr": "BL95",
+      "name": "Biblia Latinoamericana 1995",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31304
+    },
+    {
+      "code": "rv1865",
+      "abbr": "RV1865",
+      "name": "Reina-Valera 1865",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
     }
   ],
   "books": [

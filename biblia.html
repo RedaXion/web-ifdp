@@ -551,13 +551,20 @@
     <!-- LADO DERECHO: COMENTARIOS DE LA BIBLIA PLENITUD -->
     <aside class="bible-side right" id="rightSidePanel">
       <h4>
-        <span><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Comentarios Biblia Plenitud</span>
+        <span><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Comentarios</span>
         <span style="display:inline-flex; gap:6px; align-items:center;">
           <button type="button" class="side-mobile-expand" id="plenitudExpandBtn" onclick="togglePlenitudExpand()" title="Ampliar o reducir"><i class="ri-expand-up-down-line"></i></button>
           <button type="button" class="side-mobile-close" onclick="closeMobileSidePanels()" aria-label="Cerrar comentarios"><i class="ri-close-line"></i></button>
         </span>
       </h4>
-      <div id="rightCommentsPane" style="font-size:0.82rem; line-height:1.55;"><p style="font-size:0.8rem; color:var(--ink-muted);">Cargando comentario de Biblia Plenitud...</p></div>
+      <div style="margin-bottom:10px;">
+        <select id="commentarySourceSelect" onchange="changeCommentarySource(this.value)" style="width:100%; padding:7px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg-soft); color:var(--ink); font-family:inherit; font-size:0.8rem; font-weight:700;">
+          <option value="plenitud">Biblia Plenitud</option>
+          <option value="diariovivir">🔒 Diario Vivir (con sesión)</option>
+          <option value="matthewhenry">🔒 Matthew Henry (con sesión)</option>
+        </select>
+      </div>
+      <div id="rightCommentsPane" style="font-size:0.82rem; line-height:1.55;"><p style="font-size:0.8rem; color:var(--ink-muted);">Cargando comentario...</p></div>
     </aside>
   </div>
 
@@ -1072,24 +1079,54 @@
       document.getElementById('chaptersGrid').innerHTML = html;
     }
 
-    // VERSIONES
+    // VERSIONES (públicas: RV1960, RVC, PDT · extra con sesión: NVI, DHH, BTX3, BJ, RV95, BL95, RV1865)
     function openVersionModal() {
       const box = document.getElementById('versionsList');
-      box.innerHTML = meta.versions.map(v => `
-        <div class="ver-card ${v.code === state.version ? 'active' : ''}" onclick="changeVersion('${v.code}')">
-          <div>
-            <div class="abbr">${esc(v.abbr)}</div>
-            <div style="font-size:0.88rem; font-weight:700;">${esc(v.name)}</div>
+      const isAuth = Boolean(currentUser);
+      const notice = !isAuth
+        ? `<div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); font-size:0.78rem; color:var(--ink);"><strong><i class="ri-lock-line"></i> ¿Quieres más versiones?</strong> Inicia sesión para desbloquear NVI, DHH, BTX3, Biblia de Jerusalén, RV95, Latinoamericana, RV1865 y comentarios Diario Vivir y Matthew Henry.</div>`
+        : '';
+      box.innerHTML = notice + meta.versions.map(v => {
+        const locked = Boolean(v.requiresAuth && !isAuth);
+        return `
+          <div class="ver-card ${v.code === state.version ? 'active' : ''}" style="${locked ? 'opacity:0.72;' : ''}" onclick="${locked ? "closeModal('versionModal'); handleUserClick();" : `changeVersion('${v.code}')`}">
+            <div>
+              <div class="abbr">${esc(v.abbr)} ${locked ? '<span style="font-size:0.68rem; color:#B45309; background:#FEF3C7; padding:2px 7px; border-radius:999px; margin-left:4px;"><i class="ri-lock-fill"></i> Con sesión</span>' : ''}</div>
+              <div style="font-size:0.88rem; font-weight:700;">${esc(v.name)}</div>
+            </div>
+            ${v.code === state.version ? '<i class="ri-check-line" style="font-size:1.3rem; color:var(--gold);"></i>' : (locked ? '<i class="ri-lock-2-line" style="font-size:1.15rem; color:#B45309;"></i>' : '')}
           </div>
-          ${v.code === state.version ? '<i class="ri-check-line" style="font-size:1.3rem; color:var(--gold);"></i>' : ''}
-        </div>
-      `).join('') + (meta.noteNbla ? `<div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--bg-soft); font-size:0.76rem; color:var(--ink-muted);"><i class="ri-information-line"></i> ${esc(meta.noteNbla)}</div>` : '');
+        `;
+      }).join('');
       document.getElementById('versionModal').classList.add('open');
     }
     function changeVersion(code) {
       state.version = code;
       closeModal('versionModal');
       loadChapter(state.book, state.chapter);
+    }
+
+    let currentCommentarySource = 'plenitud';
+    function syncCommentarySelectLabels() {
+      const sel = document.getElementById('commentarySourceSelect');
+      if (!sel) return;
+      const isAuth = Boolean(currentUser);
+      sel.innerHTML = `
+        <option value="plenitud">Biblia Plenitud</option>
+        <option value="diariovivir">${isAuth ? 'Biblia del Diario Vivir' : '🔒 Diario Vivir (con sesión)'}</option>
+        <option value="matthewhenry">${isAuth ? 'Comentario Matthew Henry' : '🔒 Matthew Henry (con sesión)'}</option>
+      `;
+      sel.value = (!isAuth && currentCommentarySource !== 'plenitud') ? 'plenitud' : currentCommentarySource;
+      currentCommentarySource = sel.value;
+    }
+    function changeCommentarySource(src) {
+      if (src !== 'plenitud' && !currentUser) {
+        syncCommentarySelectLabels();
+        handleUserClick();
+        return;
+      }
+      currentCommentarySource = src;
+      refreshSidePanels();
     }
 
     function openSettingsModal() {
@@ -1127,13 +1164,18 @@
     }
 
     async function refreshSidePanels() {
-      // Lado derecho: TODOS los comentarios de la Biblia Plenitud del capítulo actual
+      syncCommentarySelectLabels();
+      const src = currentCommentarySource || 'plenitud';
+      const srcLabel = src === 'diariovivir' ? 'Diario Vivir' : (src === 'matthewhenry' ? 'Matthew Henry' : 'Biblia Plenitud');
+      // Lado derecho: TODOS los comentarios del capítulo actual
       const rPane = document.getElementById('rightCommentsPane');
       if (rPane) {
-        rPane.innerHTML = '<p style="font-size:0.8rem; color:var(--ink-muted);">Cargando Biblia Plenitud...</p>';
+        rPane.innerHTML = `<p style="font-size:0.8rem; color:var(--ink-muted);">Cargando ${srcLabel}...</p>`;
         try {
-          const pr = await fetch(`/api/biblia/comentarios/plenitud/${state.book}/${state.chapter}`);
-          if (pr.ok) {
+          const pr = await fetch(`/api/biblia/comentarios/${src}/${state.book}/${state.chapter}`, { credentials: 'include' });
+          if (pr.status === 401) {
+            rPane.innerHTML = '<p style="font-size:0.8rem; color:#B45309;">Inicia sesión para desbloquear este comentario bíblico.</p>';
+          } else if (pr.ok) {
             const pd = await pr.json();
             const entries = pd.entries || [];
             let html = '';
@@ -1143,20 +1185,26 @@
                 <div style="margin-top:6px; font-size:0.79rem; color:var(--ink);"><p style="margin:4px 0;">${formatPlenitudText(pd.bookIntro)}</p></div>
               </details>`;
             }
+            if (pd.chapterIntro) {
+              html += `<details style="margin-bottom:10px; background:rgba(245,158,11,0.09); border:1px solid rgba(245,158,11,0.28); border-radius:10px; padding:8px 10px;">
+                <summary style="cursor:pointer; font-weight:800; color:#B45309; font-size:0.78rem;">Resumen del capítulo</summary>
+                <div style="margin-top:6px; font-size:0.79rem; color:var(--ink);"><p style="margin:4px 0;">${formatPlenitudText(pd.chapterIntro)}</p></div>
+              </details>`;
+            }
             if (entries.length) {
               html += entries.map(e => `
                 <div style="background:var(--bg-soft); border:1px solid var(--border); border-left:3.5px solid #0284C7; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.8rem; color:var(--ink);">
-                  <div style="font-size:0.72rem; font-weight:800; color:#0284C7; margin-bottom:5px; text-transform:uppercase;">${esc(currentChapterData?.bookMeta?.name || '')} ${state.chapter}:${e.v1}${e.v2 && e.v2 !== e.v1 ? '-' + e.v2 : ''} · Biblia Plenitud</div>
+                  <div style="font-size:0.72rem; font-weight:800; color:#0284C7; margin-bottom:5px; text-transform:uppercase;">${esc(currentChapterData?.bookMeta?.name || '')} ${state.chapter}:${e.v1}${e.v2 && e.v2 !== e.v1 ? '-' + e.v2 : ''} · ${srcLabel}</div>
                   <p style="margin:0;">${formatPlenitudText(e.t)}</p>
                 </div>
               `).join('');
             } else {
-              html += '<p style="font-size:0.8rem; color:var(--ink-muted);">Sin comentario específico registrado para este capítulo en Biblia Plenitud.</p>';
+              html += `<p style="font-size:0.8rem; color:var(--ink-muted);">Sin comentario específico registrado para este capítulo en ${srcLabel}.</p>`;
             }
             rPane.innerHTML = html;
           }
         } catch (_) {
-          rPane.innerHTML = '<p style="font-size:0.8rem; color:#DC2626;">No se pudo cargar Biblia Plenitud.</p>';
+          rPane.innerHTML = `<p style="font-size:0.8rem; color:#DC2626;">No se pudo cargar ${srcLabel}.</p>`;
         }
       }
       const lPane = document.getElementById('leftNotesPane');
