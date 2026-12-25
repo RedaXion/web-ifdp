@@ -208,7 +208,7 @@ async function listCunaOverview() {
            OR LOWER(u.nombre) LIKE '%danitza%'
         ORDER BY u.nombre ASC
       `),
-      pool.query('SELECT id, nombre, edad, telefono, contacto_emergencia_nombre, contacto_emergencia_telefono FROM users WHERE edad BETWEEN 3 AND 11 ORDER BY nombre ASC')
+      pool.query('SELECT id, nombre, edad, telefono, contacto_emergencia_nombre, contacto_emergencia_telefono FROM users WHERE edad BETWEEN 4 AND 11 ORDER BY nombre ASC')
     ]);
     children = cR.rows; sessions = sR.rows; att = aR.rows; services = svR.rows; users = uR.rows; cunaUsers = cuR.rows; hermandadKids = hkR.rows;
   } else {
@@ -224,10 +224,10 @@ async function listCunaOverview() {
       const n = String(u.nombre || '').toLowerCase();
       return cunaMemberIds.has(u.id) || u.permiso_cuna_lider || n.includes('yosselyn') || n.includes('jocelyn') || n.includes('danitza');
     }).map(u => ({ id: u.id, nombre: u.nombre }));
-    hermandadKids = db.users.filter(u => Number(u.edad) >= 3 && Number(u.edad) <= 11);
+    hermandadKids = db.users.filter(u => Number(u.edad) >= 4 && Number(u.edad) <= 11);
   }
 
-  // Sincronizar automáticamente niños (3 a 11 años) desde Hermandad hacia cuna_children (sin duplicar por nombre)
+  // Sincronizar automáticamente niños (4 a 11 años) desde Hermandad hacia cuna_children (sin duplicar por nombre)
   const existingNames = new Set(children.map(c => String(c.nombre || '').trim().toLowerCase()));
   for (const hk of hermandadKids) {
     const key = String(hk.nombre || '').trim().toLowerCase();

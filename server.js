@@ -467,7 +467,33 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
     classesQuery += ' ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC';
 
     const classesRes = await pool.query(classesQuery, classesParams);
-    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations WHERE nivel = $1 AND (archived IS NULL OR archived = false) ORDER BY created_at ASC', [studentNivel]);
+    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal", descripcion, preguntas_json as "preguntasJson" FROM evaluations WHERE nivel = $1 AND (archived IS NULL OR archived = false) ORDER BY created_at ASC', [studentNivel]);
+    const subRes = await pool.query('SELECT evaluation_id as "evaluationId", puntaje_obtenido as "puntajeObtenido", puntaje_total as "puntajeTotal", nota, estado, created_at as "createdAt" FROM evaluation_submissions WHERE student_id = $1', [userId]).catch(() => ({ rows: [] }));
+    const subMap = new Map(subRes.rows.map(s => [s.evaluationId, { ...s, nota: parseFloat(s.nota) }]));
+    const sanitizedEvals = evalRes.rows.map(e => {
+      let preguntas = [];
+      try {
+        const parsed = e.preguntasJson ? JSON.parse(e.preguntasJson) : [];
+        if (Array.isArray(parsed)) {
+          preguntas = parsed.map(q => ({
+            id: q.id,
+            tipo: q.tipo,
+            pregunta: q.pregunta,
+            puntos: Number(q.puntos) || 1,
+            opciones: Array.isArray(q.opciones) ? q.opciones : []
+          }));
+        }
+      } catch (_) {}
+      return {
+        id: e.id,
+        titulo: e.titulo,
+        nivel: e.nivel,
+        puntajeTotal: e.puntajeTotal,
+        descripcion: e.descripcion || '',
+        preguntas,
+        mySubmission: subMap.get(e.id) || null
+      };
+    });
     const gradesRes = await pool.query(`
       SELECT g.id, g.student_id as "studentId", g.evaluation_id as "evaluationId", g.unidad, g.puntaje_obtenido as "puntajeObtenido", g.puntaje_total as "puntajeTotal", g.nota, g.porcentaje, g.observaciones
       FROM grades g
@@ -487,7 +513,7 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
     res.json({
       student: studentRes.rows.length > 0 ? studentRes.rows[0] : null,
       classes: classesRes.rows,
-      evaluations: evalRes.rows,
+      evaluations: sanitizedEvals,
       grades: gradesRes.rows.map(g => ({...g, nota: parseFloat(g.nota)})),
       attendance: attRes.rows
     });
@@ -931,20 +957,149 @@ app.post('/api/paidagogo/grades/batch', authRole(['paidagogo', 'admin']), upload
   }
 });
 
-// Crear evaluación
-app.post('/api/admin/evaluations', authRole(['admin']), async (req, res) => {
-  const { titulo, nivel, puntajeTotal } = req.body;
+// Crear evaluación (manual o formulario interactivo con autocalificación)
+app.post('/api/admin/evaluations', authRole(['admin', 'paidagogo']), async (req, res) => {
+  const { titulo, nivel, puntajeTotal, descripcion, preguntas } = req.body;
   const newId = 'e_' + Date.now();
-  const pTotal = parseFloat(puntajeTotal) || 7.0;
+  const qArr = Array.isArray(preguntas) ? preguntas.filter(q => q && String(q.pregunta || '').trim()) : [];
+  const totalFromQs = qArr.reduce((acc, q) => acc + (Number(q.puntos) || 1), 0);
+  const pTotal = qArr.length > 0 ? totalFromQs : (parseFloat(puntajeTotal) || 7.0);
+  const preguntasJson = qArr.length > 0 ? JSON.stringify(qArr) : null;
   try {
     await pool.query(
-      'INSERT INTO evaluations (id, titulo, nivel, puntaje_total) VALUES ($1, $2, $3, $4)',
-      [newId, titulo, nivel, pTotal]
+      'INSERT INTO evaluations (id, titulo, nivel, puntaje_total, descripcion, preguntas_json) VALUES ($1, $2, $3, $4, $5, $6)',
+      [newId, titulo, nivel, pTotal, descripcion || '', preguntasJson]
     );
     res.json({ success: true, id: newId });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al crear la evaluación' });
+  }
+});
+
+// Enviar respuestas de estudiante a una prueba interactiva (autocalifica alternativa y múltiple)
+app.post('/api/student/evaluations/:id/submit', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
+  const evalId = req.params.id;
+  const studentId = req.session.user.id;
+  const respuestas = req.body.respuestas || {};
+  try {
+    const eRes = await pool.query('SELECT * FROM evaluations WHERE id = $1', [evalId]);
+    if (!eRes.rows.length) return res.status(404).json({ error: 'Evaluación no encontrada' });
+    const ev = eRes.rows[0];
+    const preguntas = ev.preguntas_json ? JSON.parse(ev.preguntas_json) : [];
+    if (!preguntas.length) return res.status(400).json({ error: 'Esta evaluación no tiene preguntas interactivas.' });
+
+    let puntajeObtenido = 0;
+    let puntajeTotal = 0;
+    let tieneDesarrollo = false;
+
+    for (const q of preguntas) {
+      const pts = Number(q.puntos) || 1;
+      puntajeTotal += pts;
+      const ans = respuestas[q.id];
+      if (q.tipo === 'alternativa') {
+        const correct = Array.isArray(q.correctas) ? Number(q.correctas[0]) : -1;
+        if (ans !== undefined && ans !== null && ans !== '' && Number(ans) === correct) {
+          puntajeObtenido += pts;
+        }
+      } else if (q.tipo === 'multiple') {
+        const expected = (Array.isArray(q.correctas) ? q.correctas.map(Number) : []).sort((a, b) => a - b);
+        const given = (Array.isArray(ans) ? ans.map(Number) : []).sort((a, b) => a - b);
+        if (expected.length > 0 && expected.length === given.length && expected.every((v, i) => v === given[i])) {
+          puntajeObtenido += pts;
+        }
+      } else if (q.tipo === 'desarrollo') {
+        tieneDesarrollo = true;
+      }
+    }
+
+    // Escala chilena 1.0 a 7.0 (60% exigencia)
+    const p60 = puntajeTotal * 0.6;
+    let nota = 1.0;
+    if (puntajeTotal > 0) {
+      if (puntajeObtenido >= p60) {
+        nota = 4.0 + 3.0 * ((puntajeObtenido - p60) / (puntajeTotal - p60 || 1));
+      } else {
+        nota = 1.0 + 3.0 * (puntajeObtenido / (p60 || 1));
+      }
+    }
+    nota = Math.max(1.0, Math.min(7.0, Math.round(nota * 10) / 10));
+    const pct = puntajeTotal > 0 ? Math.round((puntajeObtenido / puntajeTotal) * 100) : 0;
+    const estado = tieneDesarrollo ? 'pendiente_revision' : 'calificada';
+    const subId = 'sub_' + Date.now();
+
+    await pool.query(
+      `INSERT INTO evaluation_submissions (id, evaluation_id, student_id, respuestas_json, puntaje_obtenido, puntaje_total, nota, estado)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       ON CONFLICT (evaluation_id, student_id)
+       DO UPDATE SET respuestas_json=EXCLUDED.respuestas_json, puntaje_obtenido=EXCLUDED.puntaje_obtenido, puntaje_total=EXCLUDED.puntaje_total, nota=EXCLUDED.nota, estado=EXCLUDED.estado, created_at=CURRENT_TIMESTAMP`,
+      [subId, evalId, studentId, JSON.stringify(respuestas), puntajeObtenido, puntajeTotal, nota, estado]
+    );
+
+    const gradeId = 'g_auto_' + evalId + '_' + studentId;
+    const obs = tieneDesarrollo ? 'Prueba enviada (incluye desarrollo por revisar)' : `Autocalificada (${puntajeObtenido}/${puntajeTotal} pts)`;
+    await pool.query('DELETE FROM grades WHERE student_id = $1 AND evaluation_id = $2', [studentId, evalId]);
+    await pool.query(
+      'INSERT INTO grades (id, student_id, evaluation_id, unidad, puntaje_obtenido, puntaje_total, nota, porcentaje, observaciones) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+      [gradeId, studentId, evalId, ev.titulo, puntajeObtenido, puntajeTotal, nota, pct, obs]
+    );
+
+    res.json({ success: true, puntajeObtenido, puntajeTotal, nota, porcentaje: pct, estado });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al enviar respuestas' });
+  }
+});
+
+// Revisar entregas de una prueba (admin / paidagogo)
+app.get('/api/admin/evaluations/:id/submissions', authRole(['admin', 'paidagogo']), async (req, res) => {
+  try {
+    const r = await pool.query(`
+      SELECT s.id, s.student_id as "studentId", u.nombre as "studentNombre", s.respuestas_json as "respuestasJson",
+             s.puntaje_obtenido as "puntajeObtenido", s.puntaje_total as "puntajeTotal", s.nota, s.estado, s.created_at as "createdAt"
+      FROM evaluation_submissions s
+      JOIN users u ON u.id = s.student_id
+      WHERE s.evaluation_id = $1
+      ORDER BY s.created_at DESC
+    `, [req.params.id]);
+    res.json({ submissions: r.rows.map(x => ({ ...x, nota: parseFloat(x.nota), respuestas: JSON.parse(x.respuestasJson || '{}') })) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar entregas' });
+  }
+});
+
+// Juego escondido IFDP Runner: Ranking y puntajes
+app.get('/api/game/leaderboard', async (req, res) => {
+  try {
+    const r = await pool.query(`
+      SELECT player_name as "playerName", MAX(score) as score, MAX(created_at) as "playedAt"
+      FROM game_scores
+      GROUP BY player_name
+      ORDER BY score DESC
+      LIMIT 10
+    `);
+    res.json({ scores: r.rows });
+  } catch (err) {
+    console.error(err);
+    res.json({ scores: [] });
+  }
+});
+
+app.post('/api/game/score', async (req, res) => {
+  const score = Math.max(0, Math.min(999999, parseInt(req.body.score, 10) || 0));
+  if (score <= 0) return res.json({ success: false });
+  const user = req.session && req.session.user;
+  const name = (user ? user.nombre : String(req.body.playerName || 'Anónimo')).trim().slice(0, 80) || 'Anónimo';
+  try {
+    await pool.query(
+      'INSERT INTO game_scores (id, user_id, player_name, score) VALUES ($1,$2,$3,$4)',
+      ['gs_' + Date.now() + '_' + Math.floor(Math.random() * 1000), user ? user.id : null, name, score]
+    );
+    res.json({ success: true, playerName: name, score });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'No se pudo guardar el puntaje' });
   }
 });
 
@@ -2212,6 +2367,10 @@ app.get('/donaciones', (req, res) => {
 
 app.get('/preguntas', (req, res) => {
   res.sendFile(path.join(__dirname, 'preguntas.html'));
+});
+
+app.get('/juego', (req, res) => {
+  res.sendFile(path.join(__dirname, 'juego.html'));
 });
 
 // --------------------------------------------------------------------------

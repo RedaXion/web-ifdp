@@ -409,39 +409,68 @@
       }
       .side-mobile-close, .side-mobile-expand {
         display: inline-flex;
-        width: 30px; height: 30px;
+        width: 38px; height: 38px;
         border-radius: 50%;
-        border: 1px solid var(--border);
-        background: var(--bg-soft);
-        color: var(--ink);
+        border: 1.5px solid rgba(15,23,42,0.18);
+        background: rgba(255,255,255,0.9);
+        color: #0F172A;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        font-size: 1rem;
+        font-size: 1.25rem;
+        box-shadow: 0 3px 10px rgba(15,23,42,0.12);
       }
-      /* NOTAS: ventana modal flotante */
+      body.theme-oscuro .side-mobile-close,
+      body.theme-oscuro .side-mobile-expand {
+        background: rgba(30,41,59,0.95);
+        color: #F8FAFC;
+        border-color: rgba(148,163,184,0.35);
+      }
+      /* NOTAS: ventana modal flotante con color cálido distinto */
       .bible-side.left.mobile-open {
         display: block;
         left: 50%;
         top: 50%;
         right: auto;
         transform: translate(-50%, -50%);
-        width: min(94vw, 460px);
-        max-height: 82vh;
-        border-radius: 20px;
+        width: min(92vw, 440px);
+        max-height: 78vh;
+        border-radius: 22px;
+        background: #FFFBEB;
+        border: 2px solid #F59E0B;
+        box-shadow: 0 24px 60px rgba(15,23,42,0.38);
       }
-      /* PLENITUD: pantalla dividida abajo (Biblia arriba visible) */
+      body.theme-oscuro .bible-side.left.mobile-open {
+        background: #231F16;
+        border-color: #D97706;
+      }
+      .bible-side.left.mobile-open h4 { background: #FFFBEB; border-bottom-color: #FDE68A; }
+      body.theme-oscuro .bible-side.left.mobile-open h4 { background: #231F16; border-bottom-color: #78350F; }
+      /* PLENITUD: pantalla dividida abajo centrada con color celeste distinto (Biblia arriba visible) */
       .bible-side.right.mobile-open {
         display: block;
-        bottom: 0;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(96vw, 680px);
+        bottom: 10px;
         height: 48vh;
-        border-top: 3px solid #0284C7;
+        border-radius: 22px;
+        background: #F0F9FF;
+        border: 2px solid #0284C7;
+        box-shadow: 0 -8px 40px rgba(2,132,199,0.28), 0 12px 30px rgba(15,23,42,0.25);
       }
+      body.theme-oscuro .bible-side.right.mobile-open {
+        background: #0F2233;
+        border-color: #38BDF8;
+      }
+      .bible-side.right.mobile-open h4 { background: #F0F9FF; border-bottom-color: #BAE6FD; }
+      body.theme-oscuro .bible-side.right.mobile-open h4 { background: #0F2233; border-bottom-color: #0369A1; }
       .bible-side.right.mobile-open.expanded {
         height: 80vh;
       }
-      body.split-plenitud-open .nav-fab { bottom: calc(48vh + 12px); }
-      body.split-plenitud-expanded .nav-fab { bottom: calc(80vh + 12px); }
+      body.split-plenitud-open .nav-fab { bottom: calc(48vh + 22px); }
+      body.split-plenitud-expanded .nav-fab { bottom: calc(80vh + 22px); }
     }
     @media (max-width: 720px) {
       html, body { max-width: 100vw; overflow-x: hidden; }

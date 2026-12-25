@@ -1,5 +1,20 @@
 // Shared helpers for IFDP Portals: Web Push Opt-In, Self Profile (with Emergency Contact) & Private Chats
 (function () {
+  // Evita auto-zoom molesto de iOS Safari al enfocar inputs/selects/textareas
+  if (!document.getElementById('ifdpNoZoomStyle')) {
+    const st = document.createElement('style');
+    st.id = 'ifdpNoZoomStyle';
+    st.textContent = '@media (max-width: 900px) { input, select, textarea { font-size: 16px !important; } }';
+    document.head.appendChild(st);
+  }
+
+  window.ifdpLogout = async function () {
+    if (!confirm('¿Cerrar tu sesión en este dispositivo?')) return;
+    try { await fetch('/api/logout', { method: 'POST', credentials: 'include' }); } catch (_) {}
+    window.ifdpCloseProfileModal && window.ifdpCloseProfileModal();
+    window.location.href = '/';
+  };
+
   function escS(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
@@ -126,9 +141,12 @@
               <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Email</label>
               <input id="ifdpProfEmail" type="email" style="width:100%; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:10px; font-family:inherit;">
             </div>
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-              <button type="button" onclick="window.ifdpCloseProfileModal()" style="padding:9px 16px; border-radius:999px; border:1.5px solid #E2E8F0; background:#FFF; font-weight:700; cursor:pointer;">Cerrar</button>
-              <button type="submit" style="padding:9px 18px; border-radius:999px; border:none; background:#0F172A; color:#FFF; font-weight:700; cursor:pointer;">Guardar Perfil</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid #F1F5F9; padding-top:12px;">
+              <button type="button" onclick="window.ifdpLogout()" style="padding:9px 14px; border-radius:999px; border:1.5px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-weight:800; font-size:0.82rem; cursor:pointer;"><i class="ri-logout-box-r-line"></i> Cerrar sesión</button>
+              <div style="display:flex; gap:8px;">
+                <button type="button" onclick="window.ifdpCloseProfileModal()" style="padding:9px 16px; border-radius:999px; border:1.5px solid #E2E8F0; background:#FFF; font-weight:700; cursor:pointer;">Cerrar</button>
+                <button type="submit" style="padding:9px 18px; border-radius:999px; border:none; background:#0F172A; color:#FFF; font-weight:700; cursor:pointer;">Guardar Perfil</button>
+              </div>
             </div>
           </form>
         </div>

@@ -839,6 +839,30 @@ async function initDB() {
         relacion VARCHAR(60) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      // Columnas para pruebas interactivas en evaluations
+      await pool.query(`ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS descripcion TEXT DEFAULT ''`);
+      await pool.query(`ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS preguntas_json TEXT`);
+      // Respuestas de estudiantes a pruebas interactivas
+      await pool.query(`CREATE TABLE IF NOT EXISTS evaluation_submissions (
+        id VARCHAR(60) PRIMARY KEY,
+        evaluation_id VARCHAR(50) REFERENCES evaluations(id) ON DELETE CASCADE,
+        student_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        respuestas_json TEXT NOT NULL,
+        puntaje_obtenido NUMERIC(6, 2) DEFAULT 0,
+        puntaje_total NUMERIC(6, 2) DEFAULT 0,
+        nota NUMERIC(3, 1) DEFAULT 1.0,
+        estado VARCHAR(30) DEFAULT 'calificada',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(evaluation_id, student_id)
+      )`);
+      // Tabla de puntajes del juego escondido
+      await pool.query(`CREATE TABLE IF NOT EXISTS game_scores (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        player_name VARCHAR(120) NOT NULL,
+        score INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }

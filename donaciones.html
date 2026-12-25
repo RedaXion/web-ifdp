@@ -190,7 +190,7 @@
     <div class="container">
       <div class="eyebrow"><i class="ri-hand-heart-fill"></i> Generosidad con Transparencia</div>
       <h1>Siembra en Iglesia Familias de Paz</h1>
-      <p>Tu generosidad voluntaria nos permite seguir predicando el Evangelio, cuidando a las familias de San Felipe y sosteniendo cada área de servicio de nuestra casa.</p>
+      <p>Tu generosidad voluntaria nos permite seguir predicando el Evangelio, cuidando a las familias de San Felipe y el Valle de Aconcagua y sosteniendo cada área de servicio de nuestra casa.</p>
     </div>
   </section>
 
@@ -214,7 +214,7 @@
 
       <div class="grid-2">
         <div class="card" style="padding:18px;">
-          <img src="/images/web-2027/datos-bancarios.jpg" alt="Datos bancarios provisorios — Danitza Valdenegro Banco Estado Cuenta RUT 15.066.139-0" class="bank-img">
+          <img src="/images/web-2027/datos-bancarios.jpg?v=2" alt="Datos bancarios provisorios — Danitza Valdenegro Banco Estado Cuenta RUT 15.066.139-0" class="bank-img">
           <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:12px;">
             Cuenta provisoria de tesorería · Banco Estado · Cuenta RUT
           </p>
@@ -222,14 +222,13 @@
 
         <div class="card">
           <h3 style="font-size:1.2rem; font-weight:800; color:var(--navy); margin-bottom:4px;">Datos para Transferencia</h3>
-          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">Toca "Copiar" en cualquier campo para pegar fácilmente en tu aplicación del banco.</p>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">Revisa los datos y usa el botón para copiar toda la información de una sola vez, tal como en tu banco.</p>
 
           <div class="copy-row">
             <div>
               <div class="lbl">Titular (Tesorera)</div>
               <div class="val">Danitza Valdenegro</div>
             </div>
-            <button type="button" class="copy-btn" onclick="copyText('Danitza Valdenegro', 'Nombre copiado')"><i class="ri-file-copy-line"></i> Copiar</button>
           </div>
 
           <div class="copy-row">
@@ -237,7 +236,6 @@
               <div class="lbl">Banco / Tipo de Cuenta</div>
               <div class="val">Banco Estado · Cuenta RUT</div>
             </div>
-            <button type="button" class="copy-btn" onclick="copyText('Banco Estado Cuenta RUT', 'Banco copiado')"><i class="ri-file-copy-line"></i> Copiar</button>
           </div>
 
           <div class="copy-row">
@@ -245,7 +243,6 @@
               <div class="lbl">Número de Cuenta / RUT</div>
               <div class="val">15.066.139-0</div>
             </div>
-            <button type="button" class="copy-btn" onclick="copyText('15066139-0', 'RUT copiado')"><i class="ri-file-copy-line"></i> Copiar</button>
           </div>
 
           <div class="copy-row">
@@ -253,8 +250,11 @@
               <div class="lbl">Correo para Comprobante</div>
               <div class="val">familiasdepaziglesia@gmail.com</div>
             </div>
-            <button type="button" class="copy-btn" onclick="copyText('familiasdepaziglesia@gmail.com', 'Correo copiado')"><i class="ri-file-copy-line"></i> Copiar</button>
           </div>
+
+          <button type="button" class="btn btn-gold" style="width:100%; margin-top:4px; margin-bottom:10px; padding:13px 18px; font-size:0.95rem;" onclick="copyAllBankData()">
+            <i class="ri-file-copy-2-fill"></i> Copiar todos los datos de transferencia
+          </button>
 
           <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:12px 14px; font-size:0.84rem; color:#78350F; margin-top:6px;">
             <strong>Tip:</strong> En el asunto o mensaje de tu transferencia puedes indicar si es <em>Diezmo</em>, <em>Ofrenda</em>, <em>Ofrenda Especial</em> o el nombre de un proyecto (por ejemplo: <em>Aislación Térmica</em>).
@@ -297,14 +297,22 @@
 
   <div id="toast" class="toast">Copiado</div>
   <script>
-    function copyText(text, msg) {
-      navigator.clipboard.writeText(text).then(() => {
+    function copyAllBankData() {
+      const fullText = [
+        'Danitza Valdenegro',
+        'RUT: 15.066.139-0',
+        'Banco Estado',
+        'Cuenta RUT',
+        'N° Cuenta: 15066139',
+        'Correo: familiasdepaziglesia@gmail.com'
+      ].join('\n');
+      navigator.clipboard.writeText(fullText).then(() => {
         const t = document.getElementById('toast');
-        t.textContent = msg || 'Copiado';
+        t.textContent = 'Todos los datos de transferencia copiados';
         t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 1800);
+        setTimeout(() => t.style.display = 'none', 2200);
       }).catch(() => {
-        prompt('Copia manualmente:', text);
+        prompt('Copia los datos:', fullText);
       });
     }
   </script>

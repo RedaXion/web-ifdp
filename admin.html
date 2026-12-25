@@ -719,7 +719,7 @@
           <div>
             <span class="section-badge" style="background:#FEF3C7; color:#B45309;"><i class="ri-seedling-line"></i> Ministerio Infantil</span>
             <h2>Dashboard de Cuna Profética</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Los niños de <strong>3 a 11 años</strong> registrados en <strong>Hermandad</strong> se sincronizan automáticamente. Maestros disponibles desde Cuna Profética, Pastora Jocelyn y Danitza Valdenegro.</p>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Los niños de <strong>4 a 11 años</strong> registrados en <strong>Hermandad</strong> se sincronizan automáticamente. Maestros disponibles desde Cuna Profética, Pastora Jocelyn y Danitza Valdenegro.</p>
           </div>
           <div class="admin-action-btns">
             <button onclick="openCunaSessionModal()" class="btn btn-primary" style="background:#D97706; border-color:#D97706;"><i class="ri-calendar-event-line"></i> + Nueva Sesión</button>
@@ -1751,34 +1751,68 @@
       </div>
     </div>
 
-    <!-- MODAL CREAR EVALUACION -->
-    <div id="evalModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:2000;">
-      <div style="background:white; padding:30px; border-radius: var(--radius-md); width:90%; max-width:540px;">
-        <h3 style="margin-bottom: 20px;">Crear Sección de Prueba / Evaluación</h3>
+    <!-- MODAL CREAR EVALUACION (MANUAL O FORMULARIO INTERACTIVO) -->
+    <div id="evalModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:2000; padding:14px;">
+      <div style="background:white; padding:24px; border-radius: var(--radius-md); width:100%; max-width:680px; max-height:92vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="margin:0;">Crear Prueba / Formulario de Evaluación</h3>
+          <button type="button" onclick="closeEvalModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;">&times;</button>
+        </div>
         <form id="evalForm">
           <input type="hidden" id="evalPuntajeTotal" value="7.0">
-          <div class="form-group">
-            <label>Título de la Sección de Prueba / Evaluación</label>
-            <input type="text" id="evalTitulo" placeholder="Ej: Prueba 1: Fundamentos de la Fe" required>
+          <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:12px;">
+            <div class="form-group">
+              <label>Título de la Prueba / Evaluación</label>
+              <input type="text" id="evalTitulo" placeholder="Ej: Prueba 1: Fundamentos de la Fe" required>
+            </div>
+            <div class="form-group">
+              <label>Nivel de Discipulado</label>
+              <select id="evalNivel" required>
+                <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
+                <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
+                <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+                <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label>Nivel de Discipulado</label>
-            <select id="evalNivel" required>
-              <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
-              <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
-              <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
-              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
-            </select>
+            <label>Instrucciones (opcional)</label>
+            <textarea id="evalDescripcion" rows="2" placeholder="Ej: Responde todas las preguntas con atención. Las alternativas se califican automáticamente."></textarea>
           </div>
-          <div style="background:#FFF7ED; border:1px solid #FFEDD5; border-radius:var(--radius-sm); padding:12px; margin-top:10px; margin-bottom:20px; font-size:0.85rem; color:#C2410C;">
-            <i class="ri-information-line" style="font-weight:700;"></i> 
-            <strong>Escala estándar 1.0 a 7.0:</strong> Una vez creada, los paidagogos correspondientes y la administración podrán ingresar directamente la nota (ej: 6.2) para todos sus alumnos.
+
+          <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:12px; padding:14px; margin:12px 0 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <strong style="font-size:0.9rem; color:#0F172A;"><i class="ri-questionnaire-line" style="color:#EA580C;"></i> Preguntas interactivas (opcional)</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" onclick="addEvalQuestion('alternativa')" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem;">+ Alternativa</button>
+                <button type="button" onclick="addEvalQuestion('multiple')" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem;">+ Opción múltiple</button>
+                <button type="button" onclick="addEvalQuestion('desarrollo')" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem;">+ Desarrollo corto</button>
+              </div>
+            </div>
+            <div id="evalQuestionsList" style="display:flex; flex-direction:column; gap:10px;">
+              <p style="font-size:0.8rem; color:#64748B; margin:0;">Si no agregas preguntas, quedará como evaluación manual (escala 1.0 a 7.0).</p>
+            </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:12px;">
-            <button type="button" onclick="closeEvalModal()" class="btn btn-outline">Cancelar</button>
-            <button type="submit" class="btn btn-primary" style="background:#ea580c;">Crear Sección de Prueba</button>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="evalPtsSummary" style="font-size:0.82rem; font-weight:700; color:#EA580C;">Modo manual (escala 1.0–7.0)</span>
+            <div style="display:flex; gap:10px;">
+              <button type="button" onclick="closeEvalModal()" class="btn btn-outline">Cancelar</button>
+              <button type="submit" class="btn btn-primary" style="background:#ea580c;">Guardar Evaluación</button>
+            </div>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL VER ENTREGAS DE PRUEBA -->
+    <div id="evalSubsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2100; padding:14px;">
+      <div style="background:#FFF; padding:24px; border-radius:16px; width:100%; max-width:660px; max-height:90vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 id="evalSubsTitle" style="margin:0;">Entregas de la Prueba</h3>
+          <button type="button" onclick="document.getElementById('evalSubsModal').style.display='none'" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="evalSubsBody"></div>
       </div>
     </div>
 
@@ -2135,9 +2169,14 @@
               <span><i class="ri-bar-chart-line text-orange"></i> Promedio de prueba: <strong style="color:var(--accent-orange);">${avg}</strong></span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px dashed #FED7AA;">
-              <button onclick="openAdminEvalDetail('${e.id}')" class="btn" style="background:var(--accent-orange); color:white; padding:4px 12px; font-size:0.8rem; border-radius:4px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;">
-                <i class="ri-edit-line"></i> Calificar Alumnos (1.0 - 7.0)
-              </button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button onclick="openAdminEvalDetail('${e.id}')" class="btn" style="background:var(--accent-orange); color:white; padding:4px 12px; font-size:0.8rem; border-radius:4px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                  <i class="ri-edit-line"></i> Calificar Alumnos (1.0 - 7.0)
+                </button>
+                <button onclick="viewEvalSubmissions('${e.id}', '${String(e.titulo || '').replace(/'/g, "\\'")}')" class="btn" style="background:#0284C7; color:white; padding:4px 10px; font-size:0.8rem; border-radius:4px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                  <i class="ri-file-list-3-line"></i> Ver Entregas
+                </button>
+              </div>
               <button onclick="deleteEval('${e.id}')" style="background:none; border:none; color:#DC2626; cursor:pointer; font-size:0.8rem; display:flex; align-items:center; gap:4px;"><i class="ri-delete-bin-line"></i> Eliminar</button>
             </div>
           </div>
@@ -2553,15 +2592,123 @@
     }
     function closeUserModal() { document.getElementById('userModal').style.display = 'none'; }
 
-    function openEvalModal() { document.getElementById('evalModal').style.display = 'flex'; }
+    let evalDraftQuestions = [];
+
+    function openEvalModal() {
+      evalDraftQuestions = [];
+      document.getElementById('evalForm').reset();
+      renderEvalDraftQuestions();
+      document.getElementById('evalModal').style.display = 'flex';
+    }
     function closeEvalModal() { document.getElementById('evalModal').style.display = 'none'; }
+
+    function addEvalQuestion(tipo) {
+      evalDraftQuestions.push({
+        id: 'q_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        tipo,
+        pregunta: '',
+        puntos: tipo === 'desarrollo' ? 2 : 1,
+        opciones: tipo === 'desarrollo' ? [] : ['Opción A', 'Opción B', 'Opción C'],
+        correctas: tipo === 'desarrollo' ? [] : [0]
+      });
+      renderEvalDraftQuestions();
+    }
+
+    function removeEvalQuestion(idx) {
+      evalDraftQuestions.splice(idx, 1);
+      renderEvalDraftQuestions();
+    }
+
+    function addEvalOption(qIdx) {
+      evalDraftQuestions[qIdx].opciones.push('Nueva opción');
+      renderEvalDraftQuestions();
+    }
+
+    function removeEvalOption(qIdx, oIdx) {
+      const q = evalDraftQuestions[qIdx];
+      q.opciones.splice(oIdx, 1);
+      q.correctas = q.correctas.filter(c => c !== oIdx).map(c => c > oIdx ? c - 1 : c);
+      renderEvalDraftQuestions();
+    }
+
+    function toggleEvalCorrect(qIdx, oIdx, checked) {
+      const q = evalDraftQuestions[qIdx];
+      if (q.tipo === 'alternativa') {
+        q.correctas = [oIdx];
+      } else {
+        const s = new Set(q.correctas);
+        if (checked) s.add(oIdx); else s.delete(oIdx);
+        q.correctas = Array.from(s);
+      }
+      renderEvalDraftQuestions();
+    }
+
+    function renderEvalDraftQuestions() {
+      const wrap = document.getElementById('evalQuestionsList');
+      const sum = document.getElementById('evalPtsSummary');
+      if (!evalDraftQuestions.length) {
+        wrap.innerHTML = '<p style="font-size:0.8rem; color:#64748B; margin:0;">Si no agregas preguntas, quedará como evaluación manual (escala 1.0 a 7.0).</p>';
+        sum.textContent = 'Modo manual (escala 1.0–7.0)';
+        return;
+      }
+      const totalPts = evalDraftQuestions.reduce((a, q) => a + (Number(q.puntos) || 1), 0);
+      sum.textContent = `${evalDraftQuestions.length} pregunta(s) · Total: ${totalPts} pts (nota 1.0–7.0 al 60%)`;
+      wrap.innerHTML = evalDraftQuestions.map((q, qi) => {
+        const typeLabel = q.tipo === 'alternativa' ? 'Alternativa única' : (q.tipo === 'multiple' ? 'Opción múltiple' : 'Desarrollo corto');
+        return `
+          <div style="background:#FFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-size:0.74rem; font-weight:800; background:#FFF7ED; color:#C2410C; padding:3px 9px; border-radius:999px;">#${qi + 1} · ${typeLabel}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <label style="font-size:0.75rem; font-weight:700;">Pts:</label>
+                <input type="number" min="1" max="20" value="${q.puntos}" onchange="evalDraftQuestions[${qi}].puntos = Number(this.value)||1; renderEvalDraftQuestions();" style="width:58px; padding:4px 6px; border:1px solid #CBD5E1; border-radius:6px;">
+                <button type="button" onclick="removeEvalQuestion(${qi})" style="background:#FEE2E2; color:#B91C1C; border:none; border-radius:6px; padding:4px 8px; cursor:pointer; font-weight:800;">&times;</button>
+              </div>
+            </div>
+            <input type="text" placeholder="Escribe la pregunta..." value="${escW(q.pregunta)}" oninput="evalDraftQuestions[${qi}].pregunta = this.value;" style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:8px; margin-bottom:8px;" required>
+            ${q.tipo !== 'desarrollo' ? `
+              <div style="display:flex; flex-direction:column; gap:5px;">
+                ${q.opciones.map((opt, oi) => `
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <input type="${q.tipo === 'alternativa' ? 'radio' : 'checkbox'}" name="q_corr_${qi}" ${q.correctas.includes(oi) ? 'checked' : ''} onchange="toggleEvalCorrect(${qi}, ${oi}, this.checked)" title="Marcar como correcta">
+                    <input type="text" value="${escW(opt)}" oninput="evalDraftQuestions[${qi}].opciones[${oi}] = this.value;" style="flex:1; padding:5px 8px; border:1px solid #E2E8F0; border-radius:6px; font-size:0.84rem;">
+                    <button type="button" onclick="removeEvalOption(${qi}, ${oi})" style="background:none; border:none; color:#94A3B8; cursor:pointer; font-weight:800;">&times;</button>
+                  </div>
+                `).join('')}
+                <button type="button" onclick="addEvalOption(${qi})" style="align-self:flex-start; background:none; border:1px dashed #94A3B8; color:#475569; border-radius:6px; padding:3px 9px; font-size:0.75rem; cursor:pointer; margin-top:3px;">+ Agregar opción</button>
+              </div>
+            ` : '<p style="font-size:0.76rem; color:#64748B; margin:0;">El estudiante escribirá una respuesta breve que quedará para tu revisión.</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function viewEvalSubmissions(evalId, titulo) {
+      document.getElementById('evalSubsTitle').textContent = 'Entregas: ' + titulo;
+      document.getElementById('evalSubsBody').innerHTML = '<p style="color:#64748B;">Cargando entregas...</p>';
+      document.getElementById('evalSubsModal').style.display = 'flex';
+      const r = await fetch(`/api/admin/evaluations/${evalId}/submissions`, { credentials: 'include' });
+      const d = await r.json().catch(() => ({ submissions: [] }));
+      const list = d.submissions || [];
+      document.getElementById('evalSubsBody').innerHTML = list.length ? list.map(s => `
+        <div style="border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; background:#F8FAFC;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong>${escW(s.studentNombre)}</strong>
+            <span style="font-weight:800; color:#EA580C;">Nota: ${s.nota} · ${s.puntajeObtenido}/${s.puntajeTotal} pts (${escW(s.estado)})</span>
+          </div>
+          <pre style="white-space:pre-wrap; font-size:0.78rem; color:#334155; background:#FFF; padding:8px; border-radius:8px; border:1px solid #E2E8F0; margin:0;">${escW(JSON.stringify(s.respuestas, null, 2))}</pre>
+        </div>
+      `).join('') : '<p style="color:#64748B;">Aún no hay alumnos que hayan respondido esta prueba.</p>';
+    }
 
     document.getElementById('evalForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = {
         titulo: document.getElementById('evalTitulo').value,
         nivel: document.getElementById('evalNivel').value,
-        puntajeTotal: document.getElementById('evalPuntajeTotal').value
+        descripcion: document.getElementById('evalDescripcion').value,
+        puntajeTotal: document.getElementById('evalPuntajeTotal').value,
+        preguntas: evalDraftQuestions
       };
       const res = await fetch('/api/admin/evaluations', {
         method: 'POST',
@@ -2569,6 +2716,7 @@
         body: JSON.stringify(payload)
       });
       if (res.ok) { closeEvalModal(); loadOverview(); }
+      else { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo guardar la evaluación.'); }
     });
 
     document.getElementById('classForm').addEventListener('submit', async (e) => {
@@ -3612,7 +3760,7 @@
         const mujeres = hermandadList.filter(x => x.sexo === 'F').length;
         const hombres = hermandadList.filter(x => x.sexo !== 'F').length;
         const nuevos = hermandadList.filter(x => x.esNuevo).length;
-        const ninos = hermandadList.filter(x => Number(x.edad) >= 3 && Number(x.edad) <= 11).length;
+        const ninos = hermandadList.filter(x => Number(x.edad) >= 4 && Number(x.edad) <= 11).length;
         const enDisc = hermandadList.filter(x => x.role === 'student' || x.role === 'paidagogo').length;
         const conEmerg = hermandadList.filter(x => (x.contactoEmergenciaNombre || '').trim() || (x.contactoEmergenciaTelefono || '').trim()).length;
         statsEl.innerHTML = `

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>IFDP Runner · Juego Secreto</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 40px;
+    }
+    .top {
+      width: 100%; max-width: 780px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: none; border-radius: 999px; padding: 8px 15px;
+      font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-gold { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFF; }
+    .btn-dark { background: rgba(255,255,255,0.12); color: #FFF; border: 1px solid rgba(255,255,255,0.2); }
+    .card {
+      width: 100%; max-width: 780px;
+      background: rgba(15,23,42,0.75); border: 1.5px solid rgba(245,158,11,0.35);
+      border-radius: 22px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 10px; font-weight: 800; font-size: 0.92rem;
+    }
+    canvas {
+      width: 100%; height: auto; display: block;
+      background: #FFFBEB; border-radius: 14px; border: 2px solid #F59E0B;
+      touch-action: manipulation; cursor: pointer;
+    }
+    .hint { text-align: center; font-size: 0.8rem; color: #CBD5E1; margin-top: 10px; }
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.06);
+      margin-bottom: 6px; font-size: 0.88rem;
+    }
+    .lb-row:first-child { background: rgba(245,158,11,0.22); border: 1px solid rgba(252,211,77,0.5); }
+    input[type="text"] {
+      padding: 8px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1); color: #FFF; font-family: inherit; font-size: 16px;
+    }
+    #ytMusicWrap { position: fixed; left: -9999px; top: -9999px; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="/" class="btn btn-dark"><i class="ri-arrow-left-line"></i> Volver</a>
+    <div style="font-weight:800; font-size:1.05rem; color:#FCD34D;"><i class="ri-gamepad-fill"></i> IFDP Runner</div>
+    <button type="button" id="musicBtn" class="btn btn-gold" onclick="toggleMusic()"><i class="ri-music-2-fill"></i> Música CCINT 2x</button>
+  </div>
+
+  <div class="card">
+    <div class="hud">
+      <span>Puntos: <strong id="scoreEl" style="color:#FCD34D;">0</strong> · Récord: <strong id="bestEl" style="color:#38BDF8;">0</strong></span>
+      <span id="playerLabel" style="font-size:0.82rem; color:#CBD5E1;">Cargando jugador...</span>
+    </div>
+    <canvas id="game" width="740" height="240"></canvas>
+    <div class="hint">Presiona <strong>Espacio / ↑</strong> o <strong>toca la pantalla</strong> para saltar · Música oficial CCINT a velocidad <strong>2x</strong></div>
+    <div id="guestWrap" style="display:none; justify-content:center; gap:8px; margin-top:10px;">
+      <input type="text" id="guestName" placeholder="Tu nombre para el ranking" maxlength="40">
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3 style="font-size:1.02rem; margin-bottom:10px; color:#FCD34D;"><i class="ri-trophy-fill"></i> Top 10 Puntajes</h3>
+    <div id="leaderboard"><p style="color:#94A3B8; font-size:0.84rem;">Cargando ranking...</p></div>
+  </div>
+
+  <div id="ytMusicWrap"><div id="ytPlayer"></div></div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const GROUND = 198;
+    let player = { x: 70, y: GROUND - 42, w: 32, h: 42, vy: 0, grounded: true };
+    let obstacles = [];
+    let clouds = [{ x: 180, y: 42 }, { x: 460, y: 60 }, { x: 670, y: 34 }];
+    let score = 0, speed = 6, running = false, gameOver = false, spawnTimer = 0, frame = 0;
+    let currentUser = null;
+    let bestLocal = Number(localStorage.getItem('ifdp_runner_best') || '0');
+    document.getElementById('bestEl').textContent = bestLocal;
+
+    // YouTube IFrame API: música oficial CCINT a 2x
+    let ytPlayer = null, musicOn = false, ytReady = false;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayer', {
+        videoId: 'zJOMVsvbow0',
+        playerVars: { autoplay: 0, loop: 1, playlist: 'zJOMVsvbow0', controls: 0 },
+        events: {
+          onReady: () => { ytReady = true; try { ytPlayer.setPlaybackRate(2); } catch (_) {} },
+          onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) { try { ytPlayer.setPlaybackRate(2); } catch (_) {} } }
+        }
+      });
+    };
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (!ytReady || !ytPlayer) { alert('Cargando reproductor CCINT, intenta en un segundo.'); return; }
+      if (!musicOn) {
+        musicOn = true;
+        ytPlayer.setPlaybackRate(2);
+        ytPlayer.playVideo();
+        btn.innerHTML = '<i class="ri-volume-up-fill"></i> CCINT 2x: ON';
+      } else {
+        musicOn = false;
+        ytPlayer.pauseVideo();
+        btn.innerHTML = '<i class="ri-volume-mute-fill"></i> CCINT 2x: OFF';
+      }
+    }
+
+    async function loadUserAndBoard() {
+      try {
+        const mr = await fetch('/api/me', { credentials: 'include' });
+        if (mr.ok) {
+          const md = await mr.json();
+          if (md.authenticated && md.user) {
+            currentUser = md.user;
+            document.getElementById('playerLabel').textContent = 'Jugador: ' + md.user.nombre;
+          }
+        }
+      } catch (_) {}
+      if (!currentUser) {
+        document.getElementById('playerLabel').textContent = 'Invitado';
+        document.getElementById('guestWrap').style.display = 'flex';
+      }
+      refreshBoard();
+    }
+
+    async function refreshBoard() {
+      try {
+        const r = await fetch('/api/game/leaderboard');
+        const d = await r.json();
+        const rows = d.scores || [];
+        document.getElementById('leaderboard').innerHTML = rows.length
+          ? rows.map((x, i) => `
+              <div class="lb-row">
+                <span><strong>#${i + 1}</strong> ${String(x.playerName || '').replace(/</g,'&lt;')}</span>
+                <strong style="color:#FCD34D;">${x.score} pts</strong>
+              </div>
+            `).join('')
+          : '<p style="color:#94A3B8; font-size:0.84rem;">¡Sé el primero en registrar un puntaje!</p>';
+      } catch (_) {}
+    }
+
+    async function saveScore(finalScore) {
+      if (finalScore <= 0) return;
+      if (finalScore > bestLocal) {
+        bestLocal = finalScore;
+        localStorage.setItem('ifdp_runner_best', String(bestLocal));
+        document.getElementById('bestEl').textContent = bestLocal;
+      }
+      const playerName = currentUser ? currentUser.nombre : (document.getElementById('guestName').value.trim() || 'Invitado');
+      try {
+        await fetch('/api/game/score', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({ score: finalScore, playerName })
+        });
+        refreshBoard();
+      } catch (_) {}
+    }
+
+    function resetGame() {
+      obstacles = [];
+      player.y = GROUND - player.h;
+      player.vy = 0;
+      player.grounded = true;
+      score = 0;
+      speed = 6;
+      spawnTimer = 60;
+      gameOver = false;
+      running = true;
+      if (ytReady && musicOn) { try { ytPlayer.setPlaybackRate(2); ytPlayer.playVideo(); } catch (_) {} }
+    }
+
+    function jump() {
+      if (!running || gameOver) { resetGame(); return; }
+      if (player.grounded) {
+        player.vy = -13.2;
+        player.grounded = false;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+    });
+    canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jump(); });
+
+    function drawRunner() {
+      // Cuerpo simple estilizado (personaje IFDP)
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(player.x + 4, player.y + 12, 24, 22);
+      // Cabeza
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath(); ctx.arc(player.x + 16, player.y + 9, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(player.x + 19, player.y + 6, 3, 3);
+      // Piernas animadas
+      const step = Math.floor(frame / 6) % 2;
+      ctx.fillStyle = '#0F172A';
+      if (player.grounded) {
+        ctx.fillRect(player.x + 7, player.y + 34, 6, step ? 8 : 5);
+        ctx.fillRect(player.x + 19, player.y + 34, 6, step ? 5 : 8);
+      } else {
+        ctx.fillRect(player.x + 7, player.y + 34, 6, 7);
+        ctx.fillRect(player.x + 19, player.y + 34, 6, 7);
+      }
+    }
+
+    function loop() {
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Nubes suaves
+      ctx.fillStyle = '#FEF3C7';
+      clouds.forEach(c => {
+        if (running && !gameOver) c.x -= speed * 0.2;
+        if (c.x < -60) c.x = canvas.width + 40;
+        ctx.beginPath(); ctx.arc(c.x, c.y, 16, 0, Math.PI * 2); ctx.arc(c.x + 18, c.y - 4, 13, 0, Math.PI * 2); ctx.arc(c.x + 34, c.y, 14, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Suelo
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(0, GROUND, canvas.width, 4);
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillRect(0, GROUND + 4, canvas.width, canvas.height - GROUND);
+
+      if (running && !gameOver) {
+        player.vy += 0.72;
+        player.y += player.vy;
+        if (player.y >= GROUND - player.h) { player.y = GROUND - player.h; player.vy = 0; player.grounded = true; }
+
+        spawnTimer--;
+        if (spawnTimer <= 0) {
+          const h = 28 + Math.random() * 24;
+          const w = 18 + Math.random() * 14;
+          obstacles.push({ x: canvas.width + 10, y: GROUND - h, w, h });
+          spawnTimer = Math.max(44, Math.floor(92 - speed * 2.5 + Math.random() * 40));
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed;
+          if (o.x + o.w < -10) { obstacles.splice(i, 1); continue; }
+          if (player.x + 6 < o.x + o.w && player.x + player.w - 6 > o.x && player.y + 8 < o.y + o.h && player.y + player.h > o.y) {
+            gameOver = true;
+            running = false;
+            saveScore(Math.floor(score));
+          }
+        }
+
+        score += 0.16;
+        speed = Math.min(14.5, 6 + score * 0.015);
+        document.getElementById('scoreEl').textContent = Math.floor(score);
+      }
+
+      // Obstáculos (piedras/cactus estilizados)
+      obstacles.forEach(o => {
+        ctx.fillStyle = '#166534';
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.fillStyle = '#15803D';
+        ctx.fillRect(o.x + 3, o.y + 3, Math.max(4, o.w - 6), Math.max(4, o.h - 6));
+      });
+
+      drawRunner();
+
+      if (!running) {
+        ctx.fillStyle = 'rgba(15,23,42,0.72)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(gameOver ? `¡Juego terminado! Puntaje: ${Math.floor(score)}` : 'IFDP Runner', canvas.width / 2, 108);
+        ctx.fillStyle = '#FCD34D';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Toca o presiona Espacio para jugar', canvas.width / 2, 138);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loadUserAndBoard();
+    loop();
+  </script>
+</body>
+</html>

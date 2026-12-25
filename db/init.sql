@@ -496,3 +496,26 @@ CREATE TABLE IF NOT EXISTS member_relationships (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Respuestas de formularios / pruebas interactivas de Discipulado
+CREATE TABLE IF NOT EXISTS evaluation_submissions (
+    id VARCHAR(60) PRIMARY KEY,
+    evaluation_id VARCHAR(50) REFERENCES evaluations(id) ON DELETE CASCADE,
+    student_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    respuestas_json TEXT NOT NULL,
+    puntaje_obtenido NUMERIC(6, 2) DEFAULT 0,
+    puntaje_total NUMERIC(6, 2) DEFAULT 0,
+    nota NUMERIC(3, 1) DEFAULT 1.0,
+    estado VARCHAR(30) DEFAULT 'calificada',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(evaluation_id, student_id)
+);
+
+-- Puntajes del juego escondido IFDP Runner
+CREATE TABLE IF NOT EXISTS game_scores (
+    id VARCHAR(60) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    player_name VARCHAR(120) NOT NULL,
+    score INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

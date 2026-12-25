@@ -782,12 +782,14 @@
         `).join('');
 
       const allEvals = data.evaluations || [];
+      window._ifdpStudentEvals = allEvals;
       const gradesHtml = allEvals.length > 0
-        ? allEvals.map(e => {
+        ? allEvals.map((e, eIdx) => {
             const g = data.grades ? data.grades.find(gr => (gr.evaluationId && gr.evaluationId === e.id) || gr.unidad === e.titulo) : null;
             const notaFinal = g && !isNaN(g.nota) ? g.nota : 1.0;
             const pct = g && g.porcentaje ? g.porcentaje : Math.round((notaFinal / 7.0) * 100);
             const obs = g && g.observaciones ? g.observaciones : (!g ? 'Sin nota registrada (1.0 por defecto)' : '');
+            const hasQuiz = Array.isArray(e.preguntas) && e.preguntas.length > 0;
             return `
               <div class="grade-item">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -795,6 +797,13 @@
                   <span style="font-weight:800; font-size:1.1rem; color:${notaFinal >= 4.0 ? 'var(--gold-deep)' : 'var(--red)'};">${notaFinal} <small style="color:var(--muted); font-weight:600;">(${pct}%)</small></span>
                 </div>
                 ${obs ? `<p style="font-size:0.8rem; color:var(--muted); margin-top:4px; font-style:italic;">"${obs}"</p>` : ''}
+                ${hasQuiz ? `
+                  <div style="margin-top:8px;">
+                    <button type="button" onclick="openStudentQuiz(${eIdx})" style="background:${e.mySubmission ? '#F0FDF4' : '#EA580C'}; color:${e.mySubmission ? '#15803D' : '#FFF'}; border:${e.mySubmission ? '1px solid #86EFAC' : 'none'}; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:800; cursor:pointer;">
+                      ${e.mySubmission ? '✓ Respondida (reintentar)' : '✎ Responder Prueba'}
+                    </button>
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('')
@@ -830,6 +839,85 @@
           `;
         }).join('')}
       `;
+    }
+
+    let activeQuizEval = null;
+
+    function openStudentQuiz(idx) {
+      const ev = (window._ifdpStudentEvals || [])[idx];
+      if (!ev || !Array.isArray(ev.preguntas) || !ev.preguntas.length) return;
+      activeQuizEval = ev;
+      let m = document.getElementById('studentQuizModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'studentQuizModal';
+        m.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); z-index:2600; display:flex; justify-content:center; align-items:center; padding:14px;';
+        document.body.appendChild(m);
+      }
+      const escQ = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      m.innerHTML = `
+        <div style="background:#FFF; color:#0F172A; border-radius:20px; width:100%; max-width:600px; max-height:90vh; overflow-y:auto; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0; font-size:1.18rem;">${escQ(ev.titulo)}</h3>
+              ${ev.descripcion ? `<p style="margin:4px 0 0; font-size:0.84rem; color:#64748B;">${escQ(ev.descripcion)}</p>` : ''}
+            </div>
+            <button type="button" onclick="document.getElementById('studentQuizModal').style.display='none'" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#64748B;">&times;</button>
+          </div>
+          <form id="studentQuizForm" onsubmit="submitStudentQuiz(event)">
+            ${ev.preguntas.map((q, qi) => `
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px; margin-bottom:12px;">
+                <div style="font-weight:800; font-size:0.9rem; margin-bottom:8px;">${qi + 1}. ${escQ(q.pregunta)} <span style="font-weight:600; color:#EA580C; font-size:0.78rem;">(${q.puntos} pts)</span></div>
+                ${q.tipo === 'alternativa' ? q.opciones.map((o, oi) => `
+                  <label style="display:flex; gap:8px; align-items:center; padding:6px 8px; border-radius:8px; cursor:pointer; font-size:0.88rem;">
+                    <input type="radio" name="sq_${q.id}" value="${oi}" required> <span>${escQ(o)}</span>
+                  </label>
+                `).join('') : ''}
+                ${q.tipo === 'multiple' ? q.opciones.map((o, oi) => `
+                  <label style="display:flex; gap:8px; align-items:center; padding:6px 8px; border-radius:8px; cursor:pointer; font-size:0.88rem;">
+                    <input type="checkbox" name="sq_${q.id}" value="${oi}"> <span>${escQ(o)}</span>
+                  </label>
+                `).join('') : ''}
+                ${q.tipo === 'desarrollo' ? `<textarea name="sq_${q.id}" rows="3" placeholder="Escribe tu respuesta..." style="width:100%; padding:9px 12px; border:1.5px solid #CBD5E1; border-radius:10px; font-family:inherit; box-sizing:border-box;" required></textarea>` : ''}
+              </div>
+            `).join('')}
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+              <button type="button" onclick="document.getElementById('studentQuizModal').style.display='none'" style="padding:10px 16px; border-radius:999px; border:1.5px solid #CBD5E1; background:#FFF; font-weight:700; cursor:pointer;">Cancelar</button>
+              <button type="submit" style="padding:10px 20px; border-radius:999px; border:none; background:#EA580C; color:#FFF; font-weight:800; cursor:pointer;">Enviar Respuestas</button>
+            </div>
+          </form>
+        </div>
+      `;
+      m.style.display = 'flex';
+    }
+
+    async function submitStudentQuiz(e) {
+      e.preventDefault();
+      if (!activeQuizEval) return;
+      const respuestas = {};
+      for (const q of activeQuizEval.preguntas) {
+        if (q.tipo === 'alternativa') {
+          const sel = document.querySelector(`input[name="sq_${q.id}"]:checked`);
+          if (sel) respuestas[q.id] = Number(sel.value);
+        } else if (q.tipo === 'multiple') {
+          respuestas[q.id] = Array.from(document.querySelectorAll(`input[name="sq_${q.id}"]:checked`)).map(x => Number(x.value));
+        } else {
+          const ta = document.querySelector(`textarea[name="sq_${q.id}"]`);
+          respuestas[q.id] = ta ? ta.value.trim() : '';
+        }
+      }
+      const r = await fetch(`/api/student/evaluations/${activeQuizEval.id}/submit`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ respuestas })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) {
+        document.getElementById('studentQuizModal').style.display = 'none';
+        alert(`¡Prueba enviada!\n\nPuntaje: ${d.puntajeObtenido}/${d.puntajeTotal} pts (${d.porcentaje}%)\nNota: ${d.nota}${d.estado === 'pendiente_revision' ? '\n(Las preguntas de desarrollo quedan para revisión del líder)' : ''}`);
+        window.location.reload();
+      } else {
+        alert(d.error || 'No se pudieron enviar las respuestas.');
+      }
     }
 
     async function logout() {
