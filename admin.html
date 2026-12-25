@@ -220,6 +220,7 @@
       <!-- Barra de Módulos del Dashboard General -->
       <nav class="hub-nav" aria-label="Módulos del Dashboard General">
         <button class="hub-tab active" id="hubTabGeneral" onclick="switchAdminModule('general')"><i class="ri-dashboard-line"></i> Resumen</button>
+        <button class="hub-tab" id="hubTabProgramacion" onclick="switchAdminModule('programacion')"><i class="ri-calendar-todo-line"></i> Programación</button>
         <button class="hub-tab" id="hubTabDiscipulado" onclick="switchAdminModule('discipulado')"><i class="ri-graduation-cap-line"></i> Discipulado</button>
         <button class="hub-tab tab-worship" id="hubTabAdoracion" onclick="switchAdminModule('adoracion')"><i class="ri-music-2-line"></i> Adoración</button>
         <button class="hub-tab tab-dance" id="hubTabDanza" onclick="switchAdminModule('danza')"><i class="ri-sparkling-2-line"></i> Danza Ruahj</button>
@@ -270,6 +271,15 @@
         </div>
 
         <div class="hub-cards">
+          <div class="hub-module-card" id="hubCardProgramacion" onclick="switchAdminModule('programacion')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#0F172A,#EA580C);"><i class="ri-calendar-todo-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Programación General</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Vista unificada por Domingo o Miércoles: alabanzas, danza, color semanal, seguridad y Cuna Profética.</p>
+            </div>
+            <span style="color:#EA580C; font-weight:800; font-size:0.88rem;">Ver Programación <i class="ri-arrow-right-line"></i></span>
+          </div>
+
           <div class="hub-module-card" id="hubCardDiscipulado" onclick="switchAdminModule('discipulado')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#0284C7,#0F172A);"><i class="ri-graduation-cap-fill"></i></div>
@@ -398,7 +408,7 @@
           <button onclick="exportCSV()" class="btn btn-outline" style="border-color: #0F172A; color: #0F172A;"><i class="ri-file-excel-2-line"></i> Exportar CSV</button>
           <button onclick="openEvalModal()" class="btn btn-primary" style="background: #ea580c; border-color: #ea580c;"><i class="ri-file-add-line"></i> + Crear Evaluación</button>
           <button onclick="openClassModal()" class="btn btn-primary"><i class="ri-video-add-line"></i> + Subir Nueva Clase</button>
-          <button onclick="openUserModal()" class="btn btn-dark"><i class="ri-user-add-line"></i> + Crear Usuario</button>
+          <button onclick="openEnrollModal()" class="btn btn-dark"><i class="ri-user-shared-line"></i> + Inscribir desde Hermandad</button>
         </div>
       </div>
 
@@ -622,6 +632,7 @@
             <button onclick="openHermanoModal()" class="btn btn-primary" style="background:#1D4ED8; border-color:#1D4ED8;"><i class="ri-user-add-line"></i> + Nuevo Hermano</button>
           </div>
         </div>
+        <div class="fin-kpis" id="hermandadStatsBar" style="margin-bottom:18px;"></div>
         <div class="admin-card">
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
             <input type="text" id="hermSearch" placeholder="Buscar por nombre, RUT, usuario o ministerio..." oninput="renderHermandad()" style="flex:1; min-width:220px; padding:10px 14px; border-radius:10px; border:1.5px solid var(--border-light);">
@@ -662,17 +673,44 @@
         </div>
       </section>
 
-      <!-- ========== MÓDULO SEGURIDAD (Turnos de guardia conectados a reuniones) ========== -->
+      <!-- ========== MÓDULO SEGURIDAD (Turnos de guardia Semanal y Mensual) ========== -->
       <section id="moduleSeguridad" style="display:none;">
         <div class="admin-hero-bar">
           <div>
             <span class="section-badge" style="background:#E2E8F0; color:#0F172A;"><i class="ri-shield-user-line"></i> Área de Seguridad</span>
-            <h2>Turnos de Guardia por Reunión y Mes</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Conectado a las mismas reuniones creadas en <strong>Adoración</strong>. Los hermanos asignados reciben aviso el lunes en la mañana.</p>
+            <h2>Turnos de Guardia · Semanal y Mensual</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Conectado a las mismas reuniones creadas en <strong>Adoración</strong>. Selecciona guardias desde los hermanos registrados.</p>
+          </div>
+          <div class="admin-action-btns" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="segBtnSemanal" class="btn btn-primary" style="background:#0F172A; padding:7px 14px; font-size:0.82rem;" onclick="setSeguridadMode('semanal')">Semanal</button>
+            <button type="button" id="segBtnMensual" class="btn btn-outline" style="padding:7px 14px; font-size:0.82rem;" onclick="setSeguridadMode('mensual')">Mensual</button>
+            <select id="segMonthFilter" onchange="renderSeguridadServices()" style="display:none; padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-weight:700; background:#FFF;"></select>
           </div>
         </div>
         <div id="adminSeguridadServicesList"></div>
         <div id="adminLeaderNoteSeguridad"></div>
+      </section>
+
+      <!-- ========== MÓDULO PROGRAMACIÓN UNIFICADA (Domingo / Miércoles) ========== -->
+      <section id="moduleProgramacion" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#FFEDD5; color:#C2410C;"><i class="ri-calendar-todo-line"></i> Vista Unificada de la Iglesia</span>
+            <h2>Programación Completa por Reunión</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Todo en un solo lugar: Color semanal, Adoración, Alabanzas, Danza Ruahj, Seguridad y Cuna Profética.</p>
+          </div>
+          <div class="admin-action-btns" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="progTipoFilter" onchange="renderProgramacionModule()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-weight:700; background:#FFF;">
+              <option value="domingo">Solo Domingos</option>
+              <option value="miercoles">Solo Miércoles</option>
+              <option value="">Todas las reuniones</option>
+            </select>
+            <select id="progMonthFilter" onchange="renderProgramacionModule()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-weight:700; background:#FFF;">
+              <option value="">Todos los meses</option>
+            </select>
+          </div>
+        </div>
+        <div id="programacionUnifiedList"></div>
       </section>
 
       <!-- ========== MÓDULO 8: CUNA PROFÉTICA ========== -->
@@ -681,11 +719,10 @@
           <div>
             <span class="section-badge" style="background:#FEF3C7; color:#B45309;"><i class="ri-seedling-line"></i> Ministerio Infantil</span>
             <h2>Dashboard de Cuna Profética</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Control de niños inscritos, alergias, turnos de maestros, lecciones y asistencia por sesión.</p>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Los niños de <strong>3 a 11 años</strong> registrados en <strong>Hermandad</strong> se sincronizan automáticamente. Maestros disponibles desde Cuna Profética, Pastora Jocelyn y Danitza Valdenegro.</p>
           </div>
           <div class="admin-action-btns">
-            <button onclick="openCunaSessionModal()" class="btn btn-outline" style="border-color:#D97706; color:#B45309;"><i class="ri-calendar-event-line"></i> + Nueva Sesión</button>
-            <button onclick="openCunaChildModal()" class="btn btn-primary" style="background:#D97706; border-color:#D97706;"><i class="ri-user-add-line"></i> + Registrar Niño</button>
+            <button onclick="openCunaSessionModal()" class="btn btn-primary" style="background:#D97706; border-color:#D97706;"><i class="ri-calendar-event-line"></i> + Nueva Sesión</button>
           </div>
         </div>
         <div class="fin-kpis" id="cunaKpis"></div>
@@ -1351,10 +1388,12 @@
           <div class="form-group">
             <label>Turno de Voces</label>
             <input type="text" id="serviceTurnoVoces" placeholder="Ej: Melany Vaca, Javiera Urzúa">
+            <div id="pickerVoces" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; max-height:92px; overflow-y:auto;"></div>
           </div>
           <div class="form-group">
             <label>Turno de Palabra y Adoración</label>
             <input type="text" id="serviceTurnoPalabra" placeholder="Ej: Javiera Urzúa">
+            <div id="pickerPalabra" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; max-height:92px; overflow-y:auto;"></div>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
             <button type="button" onclick="closeServiceModal()" class="btn btn-outline">Cancelar</button>
@@ -1897,6 +1936,8 @@
       show('hubTabEvangelismo', canEvang);
       show('hubCardEvangelismo', canEvang);
       show('hubTabSeguridad', canSeg);
+      show('hubTabProgramacion', true);
+      show('hubCardProgramacion', true);
       show('hubTabConsejeria', canCons);
       show('hubCardConsejeria', canCons);
       show('hubTabReportes', isFullAdmin);
@@ -2408,7 +2449,75 @@
 
     function openClassModal() { document.getElementById('classModal').style.display = 'flex'; }
     function closeClassModal() { document.getElementById('classModal').style.display = 'none'; }
-    function openUserModal() { document.getElementById('userModal').style.display = 'flex'; }
+    function openUserModal() { openEnrollModal(); }
+
+    async function openEnrollModal() {
+      let m = document.getElementById('enrollHermanoModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'enrollHermanoModal';
+        m.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:2200; justify-content:center; align-items:center; padding:16px;';
+        m.innerHTML = `
+          <div style="background:#FFF; border-radius:18px; width:100%; max-width:460px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 style="margin:0;">Inscribir desde Hermandad</h3>
+              <button type="button" onclick="document.getElementById('enrollHermanoModal').style.display='none'" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;">&times;</button>
+            </div>
+            <p style="font-size:0.82rem; color:#64748B; margin:0 0 12px 0;">Para crear una persona nueva, primero agrégala en <strong>Registro de Hermandad</strong>. Aquí puedes inscribirla en Escuela de Discipulado.</p>
+            <form id="enrollHermanoForm">
+              <div class="form-group">
+                <label>Hermano / Hermana</label>
+                <select id="enrUserId" required style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border-light); background:#FFF;"></select>
+              </div>
+              <div class="form-group">
+                <label>Rol en Escuela de Discipulado</label>
+                <select id="enrRole" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border-light); background:#FFF;">
+                  <option value="student">Estudiante / Discípulo</option>
+                  <option value="paidagogo">Paidagogo (Docente)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nivel</label>
+                <select id="enrNivel" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border-light); background:#FFF;">
+                  <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
+                  <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
+                  <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+                  <option value="Nivel 4: Érgates">Nivel 4: Érgates (Obreros aprobados · 2 Tm. 2:15)</option>
+                </select>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" onclick="document.getElementById('enrollHermanoModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+                <button type="submit" class="btn btn-primary" style="background:#0284C7;">Inscribir</button>
+              </div>
+            </form>
+          </div>
+        `;
+        document.body.appendChild(m);
+        document.getElementById('enrollHermanoForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const r = await fetch('/api/admin/discipulado/enroll', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+            body: JSON.stringify({
+              userId: document.getElementById('enrUserId').value,
+              role: document.getElementById('enrRole').value,
+              nivel: document.getElementById('enrNivel').value
+            })
+          });
+          if (r.ok) {
+            m.style.display = 'none';
+            alert('✅ Hermano inscrito en Escuela de Discipulado.');
+            loadOverview();
+          } else {
+            const d = await r.json().catch(() => ({}));
+            alert(d.error || 'Error al inscribir');
+          }
+        });
+      }
+      if (!hermandadList.length) await loadHermandad();
+      document.getElementById('enrUserId').innerHTML = '<option value="">-- Elegir hermano --</option>' +
+        hermandadList.map(h => `<option value="${h.id}">${escW(h.nombre)}${h.nivel ? ` (${escW(h.nivel)})` : ''}</option>`).join('');
+      m.style.display = 'flex';
+    }
     function closeUserModal() { document.getElementById('userModal').style.display = 'none'; }
 
     function openEvalModal() { document.getElementById('evalModal').style.display = 'flex'; }
@@ -2730,6 +2839,7 @@
     function switchAdminModule(mod) {
       const mods = {
         general: ['moduleGeneral', 'hubTabGeneral'],
+        programacion: ['moduleProgramacion', 'hubTabProgramacion'],
         discipulado: ['moduleDiscipulado', 'hubTabDiscipulado'],
         adoracion: ['moduleAdoracion', 'hubTabAdoracion'],
         danza: ['moduleDanza', 'hubTabDanza'],
@@ -2760,6 +2870,7 @@
       if (mod === 'cuna') loadCuna();
       if (mod === 'evangelismo') loadEvangelism();
       if (mod === 'seguridad') { loadSeguridad(); if (window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteSeguridad', 'seguridad', 'Seguridad'); }
+      if (mod === 'programacion') loadProgramacionModule();
       if (mod === 'consejeria') loadCounselingAdmin();
       if (mod === 'finanzas' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteFinanzas', 'finanzas', 'Finanzas');
       if (mod === 'discipulado' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteDiscipulado', 'discipulado', 'Escuela de Discipulado');
@@ -2996,6 +3107,8 @@
         document.getElementById('serviceId').value = '';
         document.getElementById('serviceFecha').value = new Date().toISOString().slice(0, 10);
       }
+      if (!hermandadList.length) loadHermandad().then(() => { renderMemberPickers(); renderAdminDanzaServices(); });
+      renderMemberPickers();
       document.getElementById('serviceModal').style.display = 'flex';
     }
     function closeServiceModal() { document.getElementById('serviceModal').style.display = 'none'; }
@@ -3163,6 +3276,33 @@
       }
     }
 
+    function toggleNameInInput(inputId, name) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const parts = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+      const idx = parts.findIndex(x => x.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) parts.splice(idx, 1);
+      else parts.push(name);
+      inp.value = parts.join(', ');
+    }
+
+    function buildChipsHtml(inputId, list, bg = '#F1F5F9', color = '#0F172A') {
+      return (list || []).map(m => `<button type="button" onclick="toggleNameInInput('${inputId}', '${escW(m.nombre).replace(/'/g, "\\'")}')" style="border:1px solid #CBD5E1; background:${bg}; color:${color}; border-radius:999px; padding:2px 8px; font-size:0.7rem; font-weight:700; cursor:pointer;">+ ${escW(m.nombre)}</button>`).join('');
+    }
+
+    function filterMembersByMinSlug(members, slugs) {
+      const hit = (members || []).filter(m => (m.ministerios || []).some(mm => slugs.includes(mm.slug)));
+      return hit.length ? hit : (members || []);
+    }
+
+    function renderMemberPickers() {
+      const pool = filterMembersByMinSlug(hermandadList, ['adoracion', 'coros-ifdp']);
+      const vBox = document.getElementById('pickerVoces');
+      const pBox = document.getElementById('pickerPalabra');
+      if (vBox) vBox.innerHTML = buildChipsHtml('serviceTurnoVoces', pool, '#FEF3C7', '#92400E');
+      if (pBox) pBox.innerHTML = buildChipsHtml('serviceTurnoPalabra', pool, '#E0F2FE', '#075985');
+    }
+
     // ---- DASHBOARD DANZA RUAJ (LIBRE / COREOGRAFÍA + YT INDEPENDIENTE) ----
     function renderAdminDanzaServices() {
       const box = document.getElementById('adminDanzaServicesList');
@@ -3171,11 +3311,12 @@
         box.innerHTML = '<div class="admin-card" style="text-align:center; color:var(--text-secondary);">Aún no hay reuniones programadas. Crea una fecha en el módulo de <strong>Adoración</strong>.</div>';
         return;
       }
+      const danzaPool = filterMembersByMinSlug(hermandadList, ['danza-ruaj', 'coros-ifdp']);
       box.innerHTML = worshipServices.map(sv => `
-        <div class="w-sv-card">
-          <div class="w-sv-head danza-h">
+        <div class="w-sv-card" ${sv.colorHex ? `style="border-top:5px solid ${escW(sv.colorHex)};"` : ''}>
+          <div class="w-sv-head danza-h" ${sv.colorHex ? `style="background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);"` : ''}>
             <div>
-              <div style="font-size:0.75rem; color:#FDE68A; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))}</div>
+              <div style="font-size:0.75rem; color:#FDE68A; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))} ${sv.colorSemanal ? `· Color: ${escW(sv.colorSemanal)}` : ''}</div>
               <div style="font-size:1.12rem; font-weight:800;">${escW(sv.titulo)}</div>
             </div>
             <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:7px 14px; font-size:0.8rem;" onclick="saveDanzaService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno Danza</button>
@@ -3185,13 +3326,17 @@
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS)</label>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <input type="color" id="danzaColorHex_${sv.id}" value="${escW(sv.colorHex || '#BE185D')}" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
-                  <input type="text" id="danzaColorNom_${sv.id}" value="${escW(sv.colorSemanal || '')}" placeholder="Ej: Dorado / Morado" style="flex:1; padding:8px 10px; border:1px solid var(--border-light); border-radius:8px;">
+                  <input type="color" id="danzaColorHex_${sv.id}" value="${escW(sv.colorHex || '#EC4899')}" oninput="const n=document.getElementById('danzaColorNom_${sv.id}'); if(n && window.ifdpColorNameFromHex) n.value=window.ifdpColorNameFromHex(this.value);" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
+                  <input type="text" id="danzaColorNom_${sv.id}" value="${escW(sv.colorSemanal || '')}" onchange="const h=document.getElementById('danzaColorHex_${sv.id}'); const m=window.ifdpHexFromColorName && window.ifdpHexFromColorName(this.value); if(h && m) h.value=m;" placeholder="Ej: Rosado, Dorado, Blanco" style="flex:1; padding:8px 10px; border:1px solid var(--border-light); border-radius:8px;">
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+                  ${[['Rosado','#EC4899'],['Blanco','#F8FAFC'],['Dorado','#D97706'],['Azul Rey','#1D4ED8'],['Morado','#7C3AED'],['Rojo','#DC2626'],['Verde','#16A34A'],['Negro','#0F172A']].map(([cn,ch]) => `<button type="button" title="${cn}" onclick="document.getElementById('danzaColorHex_${sv.id}').value='${ch}'; document.getElementById('danzaColorNom_${sv.id}').value='${cn}';" style="width:18px; height:18px; border-radius:50%; border:1.5px solid #94A3B8; background:${ch}; cursor:pointer; padding:0;"></button>`).join('')}
                 </div>
               </div>
               <div>
-                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruahj</label>
-                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Ej: Cynthia Valdenegro, Danitza Valdenegro" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruahj (desde Hermandad)</label>
+                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Selecciona o escribe nombres" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; max-height:66px; overflow-y:auto;">${buildChipsHtml('danzaTurno_' + sv.id, danzaPool, '#FCE7F3', '#9D174D')}</div>
               </div>
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
@@ -3428,6 +3573,24 @@
       if (!grid) return;
       const q = (document.getElementById('hermSearch')?.value || '').toLowerCase().trim();
       const sx = document.getElementById('hermFilterSexo')?.value || '';
+      const statsEl = document.getElementById('hermandadStatsBar');
+      if (statsEl) {
+        const total = hermandadList.length;
+        const mujeres = hermandadList.filter(x => x.sexo === 'F').length;
+        const hombres = hermandadList.filter(x => x.sexo !== 'F').length;
+        const nuevos = hermandadList.filter(x => x.esNuevo).length;
+        const ninos = hermandadList.filter(x => Number(x.edad) >= 3 && Number(x.edad) <= 11).length;
+        const enDisc = hermandadList.filter(x => x.role === 'student' || x.role === 'paidagogo').length;
+        const conEmerg = hermandadList.filter(x => (x.contactoEmergenciaNombre || '').trim() || (x.contactoEmergenciaTelefono || '').trim()).length;
+        statsEl.innerHTML = `
+          <div class="fin-kpi"><div class="lbl">Total Hermandad</div><div class="val" style="color:#0F172A;">${total}</div></div>
+          <div class="fin-kpi"><div class="lbl">Hombres / Mujeres</div><div class="val" style="color:#1D4ED8; font-size:1.15rem;">${hombres} H · ${mujeres} M</div></div>
+          <div class="fin-kpi"><div class="lbl">Hermanos Nuevos</div><div class="val" style="color:#0284C7;">${nuevos}</div></div>
+          <div class="fin-kpi"><div class="lbl">Niños (3–11 años)</div><div class="val" style="color:#D97706;">${ninos}</div></div>
+          <div class="fin-kpi"><div class="lbl">En Discipulado</div><div class="val" style="color:#7C3AED;">${enDisc}</div></div>
+          <div class="fin-kpi"><div class="lbl">Con Emergencia</div><div class="val" style="color:#16A34A;">${conEmerg}</div></div>
+        `;
+      }
       const filtered = hermandadList.filter(m => {
         if (sx && m.sexo !== sx) return false;
         if (!q) return true;
@@ -3618,11 +3781,13 @@
       const adminNodes = orgMinistries.filter(m => !m.parentId || m.slug === 'direccion' || m.id === 'min_dir');
       const areaNodes = orgMinistries.filter(m => !adminNodes.includes(m));
 
-      const cardHtml = (m, isAdminTier = false) => `
+      const cardHtml = (m, isAdminTier = false) => {
+        const teamCount = new Set([...(m.members || []).map(x => x.userId), ...(m.directorUserId ? [m.directorUserId] : [])]).size;
+        return `
         <div class="org-node ${isAdminTier ? 'admin-node' : ''} ${m.id === selectedMinId ? 'selected' : ''}" data-mid="${m.id}">
           <div class="org-node-head" style="background:${escW(m.color || '#0F172A')};">
             <span>${isAdminTier ? '👑 ' : ''}${escW(m.nombre)}</span>
-            <span style="background:rgba(255,255,255,0.24); padding:2px 8px; border-radius:999px; font-size:0.72rem;">${(m.members || []).length}</span>
+            <span style="background:rgba(255,255,255,0.24); padding:2px 8px; border-radius:999px; font-size:0.72rem;" title="Total incluyendo director/líder">${teamCount}</span>
           </div>
           <div class="org-node-body">
             <div><strong>Director / Líder:</strong> ${m.director ? escW(m.director.nombre) : '<span style="color:#94A3B8;">Sin asignar</span>'}</div>
@@ -3630,6 +3795,7 @@
           </div>
         </div>
       `;
+      };
 
       layer.innerHTML = `
         <div class="org-tier-label"><i class="ri-shield-star-fill" style="color:#0F172A;"></i> Nivel Administrativo · Dirección Pastoral</div>
@@ -3743,15 +3909,64 @@
     }
 
     // =========================================================================
-    // ÁREA DE SEGURIDAD (Turnos de guardia por reunión)
+    // ÁREA DE SEGURIDAD (Semanal y Mensual + selector desde Hermandad)
     // =========================================================================
+    let segCacheServices = [];
+    let segCacheMembers = [];
+    let segViewMode = 'semanal';
+
+    function setSeguridadMode(mode) {
+      segViewMode = mode;
+      document.getElementById('segBtnSemanal').className = mode === 'semanal' ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('segBtnMensual').className = mode === 'mensual' ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('segBtnSemanal').style.background = mode === 'semanal' ? '#0F172A' : '';
+      document.getElementById('segBtnMensual').style.background = mode === 'mensual' ? '#0F172A' : '';
+      document.getElementById('segMonthFilter').style.display = mode === 'mensual' ? 'inline-block' : 'none';
+      renderSeguridadServices();
+    }
+
     async function loadSeguridad() {
       const box = document.getElementById('adminSeguridadServicesList');
       if (!box) return;
       const res = await fetch('/api/seguridad/overview', { credentials: 'include' });
       if (!res.ok) { box.innerHTML = '<div class="admin-card">Acceso restringido al Área de Seguridad.</div>'; return; }
       const d = await res.json();
-      const svs = d.services || [];
+      segCacheServices = d.services || [];
+      segCacheMembers = d.members || [];
+      // Poblar selector mensual español
+      const mSel = document.getElementById('segMonthFilter');
+      if (mSel) {
+        const ms = new Set(segCacheServices.map(s => (s.fecha || '').slice(0, 7)).filter(Boolean));
+        const now = new Date();
+        for (let i = -1; i <= 12; i++) {
+          const dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
+          ms.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`);
+        }
+        const sorted = Array.from(ms).sort();
+        const prev = mSel.value;
+        mSel.innerHTML = '<option value="">Todos los meses</option>' + sorted.map(ym => {
+          const [y, m] = ym.split('-').map(Number);
+          const lbl = new Date(y, m - 1, 1).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+          return `<option value="${ym}">${lbl.charAt(0).toUpperCase() + lbl.slice(1)}</option>`;
+        }).join('');
+        if (prev) mSel.value = prev;
+      }
+      renderSeguridadServices();
+    }
+
+    function renderSeguridadServices() {
+      const box = document.getElementById('adminSeguridadServicesList');
+      if (!box) return;
+      let svs = segCacheServices.slice();
+      if (segViewMode === 'semanal') {
+        const today = new Date().toISOString().slice(0, 10);
+        const upcoming = svs.filter(s => s.fecha >= today).slice(0, 4);
+        svs = upcoming.length ? upcoming : svs.slice(-4);
+      } else {
+        const mf = document.getElementById('segMonthFilter')?.value || '';
+        if (mf) svs = svs.filter(s => (s.fecha || '').startsWith(mf));
+      }
+      const guardPool = filterMembersByMinSlug(segCacheMembers, ['seguridad']);
       box.innerHTML = svs.length ? svs.map(sv => `
         <div class="w-sv-card" ${sv.colorHex ? `style="border-top:5px solid ${escW(sv.colorHex)};"` : ''}>
           <div class="w-sv-head" style="${sv.colorHex ? `background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);` : 'background:linear-gradient(135deg,#1E293B,#0F172A);'}">
@@ -3763,8 +3978,9 @@
           </div>
           <div style="padding:14px 16px; display:grid; grid-template-columns:1fr 1.5fr; gap:12px;">
             <div>
-              <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Guardias de Turno</label>
-              <input id="segTurnos_${sv.id}" value="${escW(sv.seguridadTurnos || '')}" placeholder="Ej: Hno. Pedro, Hno. Carlos" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+              <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Guardias de Turno (desde Hermandad)</label>
+              <input id="segTurnos_${sv.id}" value="${escW(sv.seguridadTurnos || '')}" placeholder="Selecciona hermanos abajo" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+              <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; max-height:70px; overflow-y:auto;">${buildChipsHtml('segTurnos_' + sv.id, guardPool, '#E2E8F0', '#0F172A')}</div>
             </div>
             <div>
               <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Indicaciones / Puestos de Guardia</label>
@@ -3772,7 +3988,91 @@
             </div>
           </div>
         </div>
-      `).join('') : '<div class="admin-card">Aún no hay reuniones creadas en Adoración.</div>';
+      `).join('') : '<div class="admin-card">Sin reuniones para este período.</div>';
+    }
+
+    // =========================================================================
+    // PROGRAMACIÓN UNIFICADA (Domingo / Miércoles: TODO en una vista)
+    // =========================================================================
+    let progData = { services: [], cunaSessions: [] };
+    async function loadProgramacionModule() {
+      const res = await fetch('/api/programacion/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      progData = await res.json();
+      const ms = new Set((progData.services || []).map(s => (s.fecha || '').slice(0, 7)).filter(Boolean));
+      const sorted = Array.from(ms).sort();
+      const mSel = document.getElementById('progMonthFilter');
+      if (mSel) {
+        const prev = mSel.value;
+        mSel.innerHTML = '<option value="">Todos los meses</option>' + sorted.map(ym => {
+          const [y, m] = ym.split('-').map(Number);
+          const lbl = new Date(y, m - 1, 1).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+          return `<option value="${ym}">${lbl.charAt(0).toUpperCase() + lbl.slice(1)}</option>`;
+        }).join('');
+        if (prev && sorted.includes(prev)) mSel.value = prev;
+      }
+      renderProgramacionModule();
+    }
+
+    function renderProgramacionModule() {
+      const box = document.getElementById('programacionUnifiedList');
+      if (!box) return;
+      const tipo = document.getElementById('progTipoFilter')?.value || '';
+      const month = document.getElementById('progMonthFilter')?.value || '';
+      const list = (progData.services || []).filter(s => (!tipo || s.tipoReunion === tipo) && (!month || (s.fecha || '').startsWith(month)));
+      box.innerHTML = list.length ? list.map(sv => {
+        const cuna = (progData.cunaSessions || []).find(cs => cs.serviceId === sv.id || cs.fecha === sv.fecha);
+        const items = sv.items || [];
+        return `
+          <div class="w-sv-card" ${sv.colorHex ? `style="border-top:6px solid ${escW(sv.colorHex)};"` : ''}>
+            <div class="w-sv-head" style="${sv.colorHex ? `background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);` : 'background:linear-gradient(135deg,#0F172A,#1E293B);'}">
+              <div>
+                <div style="font-size:0.76rem; color:#FCD34D; font-weight:800; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))}${sv.colorSemanal ? ` · Color Semanal: ${escW(sv.colorSemanal)}` : ''}</div>
+                <div style="font-size:1.2rem; font-weight:800;">${escW(sv.titulo)}</div>
+              </div>
+              ${sv.asistentesPresenciales ? `<span style="background:rgba(255,255,255,0.2); padding:5px 12px; border-radius:999px; font-weight:800; font-size:0.82rem;">👥 ${sv.asistentesPresenciales} asistentes</span>` : ''}
+            </div>
+            <div style="padding:16px 18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+              <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:11px 13px; font-size:0.83rem;">
+                <strong style="color:#92400E;">🎵 Adoración</strong>
+                <div style="margin-top:4px;"><strong>Voces:</strong> ${escW(sv.turnoVoces || 'Por confirmar')}</div>
+                <div><strong>Palabra y Adoración:</strong> ${escW(sv.turnoPalabraAdoracion || 'Por confirmar')}</div>
+              </div>
+              <div style="background:#FDF2F8; border:1px solid #FBCFE8; border-radius:12px; padding:11px 13px; font-size:0.83rem;">
+                <strong style="color:#9D174D;">💃 Danza Ruahj / Corros IFDP</strong>
+                <div style="margin-top:4px;"><strong>Turno:</strong> ${escW(sv.turnoDanza || 'Por confirmar')}</div>
+                <div><strong>Notas:</strong> ${escW(sv.notasDanza || '—')}</div>
+              </div>
+              <div style="background:#F1F5F9; border:1px solid #CBD5E1; border-radius:12px; padding:11px 13px; font-size:0.83rem;">
+                <strong style="color:#0F172A;">🛡️ Seguridad (Guardias)</strong>
+                <div style="margin-top:4px;"><strong>Turno:</strong> ${escW(sv.seguridadTurnos || 'Por asignar')}</div>
+                <div><strong>Puestos:</strong> ${escW(sv.seguridadNotas || '—')}</div>
+              </div>
+              <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:12px; padding:11px 13px; font-size:0.83rem;">
+                <strong style="color:#065F46;">🌱 Cuna Profética</strong>
+                <div style="margin-top:4px;"><strong>Maestros:</strong> ${cuna ? escW(cuna.maestros || 'Por confirmar') : 'Sin sesión vinculada'}</div>
+                ${cuna ? `<div><strong>Lección:</strong> ${escW(cuna.leccion || cuna.titulo || '—')}</div>` : ''}
+              </div>
+            </div>
+            ${items.length ? `
+              <div class="w-table-wrap" style="padding:0 18px 16px 18px;">
+                <table class="w-table">
+                  <thead><tr><th>Tipo</th><th>Alabanza</th><th>Nota / BPM</th><th>Voz</th><th>Danza</th></tr></thead>
+                  <tbody>${items.map(it => `
+                    <tr>
+                      <td><span class="${it.tipo === 'adoracion' ? 'w-pill-a' : 'w-pill-j'}">${it.tipo === 'adoracion' ? 'Adoración' : 'Júbilo'}</span></td>
+                      <td><strong>${escW(it.nombre)}</strong></td>
+                      <td>${escW(it.nota || '—')} / ${it.bpm || '—'}</td>
+                      <td>${escW(it.vozPrincipal || '—')}</td>
+                      <td>${it.modoDanza === 'coreografia' ? 'Coreografía' : 'Libre'}${it.notaDanza ? ` (${escW(it.notaDanza)})` : ''}</td>
+                    </tr>
+                  `).join('')}</tbody>
+                </table>
+              </div>
+            ` : '<p style="padding:0 18px 14px 18px; font-size:0.82rem; color:#64748B;">Sin alabanzas cargadas para esta reunión.</p>'}
+          </div>
+        `;
+      }).join('') : '<div class="admin-card" style="text-align:center; color:#64748B;">No hay reuniones para este filtro.</div>';
     }
 
     async function saveSeguridadService(id) {

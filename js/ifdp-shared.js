@@ -809,6 +809,69 @@
     } catch (_) {}
   };
 
+  // ========================================================================
+  // SELECTOR DE COLOR SEMANAL CONECTADO (HEX <-> NOMBRE EN ESPAÑOL)
+  // ========================================================================
+  window.IFDP_COLOR_PALETTE = [
+    { name: 'Blanco', hex: '#F8FAFC' },
+    { name: 'Negro', hex: '#0F172A' },
+    { name: 'Rosado', hex: '#EC4899' },
+    { name: 'Ciruela / Vino', hex: '#881337' },
+    { name: 'Rojo', hex: '#DC2626' },
+    { name: 'Naranjo', hex: '#EA580C' },
+    { name: 'Dorado', hex: '#D97706' },
+    { name: 'Amarillo', hex: '#EAB308' },
+    { name: 'Verde', hex: '#16A34A' },
+    { name: 'Turquesa', hex: '#0D9488' },
+    { name: 'Celeste', hex: '#0EA5E9' },
+    { name: 'Azul Rey', hex: '#1D4ED8' },
+    { name: 'Azul Marino', hex: '#1E3A8A' },
+    { name: 'Morado', hex: '#7C3AED' },
+    { name: 'Lila', hex: '#A855F7' },
+    { name: 'Beige', hex: '#D6B98C' },
+    { name: 'Gris', hex: '#64748B' }
+  ];
+
+  function hexToRgb(hex) {
+    const h = String(hex || '').replace('#', '');
+    if (h.length !== 6) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  window.ifdpColorNameFromHex = function (hex) {
+    const rgb = hexToRgb(hex);
+    if (!rgb) return '';
+    let best = window.IFDP_COLOR_PALETTE[0];
+    let bestDist = Infinity;
+    for (const c of window.IFDP_COLOR_PALETTE) {
+      const cr = hexToRgb(c.hex);
+      const d = (rgb[0] - cr[0]) ** 2 + (rgb[1] - cr[1]) ** 2 + (rgb[2] - cr[2]) ** 2;
+      if (d < bestDist) { bestDist = d; best = c; }
+    }
+    return best.name;
+  };
+
+  window.ifdpHexFromColorName = function (name) {
+    const n = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    if (!n) return '';
+    const hit = window.IFDP_COLOR_PALETTE.find(c => {
+      const cn = c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      return cn === n || cn.includes(n) || n.includes(cn.split(' ')[0]);
+    });
+    return hit ? hit.hex : '';
+  };
+
+  window.ifdpBindColorInputs = function (hexId, nameId) {
+    const hx = document.getElementById(hexId);
+    const nm = document.getElementById(nameId);
+    if (!hx || !nm) return;
+    hx.oninput = () => { nm.value = window.ifdpColorNameFromHex(hx.value); };
+    nm.onchange = () => {
+      const matched = window.ifdpHexFromColorName(nm.value);
+      if (matched) hx.value = matched;
+    };
+  };
+
   const _bootIFDP = () => {
     window.ifdpRegisterSW();
     setTimeout(() => { window.ifdpMaybePromptPush(); }, 1200);

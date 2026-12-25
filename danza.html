@@ -474,8 +474,11 @@
                 <div>
                   <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS los ministerios)</label>
                   <div style="display:flex; gap:6px; align-items:center;">
-                    <input type="color" id="lgColorHex_${sv.id}" value="${esc(sv.colorHex || '#BE185D')}" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
-                    <input class="edit-input" style="flex:1;" id="lgColorNom_${sv.id}" value="${esc(sv.colorSemanal || '')}" placeholder="Ej: Dorado / Morado / Blanco">
+                    <input type="color" id="lgColorHex_${sv.id}" value="${esc(sv.colorHex || '#BE185D')}" oninput="const n=document.getElementById('lgColorNom_${sv.id}'); if(n && window.ifdpColorNameFromHex) n.value=window.ifdpColorNameFromHex(this.value);" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
+                    <input class="edit-input" style="flex:1;" id="lgColorNom_${sv.id}" value="${esc(sv.colorSemanal || '')}" onchange="const h=document.getElementById('lgColorHex_${sv.id}'); const m=window.ifdpHexFromColorName && window.ifdpHexFromColorName(this.value); if(h && m) h.value=m;" placeholder="Ej: Rosado, Dorado, Blanco">
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+                    ${[['Rosado','#EC4899'],['Blanco','#F8FAFC'],['Dorado','#D97706'],['Azul Rey','#1D4ED8'],['Morado','#7C3AED'],['Rojo','#DC2626'],['Verde','#16A34A'],['Negro','#0F172A']].map(([cn,ch]) => `<button type="button" title="${cn}" onclick="document.getElementById('lgColorHex_${sv.id}').value='${ch}'; document.getElementById('lgColorNom_${sv.id}').value='${cn}';" style="width:18px; height:18px; border-radius:50%; border:1.5px solid #94A3B8; background:${ch}; cursor:pointer; padding:0;"></button>`).join('')}
                   </div>
                 </div>
                 <div>

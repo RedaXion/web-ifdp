@@ -769,10 +769,28 @@ async function getOrgChart() {
 async function setMinistryDirector(ministryId, directorUserId) {
   if (hasPostgres) {
     await pool.query('UPDATE ministries SET director_user_id = $1 WHERE id = $2', [directorUserId || null, ministryId]);
+    // Sincronizar al director también dentro de ministry_members para conteo exacto y etiquetas en Hermandad
+    if (directorUserId) {
+      const id = 'mm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      await pool.query(
+        `INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider)
+         VALUES ($1,$2,$3,'Director / Líder',TRUE)
+         ON CONFLICT (ministry_id, user_id) DO UPDATE SET es_lider = TRUE`,
+        [id, ministryId, directorUserId]
+      ).catch(() => {});
+    }
   } else {
     const db = loadLocal();
     const m = db.ministries.find(x => x.id === ministryId);
-    if (m) { m.director_user_id = directorUserId || null; saveLocal(db); }
+    if (m) {
+      m.director_user_id = directorUserId || null;
+      if (directorUserId) {
+        const ex = db.ministry_members.find(mm => mm.ministry_id === ministryId && mm.user_id === directorUserId);
+        if (ex) ex.es_lider = true;
+        else db.ministry_members.push({ id: 'mm_' + Date.now(), ministry_id: ministryId, user_id: directorUserId, funcion: 'Director / Líder', es_lider: true });
+      }
+      saveLocal(db);
+    }
   }
 }
 

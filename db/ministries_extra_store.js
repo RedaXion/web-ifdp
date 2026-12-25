@@ -188,9 +188,9 @@ async function seedExtraModulesIfEmpty() {
 // CUNA PROFÉTICA
 // ==========================================================================
 async function listCunaOverview() {
-  let children = [], sessions = [], att = [], services = [], users = [], cunaUsers = [];
+  let children = [], sessions = [], att = [], services = [], users = [], cunaUsers = [], hermandadKids = [];
   if (hasPostgres) {
-    const [cR, sR, aR, svR, uR, cuR] = await Promise.all([
+    const [cR, sR, aR, svR, uR, cuR, hkR] = await Promise.all([
       pool.query('SELECT * FROM cuna_children ORDER BY activo DESC, nombre ASC'),
       pool.query('SELECT * FROM cuna_sessions ORDER BY fecha DESC'),
       pool.query('SELECT * FROM cuna_attendance'),
@@ -201,11 +201,16 @@ async function listCunaOverview() {
         FROM users u
         LEFT JOIN ministry_members mm ON mm.user_id = u.id
         LEFT JOIN ministries m ON m.id = mm.ministry_id
-        WHERE m.slug = 'cuna-profetica' OR u.permiso_cuna_lider = TRUE
+        WHERE m.slug = 'cuna-profetica'
+           OR u.permiso_cuna_lider = TRUE
+           OR LOWER(u.nombre) LIKE '%yosselyn%'
+           OR LOWER(u.nombre) LIKE '%jocelyn%'
+           OR LOWER(u.nombre) LIKE '%danitza%'
         ORDER BY u.nombre ASC
-      `)
+      `),
+      pool.query('SELECT id, nombre, edad, telefono, contacto_emergencia_nombre, contacto_emergencia_telefono FROM users WHERE edad BETWEEN 3 AND 11 ORDER BY nombre ASC')
     ]);
-    children = cR.rows; sessions = sR.rows; att = aR.rows; services = svR.rows; users = uR.rows; cunaUsers = cuR.rows;
+    children = cR.rows; sessions = sR.rows; att = aR.rows; services = svR.rows; users = uR.rows; cunaUsers = cuR.rows; hermandadKids = hkR.rows;
   } else {
     const db = loadLocal();
     children = db.cuna_children.slice().sort((a, b) => Number(b.activo !== false) - Number(a.activo !== false) || a.nombre.localeCompare(b.nombre));
@@ -215,7 +220,47 @@ async function listCunaOverview() {
     users = db.users.map(u => ({ id: u.id, nombre: u.nombre }));
     const cunaMinIds = new Set((db.ministries || []).filter(m => m.slug === 'cuna-profetica').map(m => m.id));
     const cunaMemberIds = new Set((db.ministry_members || []).filter(mm => cunaMinIds.has(mm.ministry_id)).map(mm => mm.user_id));
-    cunaUsers = db.users.filter(u => cunaMemberIds.has(u.id) || u.permiso_cuna_lider).map(u => ({ id: u.id, nombre: u.nombre }));
+    cunaUsers = db.users.filter(u => {
+      const n = String(u.nombre || '').toLowerCase();
+      return cunaMemberIds.has(u.id) || u.permiso_cuna_lider || n.includes('yosselyn') || n.includes('jocelyn') || n.includes('danitza');
+    }).map(u => ({ id: u.id, nombre: u.nombre }));
+    hermandadKids = db.users.filter(u => Number(u.edad) >= 3 && Number(u.edad) <= 11);
+  }
+
+  // Sincronizar automáticamente niños (3 a 11 años) desde Hermandad hacia cuna_children (sin duplicar por nombre)
+  const existingNames = new Set(children.map(c => String(c.nombre || '').trim().toLowerCase()));
+  for (const hk of hermandadKids) {
+    const key = String(hk.nombre || '').trim().toLowerCase();
+    if (!key || existingNames.has(key)) continue;
+    const grupoAuto = Number(hk.edad) <= 5 ? 'Corderitos' : (Number(hk.edad) <= 8 ? 'Pequeños' : 'Grandes');
+    const newId = 'cn_h_' + hk.id;
+    const rec = {
+      id: newId,
+      nombre: hk.nombre,
+      edad: Number(hk.edad),
+      grupo: grupoAuto,
+      apoderado_nombre: hk.contacto_emergencia_nombre || '',
+      apoderado_user_id: null,
+      telefono_emergencia: hk.contacto_emergencia_telefono || hk.telefono || '',
+      alergias: '',
+      notas: 'Vinculado automáticamente desde Hermandad (3–11 años)',
+      activo: true
+    };
+    if (hasPostgres) {
+      await pool.query(
+        `INSERT INTO cuna_children (id, nombre, edad, grupo, apoderado_nombre, telefono_emergencia, notas, activo)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE) ON CONFLICT (id) DO NOTHING`,
+        [rec.id, rec.nombre, rec.edad, rec.grupo, rec.apoderado_nombre, rec.telefono_emergencia, rec.notas]
+      ).catch(() => {});
+    } else {
+      const db = loadLocal();
+      if (!db.cuna_children.some(x => x.id === rec.id)) {
+        db.cuna_children.push(rec);
+        saveLocal(db);
+      }
+    }
+    children.push(rec);
+    existingNames.add(key);
   }
 
   const mappedChildren = children.map(c => ({

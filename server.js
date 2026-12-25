@@ -1884,6 +1884,40 @@ app.delete('/api/admin/notifications/logs', authRole(['admin']), async (req, res
   }
 });
 
+// Inscribir hermano existente de Hermandad en Escuela de Discipulado
+app.post('/api/admin/discipulado/enroll', authRole(['admin']), async (req, res) => {
+  const { userId, role, nivel } = req.body || {};
+  if (!userId) return res.status(400).json({ error: 'Selecciona un hermano de Hermandad.' });
+  const targetRole = role === 'paidagogo' ? 'paidagogo' : 'student';
+  const targetNivel = nivel || 'Nivel 1: Corderitos';
+  try {
+    await pool.query('UPDATE users SET role = $1, nivel = $2 WHERE id = $3', [targetRole, targetNivel, userId]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al inscribir en Escuela de Discipulado' });
+  }
+});
+
+// Programación unificada por Domingo / Miércoles (Adoración + Danza + Seguridad + Cuna)
+app.get('/api/programacion/overview', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const [services, cuna, members] = await Promise.all([
+      worshipStore.listServices(),
+      extraStore.listCunaOverview().catch(() => ({ sessions: [] })),
+      churchStore.listHermandad().catch(() => [])
+    ]);
+    res.json({
+      services,
+      cunaSessions: cuna.sessions || [],
+      members: members.map(m => ({ id: m.id, nombre: m.nombre, ministerios: m.ministerios || [] }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Programación' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - CUNA PROFÉTICA
 // --------------------------------------------------------------------------
