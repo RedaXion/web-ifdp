@@ -1216,6 +1216,24 @@
             <div id="hmMinistriesChecks" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; background:#EFF6FF; padding:10px; border-radius:10px; border:1px solid #BFDBFE; font-size:0.82rem;"></div>
           </div>
 
+          <div id="hmFamilySection" class="form-group" style="display:none; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:10px 12px;">
+            <label style="color:#166534; font-weight:800; margin-bottom:6px; display:block;"><i class="ri-parent-line"></i> Vínculos Familiares (Parentescos)</label>
+            <div id="hmFamilyList" style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px; font-size:0.8rem;"></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="hmRelType" style="padding:6px 8px; border-radius:8px; border:1px solid #86EFAC; background:#FFF; font-size:0.8rem;">
+                <option value="Hijo/a de">Hijo/a de</option>
+                <option value="Padre/Madre de">Padre/Madre de</option>
+                <option value="Hermano/a de">Hermano/a de</option>
+                <option value="Esposo/a de">Esposo/a de</option>
+                <option value="Sobrino/a de">Sobrino/a de</option>
+                <option value="Nieto/a de">Nieto/a de</option>
+                <option value="Familiar de">Familiar de</option>
+              </select>
+              <select id="hmRelPeer" style="flex:1; min-width:160px; padding:6px 8px; border-radius:8px; border:1px solid #86EFAC; background:#FFF; font-size:0.8rem;"></select>
+              <button type="button" onclick="addMemberRelNow()" class="btn btn-primary" style="padding:6px 12px; font-size:0.76rem; background:#16A34A; border-color:#16A34A;">+ Vincular</button>
+            </div>
+          </div>
+
           <div style="display:flex; flex-wrap:wrap; gap:10px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.82rem;">
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmEsNuevo"> Hermano Nuevo</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
@@ -3619,17 +3637,23 @@
           m.permisoAdoracionLider ? '<span class="perm-badge" style="background:#FEF3C7; color:#B45309;">Líder Adoración</span>' : '',
           m.esNuevo ? '<span class="perm-badge" style="background:#E0F2FE; color:#0369A1;">Nuevo</span>' : ''
         ].filter(Boolean).join(' ');
+        const isMinor = m.edad !== null && m.edad !== undefined && Number(m.edad) < 18 && Number(m.edad) > 0;
+        const famHtml = (m.familiares && m.familiares.length)
+          ? `<div style="display:flex; flex-wrap:wrap; gap:4px;">${m.familiares.map(f => `<span class="perm-badge" style="background:#DCFCE7; color:#166534;">${escW(f.relacion)} ${escW(f.relatedNombre)}</span>`).join('')}</div>`
+          : '';
         return `
-          <div class="herm-card">
+          <div class="herm-card" ${isMinor ? 'style="border-left:4px solid #DC2626;"' : ''}>
             <div style="display:flex; align-items:center; gap:12px;">
-              <img src="${escW(av)}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid var(--border-light); background:#F8FAFC;">
+              <img src="${escW(av)}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid ${isMinor ? '#DC2626' : 'var(--border-light)'}; background:#F8FAFC;">
               <div style="flex:1; min-width:0;">
                 <div style="font-weight:800; color:#0F172A; font-size:0.95rem;">${escW(m.nombre)}</div>
+                ${isMinor ? '<span style="display:inline-block; background:#DC2626; color:#FFFFFF; font-size:0.66rem; font-weight:800; padding:2px 7px; border-radius:999px; letter-spacing:0.03em; margin:2px 0;">⚠️ MENOR DE 18 AÑOS</span>' : ''}
                 <div style="font-size:0.76rem; color:#64748B;">@${escW(m.username)} · ${m.sexo === 'F' ? 'Mujer' : 'Hombre'}${m.edad ? ` · ${m.edad} años` : ''}</div>
                 <div style="font-size:0.74rem; color:#475569;">${escW(m.rut || 'Sin RUT')} ${m.telefono ? '· ' + escW(m.telefono) : ''}</div>
               </div>
             </div>
             <div style="font-size:0.76rem; color:#475569;">${escW(m.direccion || 'Sin dirección')}</div>
+            ${famHtml}
             ${(m.contactoEmergenciaNombre || m.contactoEmergenciaTelefono) ? `<div style="font-size:0.72rem; color:#9A3412; background:#FFF7ED; padding:4px 8px; border-radius:6px;"><strong>Emergencia:</strong> ${escW(m.contactoEmergenciaNombre)} ${escW(m.contactoEmergenciaTelefono)}</div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
               ${m.nivel ? `<span class="min-badge" style="background:#0284C7;"><i class="ri-graduation-cap-line"></i> ${escW(m.nivel)}</span>` : ''}
@@ -3715,13 +3739,58 @@
         document.getElementById('hmPermSeg').checked = Boolean(m.permisoSeguridadLider);
         hmCurrentFotoUrl = m.fotoUrl || null;
         document.getElementById('hmFotoPreview').src = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
+        renderHmFamilySection(m);
       } else {
         document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
         document.getElementById('hmId').value = '';
         hmCurrentFotoUrl = null;
         document.getElementById('hmFotoPreview').src = '/images/logos-2027/avatar-lego-hombre.svg';
+        document.getElementById('hmFamilySection').style.display = 'none';
       }
       document.getElementById('hermanoModal').style.display = 'flex';
+    }
+
+    function renderHmFamilySection(member) {
+      const sec = document.getElementById('hmFamilySection');
+      const list = document.getElementById('hmFamilyList');
+      const peerSel = document.getElementById('hmRelPeer');
+      if (!sec || !member) return;
+      sec.style.display = 'block';
+      peerSel.innerHTML = '<option value="">-- Elegir familiar --</option>' +
+        hermandadList.filter(x => x.id !== member.id).map(x => `<option value="${x.id}">${escW(x.nombre)}</option>`).join('');
+      const rels = member.familiares || [];
+      list.innerHTML = rels.length ? rels.map(r => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#FFF; border:1px solid #BBF7D0; border-radius:8px; padding:5px 9px;">
+          <span><strong>${escW(r.relacion)}</strong> ${escW(r.relatedNombre)}</span>
+          <button type="button" onclick="deleteMemberRelNow('${r.id}', '${member.id}')" style="background:none; border:none; color:#DC2626; cursor:pointer; font-weight:800;">&times;</button>
+        </div>
+      `).join('') : '<span style="color:#64748B;">Sin familiares vinculados aún.</span>';
+    }
+
+    async function addMemberRelNow() {
+      const userId = document.getElementById('hmId').value;
+      const relatedUserId = document.getElementById('hmRelPeer').value;
+      const relacion = document.getElementById('hmRelType').value;
+      if (!userId || !relatedUserId) return alert('Selecciona un familiar.');
+      const r = await fetch(`/api/admin/hermandad/${userId}/relationships`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ relatedUserId, relacion })
+      });
+      if (r.ok) {
+        await loadHermandad();
+        const updated = hermandadList.find(x => x.id === userId);
+        if (updated) renderHmFamilySection(updated);
+      } else {
+        const d = await r.json().catch(() => ({}));
+        alert(d.error || 'No se pudo vincular.');
+      }
+    }
+
+    async function deleteMemberRelNow(relId, userId) {
+      await fetch('/api/admin/relationships/' + relId, { method: 'DELETE', credentials: 'include' });
+      await loadHermandad();
+      const updated = hermandadList.find(x => x.id === userId);
+      if (updated) renderHmFamilySection(updated);
     }
 
     document.getElementById('hermanoForm').addEventListener('submit', async (e) => {

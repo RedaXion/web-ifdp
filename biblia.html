@@ -174,20 +174,20 @@
     .nav-fab.prev { left: max(18px, calc(50% - 430px)); }
     .nav-fab.next { right: max(18px, calc(50% - 430px)); }
 
-    /* ACTION SHEET DE RESALTADO ESTILO YOUVERSION */
+    /* ACTION SHEET COMPACTO DE RESALTADO Y NOTAS */
     .action-sheet {
       position: fixed; left: 50%; transform: translateX(-50%) translateY(130%);
-      bottom: 18px; width: min(94vw, 560px); z-index: 260;
+      bottom: 12px; width: min(92vw, 390px); z-index: 260;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; padding: 14px 16px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.28);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px; padding: 9px 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .action-sheet.open { transform: translateX(-50%) translateY(0); }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.84rem; font-weight: 800; }
-    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.78rem; font-weight: 800; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .swatch {
-      flex: 1; height: 34px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+      flex: 1; height: 24px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
       transition: transform 0.14s ease;
     }
     .swatch:hover { transform: scale(1.08); }
@@ -197,12 +197,12 @@
     .swatch.s-rosado { background: #F9A8D4; }
     .swatch.s-morado { background: #C4B5FD; }
     .swatch.s-naranjo { background: #FDBA74; }
-    .swatch.s-clear { background: var(--bg-soft); border-color: var(--border); color: var(--ink-muted); font-size: 1rem; display: flex; align-items: center; justify-content: center; }
-    .sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch.s-clear { background: var(--bg-soft); border-color: var(--border); color: var(--ink-muted); font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+    .sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .sheet-btn {
       border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink);
-      padding: 9px 8px; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 0.8rem;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+      padding: 6px 6px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 0.74rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
     }
     .sheet-btn:hover { border-color: var(--gold); }
 
@@ -412,18 +412,10 @@
       <article id="scriptureContainer" class="scripture"></article>
     </main>
 
-    <!-- LADO DERECHO: COMENTARIOS DE LA BIBLIA (CAPÍTULO ACTUAL) -->
+    <!-- LADO DERECHO: COMENTARIOS DE LA BIBLIA PLENITUD -->
     <aside class="bible-side right">
-      <h4><span><i class="ri-chat-quote-fill" style="color:#0284C7;"></i> Comentarios del Capítulo</span></h4>
-      <div id="rightCommentsPane" style="margin-bottom:12px;"><p style="font-size:0.8rem; color:var(--ink-muted);">Aquí verás los comentarios y notas del capítulo actual.</p></div>
-      <form id="sideCommentForm" onsubmit="event.preventDefault(); saveSideComment();" style="border-top:1px solid var(--border); padding-top:10px;">
-        <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
-          <label style="font-size:0.74rem; font-weight:800; color:var(--ink-muted);">Versículo:</label>
-          <select id="sideCommentVerse" class="input-box" style="padding:5px 8px; font-size:0.8rem; width:auto;"></select>
-        </div>
-        <textarea id="sideCommentInput" class="input-box" rows="3" placeholder="Escribe un comentario o estudio bíblico..." style="font-size:0.82rem; margin-bottom:8px;"></textarea>
-        <button type="submit" class="btn-primary" style="width:100%; padding:8px; font-size:0.82rem;">Guardar comentario</button>
-      </form>
+      <h4><span><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Comentarios Biblia Plenitud</span></h4>
+      <div id="rightCommentsPane" style="font-size:0.82rem; line-height:1.55;"><p style="font-size:0.8rem; color:var(--ink-muted);">Cargando comentario de Biblia Plenitud...</p></div>
     </aside>
   </div>
 
@@ -978,24 +970,45 @@
     }
 
     // MIS RESALTADOS Y NOTAS
+    function formatPlenitudText(raw) {
+      return esc(raw)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--ink);">$1</strong>')
+        .replace(/\n\n+/g, '</p><p style="margin:8px 0;">')
+        .replace(/\n/g, '<br>');
+    }
+
     async function refreshSidePanels() {
-      const selV = document.getElementById('sideCommentVerse');
-      if (selV && currentChapterData && currentChapterData.verses) {
-        const prev = selV.value;
-        selV.innerHTML = currentChapterData.verses.map(v => `<option value="${v.v}">v.${v.v}</option>`).join('');
-        if (prev) selV.value = prev;
-      }
+      // Lado derecho: TODOS los comentarios de la Biblia Plenitud del capítulo actual
       const rPane = document.getElementById('rightCommentsPane');
       if (rPane) {
-        const chItems = Array.from(chapterHighlights.entries())
-          .sort((a, b) => a[0] - b[0])
-          .filter(([, h]) => h.nota && h.nota.trim());
-        rPane.innerHTML = chItems.length ? chItems.map(([vn, h]) => `
-          <div class="side-note-card" style="border-left:4px solid var(--hl-${h.color || 'amarillo'});" onclick="const el=document.getElementById('v_${vn}'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1500);}">
-            <div style="font-weight:800; color:#0284C7; margin-bottom:3px;">${esc(currentChapterData?.bookMeta?.name || '')} ${state.chapter}:${vn}</div>
-            <div style="color:var(--ink); line-height:1.45;">${esc(h.nota)}</div>
-          </div>
-        `).join('') : '<p style="font-size:0.8rem; color:var(--ink-muted);">Aún no hay comentarios en este capítulo. ¡Agrega el primero abajo!</p>';
+        rPane.innerHTML = '<p style="font-size:0.8rem; color:var(--ink-muted);">Cargando Biblia Plenitud...</p>';
+        try {
+          const pr = await fetch(`/api/biblia/comentarios/plenitud/${state.book}/${state.chapter}`);
+          if (pr.ok) {
+            const pd = await pr.json();
+            const entries = pd.entries || [];
+            let html = '';
+            if (state.chapter === 1 && pd.bookIntro) {
+              html += `<details style="margin-bottom:10px; background:rgba(2,132,199,0.08); border:1px solid rgba(2,132,199,0.22); border-radius:10px; padding:8px 10px;">
+                <summary style="cursor:pointer; font-weight:800; color:#0284C7; font-size:0.78rem;">Introducción al libro</summary>
+                <div style="margin-top:6px; font-size:0.79rem; color:var(--ink);"><p style="margin:4px 0;">${formatPlenitudText(pd.bookIntro)}</p></div>
+              </details>`;
+            }
+            if (entries.length) {
+              html += entries.map(e => `
+                <div style="background:var(--bg-soft); border:1px solid var(--border); border-left:3.5px solid #0284C7; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.8rem; color:var(--ink);">
+                  <div style="font-size:0.72rem; font-weight:800; color:#0284C7; margin-bottom:5px; text-transform:uppercase;">${esc(currentChapterData?.bookMeta?.name || '')} ${state.chapter}:${e.v1}${e.v2 && e.v2 !== e.v1 ? '-' + e.v2 : ''} · Biblia Plenitud</div>
+                  <p style="margin:0;">${formatPlenitudText(e.t)}</p>
+                </div>
+              `).join('');
+            } else {
+              html += '<p style="font-size:0.8rem; color:var(--ink-muted);">Sin comentario específico registrado para este capítulo en Biblia Plenitud.</p>';
+            }
+            rPane.innerHTML = html;
+          }
+        } catch (_) {
+          rPane.innerHTML = '<p style="font-size:0.8rem; color:#DC2626;">No se pudo cargar Biblia Plenitud.</p>';
+        }
       }
       const lPane = document.getElementById('leftNotesPane');
       if (!lPane) return;

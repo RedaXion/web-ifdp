@@ -1489,6 +1489,24 @@ app.get('/api/admin/hermandad', authRole(['admin']), async (req, res) => {
   }
 });
 
+app.post('/api/admin/hermandad/:id/relationships', authRole(['admin']), async (req, res) => {
+  try {
+    const rel = await churchStore.addMemberRelationship(req.params.id, req.body.relatedUserId, req.body.relacion);
+    res.json({ success: true, relationship: rel });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'No se pudo agregar relación familiar' });
+  }
+});
+
+app.delete('/api/admin/relationships/:relId', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.deleteMemberRelationship(req.params.relId);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar relación familiar' });
+  }
+});
+
 app.post('/api/admin/hermandad', authRole(['admin']), async (req, res) => {
   if (!req.body.nombre || !req.body.username) {
     return res.status(400).json({ error: 'Nombre y usuario son obligatorios' });
@@ -2269,6 +2287,15 @@ app.put('/api/biblia/user/progress', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al guardar progreso' });
+  }
+});
+
+app.get('/api/biblia/comentarios/plenitud/:book/:chapter', (req, res) => {
+  try {
+    res.json(bibleStore.getPlenitudCommentary(req.params.book, req.params.chapter));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar comentario de Biblia Plenitud' });
   }
 });
 

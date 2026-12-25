@@ -831,6 +831,14 @@ async function initDB() {
         closed_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
         closed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      // Relaciones familiares en Hermandad
+      await pool.query(`CREATE TABLE IF NOT EXISTS member_relationships (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        related_user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        relacion VARCHAR(60) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }

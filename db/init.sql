@@ -487,3 +487,12 @@ CREATE TABLE IF NOT EXISTS closed_chat_threads (
     closed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Relaciones familiares / parentescos en Registro de Hermandad
+CREATE TABLE IF NOT EXISTS member_relationships (
+    id VARCHAR(60) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    related_user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    relacion VARCHAR(60) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

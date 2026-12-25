@@ -253,10 +253,33 @@ async function saveUserProgress(userId, data) {
   };
 }
 
+let plenitudCache = null;
+
+function getPlenitudCommentary(bookNum, chapterNum) {
+  if (!plenitudCache) {
+    const p = path.join(DATA_DIR, 'plenitud.json.gz');
+    if (!fs.existsSync(p)) return { bookIntro: '', entries: [] };
+    const raw = zlib.gunzipSync(fs.readFileSync(p)).toString('utf8');
+    plenitudCache = JSON.parse(raw);
+  }
+  const b = String(parseInt(bookNum, 10) || 43);
+  const c = String(parseInt(chapterNum, 10) || 1);
+  const key = `${b}:${c}`;
+  return {
+    source: 'Biblia Plenitud',
+    book: Number(b),
+    chapter: Number(c),
+    bookIntro: (plenitudCache.books && plenitudCache.books[b]) || '',
+    chapterIntro: (plenitudCache.chapters && plenitudCache.chapters[key]) || '',
+    entries: (plenitudCache.verses && plenitudCache.verses[key]) || []
+  };
+}
+
 module.exports = {
   loadMeta,
   getChapter,
   searchBible,
+  getPlenitudCommentary,
   getUserHighlights,
   upsertUserHighlight,
   deleteUserHighlight,

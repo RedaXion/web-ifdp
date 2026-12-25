@@ -22,7 +22,7 @@ function loadLocal() {
     'ministries', 'ministry_members', 'ministry_messages',
     'notifications_config', 'push_subscriptions', 'notification_logs',
     'counseling_requests', 'leader_notes', 'discipulado_promotions_log',
-    'user_notifications', 'private_messages', 'closed_chat_threads'
+    'user_notifications', 'private_messages', 'closed_chat_threads', 'member_relationships'
   ];
   arrs.forEach(k => { if (!db[k]) db[k] = []; });
   return db;
@@ -97,7 +97,8 @@ const DEFAULT_MINISTRIES = [
   { id: 'min_intercesion', nombre: 'Intercesión', slug: 'intercesion', color: '#7C3AED', descripcion: 'Oración continua y motivos de la congregación.', parent_id: 'min_dir', pos_x: 940, pos_y: 350 },
   { id: 'min_cuna', nombre: 'Cuna Profética', slug: 'cuna-profetica', color: '#D97706', descripcion: 'Ministerio infantil de la iglesia.', parent_id: 'min_dir', pos_x: 180, pos_y: 505 },
   { id: 'min_seguridad', nombre: 'Seguridad', slug: 'seguridad', color: '#334155', descripcion: 'Turnos de guardia, resguardo y bienestar en actividades presenciales.', parent_id: 'min_dir', pos_x: 460, pos_y: 505 },
-  { id: 'min_aseo', nombre: 'Aseo y Ornato', slug: 'aseo-ornato', color: '#0891B2', descripcion: 'Cuidado, limpieza y presentación digna de la casa del Señor.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
+  { id: 'min_aseo', nombre: 'Aseo', slug: 'aseo', color: '#0891B2', descripcion: 'Cuidado y limpieza de la casa del Señor.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
+  { id: 'min_mantenimiento', nombre: 'Mantenimiento', slug: 'mantenimiento', color: '#B45309', descripcion: 'Reparaciones, cuidado técnico y mantención del templo.', parent_id: 'min_dir', pos_x: 940, pos_y: 505 },
   { id: 'min_evangelismo', nombre: 'Evangelismo', slug: 'evangelismo', color: '#0D9488', descripcion: 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', parent_id: 'min_dir', pos_x: 40, pos_y: 350 }
 ];
 
@@ -163,12 +164,28 @@ async function seedChurchModulesIfEmpty() {
       await pool.query("UPDATE ministries SET nombre = 'Corros IFDP' WHERE slug = 'coros-ifdp' AND nombre <> 'Corros IFDP'");
       await pool.query("UPDATE ministries SET nombre = 'Pastor Christopher' WHERE slug = 'direccion' AND nombre = 'Dirección General'");
       await pool.query("DELETE FROM ministries WHERE slug = 'logistica' OR id = 'min_logistica'");
-      await pool.query("UPDATE ministries SET nombre = 'Aseo y Ornato' WHERE slug IN ('aseo', 'aseo-ornato')");
+      await pool.query("UPDATE ministries SET nombre = 'Aseo', slug = 'aseo' WHERE slug IN ('aseo', 'aseo-ornato') OR id = 'min_aseo'");
       await pool.query(
         `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
-         VALUES ('min_aseo', 'Aseo y Ornato', 'aseo-ornato', '#0891B2', 'Cuidado, limpieza y presentación digna de la casa del Señor.', 'min_dir', 740, 505)
+         VALUES ('min_aseo', 'Aseo', 'aseo', '#0891B2', 'Cuidado y limpieza de la casa del Señor.', 'min_dir', 740, 505)
          ON CONFLICT (id) DO NOTHING`
       );
+      await pool.query(
+        `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
+         VALUES ('min_mantenimiento', 'Mantenimiento', 'mantenimiento', '#B45309', 'Reparaciones, cuidado técnico y mantención del templo.', 'min_dir', 940, 505)
+         ON CONFLICT (id) DO NOTHING`
+      );
+      const estRes = await pool.query("SELECT id FROM users WHERE LOWER(nombre) LIKE '%esteban%' AND LOWER(nombre) LIKE '%aracena%' LIMIT 1");
+      if (estRes.rows.length) {
+        const estId = estRes.rows[0].id;
+        await pool.query("UPDATE ministries SET director_user_id = $1 WHERE id = 'min_mantenimiento' AND director_user_id IS NULL", [estId]);
+        await pool.query(
+          `INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider)
+           VALUES ('mm_esteban_mant', 'min_mantenimiento', $1, 'Líder de Mantenimiento', TRUE)
+           ON CONFLICT (ministry_id, user_id) DO NOTHING`,
+          [estId]
+        );
+      }
       // Permisos de líderes conocidos (si ya existen en DB)
       await pool.query("UPDATE users SET permiso_seguridad_lider = TRUE WHERE LOWER(nombre) LIKE '%jessica%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%' OR LOWER(nombre) LIKE '%danitza%'");
       await pool.query("UPDATE users SET permiso_danza_lider = TRUE, sexo = 'F' WHERE LOWER(nombre) LIKE '%cynthia%' OR LOWER(nombre) LIKE '%cinthia%' OR LOWER(nombre) LIKE '%danitza%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%'");
@@ -273,8 +290,11 @@ async function seedChurchModulesIfEmpty() {
     if (m.slug === 'danza-ruaj') m.nombre = 'Danza Ruahj';
     if (m.slug === 'coros-ifdp') m.nombre = 'Corros IFDP';
     if (m.slug === 'direccion') m.nombre = 'Pastor Christopher';
-    if (m.slug === 'aseo' || m.slug === 'aseo-ornato') m.nombre = 'Aseo y Ornato';
+    if (m.slug === 'aseo' || m.slug === 'aseo-ornato') { m.nombre = 'Aseo'; m.slug = 'aseo'; }
   });
+  if (!db.ministries.some(m => m.id === 'min_mantenimiento')) {
+    db.ministries.push({ id: 'min_mantenimiento', nombre: 'Mantenimiento', slug: 'mantenimiento', color: '#B45309', descripcion: 'Reparaciones, cuidado técnico y mantención del templo.', director_user_id: null, parent_id: 'min_dir', pos_x: 940, pos_y: 505 });
+  }
   if (db.finance_projects.length === 0) {
     db.finance_projects.push({
       id: 'fp_aislacion',
@@ -311,24 +331,29 @@ async function listHermandad() {
   let users = [];
   let ministries = [];
   let members = [];
+  let rels = [];
 
   if (hasPostgres) {
-    const [uR, mR, mmR] = await Promise.all([
+    const [uR, mR, mmR, rR] = await Promise.all([
       pool.query('SELECT * FROM users ORDER BY nombre ASC'),
       pool.query('SELECT id, nombre, slug, color FROM ministries'),
-      pool.query('SELECT ministry_id, user_id, funcion, es_lider FROM ministry_members')
+      pool.query('SELECT ministry_id, user_id, funcion, es_lider FROM ministry_members'),
+      pool.query('SELECT * FROM member_relationships ORDER BY created_at DESC').catch(() => ({ rows: [] }))
     ]);
     users = uR.rows.map(mapUser);
     ministries = mR.rows;
     members = mmR.rows;
+    rels = rR.rows;
   } else {
     const db = loadLocal();
     users = db.users.map(mapUser).sort((a, b) => a.nombre.localeCompare(b.nombre));
     ministries = db.ministries;
     members = db.ministry_members;
+    rels = db.member_relationships || [];
   }
 
   const minMap = new Map(ministries.map(m => [m.id, m]));
+  const userMap = new Map(users.map(u => [u.id, u.nombre]));
   return users.map(u => {
     const uMins = members
       .filter(mm => mm.user_id === u.id && minMap.has(mm.ministry_id))
@@ -343,8 +368,46 @@ async function listHermandad() {
           esLider: Boolean(mm.es_lider)
         };
       });
-    return { ...u, ministerios: uMins };
+    const familiares = rels
+      .filter(r => r.user_id === u.id)
+      .map(r => ({
+        id: r.id,
+        relatedUserId: r.related_user_id,
+        relatedNombre: userMap.get(r.related_user_id) || 'Hermano',
+        relacion: r.relacion
+      }));
+    return { ...u, ministerios: uMins, familiares };
   });
+}
+
+async function addMemberRelationship(userId, relatedUserId, relacion) {
+  if (!userId || !relatedUserId || userId === relatedUserId) {
+    throw new Error('Selecciona un familiar válido distinto a la misma persona.');
+  }
+  const cleanRel = String(relacion || 'Familiar de').trim();
+  const id = 'rel_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  if (hasPostgres) {
+    await pool.query(
+      'INSERT INTO member_relationships (id, user_id, related_user_id, relacion) VALUES ($1,$2,$3,$4)',
+      [id, userId, relatedUserId, cleanRel]
+    );
+  } else {
+    const db = loadLocal();
+    if (!db.member_relationships) db.member_relationships = [];
+    db.member_relationships.push({ id, user_id: userId, related_user_id: relatedUserId, relacion: cleanRel, created_at: new Date().toISOString() });
+    saveLocal(db);
+  }
+  return { id, userId, relatedUserId, relacion: cleanRel };
+}
+
+async function deleteMemberRelationship(id) {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM member_relationships WHERE id = $1', [id]);
+  } else {
+    const db = loadLocal();
+    db.member_relationships = (db.member_relationships || []).filter(r => r.id !== id);
+    saveLocal(db);
+  }
 }
 
 async function createHermano(data) {
@@ -1725,6 +1788,8 @@ module.exports = {
   mapUser,
   seedChurchModulesIfEmpty,
   listHermandad,
+  addMemberRelationship,
+  deleteMemberRelationship,
   createHermano,
   updateHermano,
   deleteHermano,
