@@ -249,6 +249,11 @@
     function ensureAudioCtx() { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } }
     function toggleSfx() {
       sfxOn = !sfxOn;
+      if (!sfxOn && activePastorAudio) {
+        try { activePastorAudio.pause(); activePastorAudio.currentTime = 0; } catch (_) {}
+        activePastorAudio = null;
+        restoreBgVolume();
+      }
       document.getElementById('sfxBtn').innerHTML = sfxOn ? '<i class="ri-volume-up-fill"></i> SFX' : '<i class="ri-volume-mute-fill"></i> SFX';
     }
     function playTone(freq1, freq2, dur, type = 'square', vol = 0.08) {
@@ -289,6 +294,55 @@
     const sfxOver = () => playTone(260, 75, 0.42, 'sawtooth', 0.09);
 
     // =========================================================================
+    // VOZ REAL DEL PASTOR CHRISTOPHER (recortada de audio oficial)
+    // =========================================================================
+    const PASTOR_VOICE_CLIPS = {
+      inicio: ['/audio/game/pastor-inicio.m4a'],
+      nivel2: ['/audio/game/pastor-nivel-2.m4a'],
+      nivel3: ['/audio/game/pastor-nivel-3.m4a'],
+      nivel4: ['/audio/game/pastor-nivel-4.m4a'],
+      nivel5: ['/audio/game/pastor-nivel-5.m4a'],
+      teBendigo: ['/audio/game/pastor-te-bendigo.m4a', '/audio/game/pastor-te-bendigo-2.m4a'],
+      apoyo: ['/audio/game/pastor-apoyo.m4a'],
+      fijaOjos: ['/audio/game/pastor-fija-ojos.m4a', '/audio/game/pastor-fija-ojos-2.m4a']
+    };
+    const pastorAudioCache = {};
+    Object.keys(PASTOR_VOICE_CLIPS).forEach(k => {
+      pastorAudioCache[k] = PASTOR_VOICE_CLIPS[k].map(url => {
+        const el = new Audio(url);
+        el.preload = 'auto';
+        el.volume = 1.0;
+        return el;
+      });
+    });
+    let activePastorAudio = null;
+    let duckRestoreTimer = null;
+
+    function restoreBgVolume() {
+      if (duckRestoreTimer) { clearTimeout(duckRestoreTimer); duckRestoreTimer = null; }
+      audio.volume = 1.0;
+    }
+
+    function playPastorVoice(key) {
+      if (!sfxOn) return;
+      const list = pastorAudioCache[key];
+      if (!list || !list.length) return;
+      const el = list[Math.floor(Math.random() * list.length)];
+      if (activePastorAudio && activePastorAudio !== el) {
+        try { activePastorAudio.pause(); activePastorAudio.currentTime = 0; } catch (_) {}
+      }
+      activePastorAudio = el;
+      try { el.currentTime = 0; } catch (_) {}
+      el.volume = 1.0;
+      audio.volume = 0.25; // baja la música un instante para que la voz se escuche nítida
+      if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
+      el.onended = () => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } };
+      el.onerror = () => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } };
+      duckRestoreTimer = setTimeout(() => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } }, 4500);
+      el.play().catch(() => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } });
+    }
+
+    // =========================================================================
     // SPRITES Y ESTADO DEL JUEGO
     // =========================================================================
     const pastorImg = new Image();
@@ -317,12 +371,11 @@
 
     // Evento Pastor Pop-Up (esquina superior derecha)
     const PASTOR_QUOTES = [
-      '¡Sigue adelante, tú puedes!',
-      '¡Todo lo puedes en Cristo!',
-      '¡No te rindas, familia!',
-      '¡Fija tus ojos en Jesús!',
-      '¡Corre con fe, te estamos apoyando!',
-      '¡Dios va delante de ti!'
+      { text: '¡Fija tus ojos en Jesús!', voice: 'fijaOjos' },
+      { text: '¡Corre con fe, te estamos apoyando!', voice: 'apoyo' },
+      { text: '¡Fija tus ojos en Jesús!', voice: 'fijaOjos' },
+      { text: '¡Te bendigo!', voice: 'teBendigo' },
+      { text: '¡Corre con fe, te estamos apoyando!', voice: 'apoyo' }
     ];
     let popupCooldown = 540;
     let popupHideTimer = 0;
@@ -390,9 +443,16 @@
     // =========================================================================
     // CONTROLES
     // =========================================================================
-    function showPastorPopup(msg) {
+    function showPastorPopup(msg, voiceKey) {
       const pop = document.getElementById('pastorPopup');
-      document.getElementById('pastorPopupText').textContent = msg || PASTOR_QUOTES[Math.floor(Math.random() * PASTOR_QUOTES.length)];
+      if (msg) {
+        document.getElementById('pastorPopupText').textContent = msg;
+        if (voiceKey) playPastorVoice(voiceKey);
+      } else {
+        const pick = PASTOR_QUOTES[Math.floor(Math.random() * PASTOR_QUOTES.length)];
+        document.getElementById('pastorPopupText').textContent = pick.text;
+        if (pick.voice) playPastorVoice(pick.voice);
+      }
       pop.classList.add('show');
       popupHideTimer = 210; // ~3.5s
     }
@@ -406,7 +466,7 @@
       gameOver = false; running = true;
       document.getElementById('blessPill').style.display = 'none';
       ensureMusicPlaying();
-      showPastorPopup('¡A correr la carrera de la fe!');
+      showPastorPopup('¡A correr la carrera de la fe!', 'inicio');
     }
 
     function doJump() {
@@ -803,7 +863,13 @@
         if (newLevel > level) {
           level = newLevel;
           sfxLevel();
-          showPastorPopup(`¡Nivel ${level}! ¡Dios renueva tus fuerzas!`);
+          if (level >= 2 && level <= 4) {
+            showPastorPopup(`¡Nivel ${level}! ¡Dios renueva tus fuerzas!`, `nivel${level}`);
+          } else if (level === 5) {
+            showPastorPopup('¡Nivel 5! ¡Sigue corriendo con fe!', 'nivel5');
+          } else {
+            showPastorPopup(`¡Nivel ${level}! ¡Dios renueva tus fuerzas!`, level % 2 === 0 ? 'apoyo' : 'fijaOjos');
+          }
         }
         score += 0.14;
         speed = Math.min(9.8, 4.3 + (level - 1) * 0.52 + score * 0.004);
@@ -844,6 +910,7 @@
               pastorEvent.phase = 'pour';
               pastorEvent.timer = 0;
               sfxBless();
+              setTimeout(() => playPastorVoice('teBendigo'), 140);
               invincibilityTimer = 600; // 10 segundos a 60fps
             }
           } else if (pastorEvent.phase === 'pour') {
