@@ -495,6 +495,8 @@ async function initDB() {
         created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+
+      
       await pool.query(`CREATE TABLE IF NOT EXISTS ministries (
         id VARCHAR(50) PRIMARY KEY,
         nombre VARCHAR(140) NOT NULL,
@@ -624,6 +626,30 @@ async function initDB() {
         snapshot_json TEXT,
         created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
+      // Biblia digital: resaltados y progreso por usuario
+      await pool.query(`CREATE TABLE IF NOT EXISTS bible_highlights (
+        id VARCHAR(80) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        version_code VARCHAR(20) DEFAULT 'rv1960',
+        book INTEGER NOT NULL,
+        chapter INTEGER NOT NULL,
+        verse INTEGER NOT NULL,
+        color VARCHAR(20) DEFAULT 'amarillo',
+        nota TEXT,
+        texto_snapshot TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, book, chapter, verse)
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS bible_progress (
+        user_id VARCHAR(50) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        version_code VARCHAR(20) DEFAULT 'rv1960',
+        book INTEGER DEFAULT 43,
+        chapter INTEGER DEFAULT 1,
+        font_size INTEGER DEFAULT 18,
+        theme VARCHAR(20) DEFAULT 'claro',
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);

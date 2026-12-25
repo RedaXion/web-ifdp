@@ -9,6 +9,7 @@ const { pool, initDB } = require('./db/pg');
 const worshipStore = require('./db/worship_store');
 const churchStore = require('./db/church_store');
 const extraStore = require('./db/ministries_extra_store');
+const bibleStore = require('./db/bible_store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -1850,6 +1851,104 @@ app.get('/adoracion', (req, res) => {
 
 app.get('/danza', (req, res) => {
   res.sendFile(path.join(__dirname, 'danza.html'));
+});
+
+app.get('/biblia', (req, res) => {
+  res.sendFile(path.join(__dirname, 'biblia.html'));
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - BIBLIA DIGITAL ESTILO YOUVERSION
+// --------------------------------------------------------------------------
+app.get('/api/biblia/meta', (req, res) => {
+  try {
+    res.json(bibleStore.loadMeta());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar metadatos de la Biblia' });
+  }
+});
+
+app.get('/api/biblia/search', (req, res) => {
+  try {
+    const version = req.query.version || 'rv1960';
+    const q = req.query.q || '';
+    res.json({ results: bibleStore.searchBible(version, q, 50) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al buscar en la Biblia' });
+  }
+});
+
+app.get('/api/biblia/user/state', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ authenticated: false });
+  try {
+    const [progress, highlights] = await Promise.all([
+      bibleStore.getUserProgress(req.session.user.id),
+      bibleStore.getUserHighlights(req.session.user.id, {
+        book: req.query.book,
+        chapter: req.query.chapter
+      })
+    ]);
+    res.json({ authenticated: true, progress, highlights });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar estado de lectura' });
+  }
+});
+
+app.get('/api/biblia/user/highlights', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ error: 'Debes iniciar sesión' });
+  try {
+    const highlights = await bibleStore.getUserHighlights(req.session.user.id);
+    res.json({ highlights });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al obtener tus resaltados' });
+  }
+});
+
+app.post('/api/biblia/user/highlights', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ error: 'Inicia sesión para guardar tus resaltados y notas' });
+  try {
+    const h = await bibleStore.upsertUserHighlight(req.session.user.id, req.body);
+    res.json({ success: true, highlight: h });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar resaltado' });
+  }
+});
+
+app.delete('/api/biblia/user/highlights/:book/:chapter/:verse', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ error: 'Debes iniciar sesión' });
+  try {
+    await bibleStore.deleteUserHighlight(req.session.user.id, req.params.book, req.params.chapter, req.params.verse);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al quitar resaltado' });
+  }
+});
+
+app.put('/api/biblia/user/progress', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ error: 'Debes iniciar sesión' });
+  try {
+    const progress = await bibleStore.saveUserProgress(req.session.user.id, req.body);
+    res.json({ success: true, progress });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar progreso' });
+  }
+});
+
+app.get('/api/biblia/:version/:book/:chapter', (req, res) => {
+  try {
+    const data = bibleStore.getChapter(req.params.version, req.params.book, req.params.chapter);
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar el capítulo' });
+  }
 });
 
 // Arrancar Servidor

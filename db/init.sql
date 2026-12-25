@@ -179,6 +179,7 @@ CREATE TABLE IF NOT EXISTS finance_transactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+
 -- ==========================================================================
 -- ORGANIGRAMA VISUAL DE MINISTERIOS & CHAT LÍDERES -> HERMANOS
 -- ==========================================================================
@@ -329,5 +330,32 @@ CREATE TABLE IF NOT EXISTS pastoral_reports (
     snapshot_json TEXT,
     created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- BIBLIA DIGITAL (Resaltados, notas y progreso por usuario)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS bible_highlights (
+    id VARCHAR(80) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    version_code VARCHAR(20) DEFAULT 'rv1960',
+    book INTEGER NOT NULL,
+    chapter INTEGER NOT NULL,
+    verse INTEGER NOT NULL,
+    color VARCHAR(20) DEFAULT 'amarillo',
+    nota TEXT,
+    texto_snapshot TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, book, chapter, verse)
+);
+
+CREATE TABLE IF NOT EXISTS bible_progress (
+    user_id VARCHAR(50) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    version_code VARCHAR(20) DEFAULT 'rv1960',
+    book INTEGER DEFAULT 43,
+    chapter INTEGER DEFAULT 1,
+    font_size INTEGER DEFAULT 18,
+    theme VARCHAR(20) DEFAULT 'claro',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
