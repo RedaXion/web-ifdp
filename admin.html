@@ -524,7 +524,9 @@
         <div id="worshipProgPanel">
           <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
             <label style="font-weight:700; font-size:0.88rem;">Filtrar por mes:</label>
-            <input type="month" id="adminWorshipMonthFilter" onchange="renderAdminWorshipServices()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-family:inherit;">
+            <select id="adminWorshipMonthFilter" onchange="renderAdminWorshipServices()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-family:inherit; font-weight:700; min-width:190px; background:#FFF;">
+              <option value="">Todos los meses</option>
+            </select>
             <button type="button" onclick="document.getElementById('adminWorshipMonthFilter').value=''; renderAdminWorshipServices();" class="btn btn-outline" style="padding:7px 14px; font-size:0.8rem;">Ver Todas</button>
           </div>
           <div id="adminWorshipServicesList"></div>
@@ -884,6 +886,10 @@
         </div>
         <div class="admin-card" style="margin-top:20px;">
           <h3 style="margin-bottom:10px;">Últimos envíos registrados</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;"><i class="ri-history-line" style="color:#64748B;"></i> Historial de Envíos</h3>
+            <button type="button" onclick="clearAllNotifLogs()" class="btn btn-outline" style="padding:6px 12px; font-size:0.78rem; color:#DC2626; border-color:#FECACA;"><i class="ri-delete-bin-line"></i> Limpiar historial</button>
+          </div>
           <div id="notifLogsTable" class="w-table-wrap"></div>
         </div>
       </section>
@@ -2892,7 +2898,30 @@
       return new Date(y, m - 1, d).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
+    function populateWorshipMonthOptions() {
+      const sel = document.getElementById('adminWorshipMonthFilter');
+      if (!sel) return;
+      const prev = sel.value;
+      const monthsSet = new Set();
+      worshipServices.forEach(s => { if (s.fecha && s.fecha.length >= 7) monthsSet.add(s.fecha.slice(0, 7)); });
+      // Asegurar últimos y próximos meses del año (ej. Dic 2026, Ene 2027, Feb 2027...)
+      const now = new Date();
+      for (let i = -2; i <= 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        monthsSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+      const sorted = Array.from(monthsSet).sort();
+      const fmtMonth = (ym) => {
+        const [y, m] = ym.split('-').map(Number);
+        const name = new Date(y, m - 1, 1).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+        return name.charAt(0).toUpperCase() + name.slice(1);
+      };
+      sel.innerHTML = '<option value="">Todos los meses</option>' + sorted.map(ym => `<option value="${ym}">${fmtMonth(ym)}</option>`).join('');
+      if (prev && sorted.includes(prev)) sel.value = prev;
+    }
+
     function renderAdminWorshipServices() {
+      populateWorshipMonthOptions();
       const box = document.getElementById('adminWorshipServicesList');
       if (!box) return;
       const month = document.getElementById('adminWorshipMonthFilter')?.value || '';
@@ -3791,7 +3820,7 @@
       const logs = data.logs || [];
       document.getElementById('notifLogsTable').innerHTML = logs.length ? `
         <table class="w-table">
-          <thead><tr><th>Fecha</th><th>Título</th><th>Mensaje</th><th>Destino</th><th>Enviados</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Título</th><th>Mensaje</th><th>Destino</th><th>Enviados</th><th></th></tr></thead>
           <tbody>
             ${logs.map(l => `
               <tr>
@@ -3800,11 +3829,24 @@
                 <td>${escW(l.mensaje)}</td>
                 <td>${escW(l.target_scope || 'all')}</td>
                 <td>${l.enviados || 0}</td>
+                <td><button type="button" onclick="deleteNotifLog('${l.id}')" class="w-icon-btn danger" title="Eliminar registro"><i class="ri-delete-bin-line"></i></button></td>
               </tr>
             `).join('')}
           </tbody>
         </table>
       ` : '<p style="color:var(--text-secondary);">Aún no se han enviado notificaciones.</p>';
+    }
+
+    async function deleteNotifLog(id) {
+      if (!confirm('¿Eliminar este registro de notificación?')) return;
+      await fetch('/api/admin/notifications/logs/' + id, { method: 'DELETE', credentials: 'include' });
+      loadNotifications();
+    }
+
+    async function clearAllNotifLogs() {
+      if (!confirm('¿Vaciar todo el historial de notificaciones enviadas?')) return;
+      await fetch('/api/admin/notifications/logs', { method: 'DELETE', credentials: 'include' });
+      loadNotifications();
     }
 
     function openAutomationModal(id) {

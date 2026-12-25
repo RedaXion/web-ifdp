@@ -469,11 +469,20 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
     const classesRes = await pool.query(classesQuery, classesParams);
     const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations WHERE nivel = $1 AND (archived IS NULL OR archived = false) ORDER BY created_at ASC', [studentNivel]);
     const gradesRes = await pool.query(`
-      SELECT id, student_id as "studentId", evaluation_id as "evaluationId", unidad, puntaje_obtenido as "puntajeObtenido", puntaje_total as "puntajeTotal", nota, porcentaje, observaciones 
-      FROM grades 
-      WHERE student_id = $1
+      SELECT g.id, g.student_id as "studentId", g.evaluation_id as "evaluationId", g.unidad, g.puntaje_obtenido as "puntajeObtenido", g.puntaje_total as "puntajeTotal", g.nota, g.porcentaje, g.observaciones
+      FROM grades g
+      LEFT JOIN evaluations e ON e.id = g.evaluation_id
+      WHERE g.student_id = $1 AND (
+        (e.id IS NOT NULL AND (e.archived IS NULL OR e.archived = false))
+        OR (g.evaluation_id IS NULL AND g.unidad IN (SELECT titulo FROM evaluations WHERE (archived IS NULL OR archived = false)))
+      )
     `, [userId]);
-    const attRes = await pool.query('SELECT id, class_id as "classId", student_id as "studentId", status FROM attendance WHERE student_id = $1', [userId]);
+    const attRes = await pool.query(`
+      SELECT a.id, a.class_id as "classId", a.student_id as "studentId", a.status
+      FROM attendance a
+      JOIN classes c ON c.id = a.class_id
+      WHERE a.student_id = $1 AND (c.archived IS NULL OR c.archived = false)
+    `, [userId]);
 
     res.json({
       student: studentRes.rows.length > 0 ? studentRes.rows[0] : null,
@@ -1719,10 +1728,30 @@ app.post('/api/ministries/messages/:messageId/replies', authRole(ANY_MEMBER_ROLE
   }
 });
 
-// Chats privados (Líder <-> Hermano)
+// Chats y Notificaciones (Solo líderes y administradores pueden iniciar chats)
+app.get('/api/private/inbox', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const [contacts, notifications] = await Promise.all([
+      churchStore.getPrivateContactsForUser(req.session.user),
+      churchStore.listMyNotifications(req.session.user.id)
+    ]);
+    res.json({
+      canStartChat: churchStore.isLeaderOrAdmin(req.session.user),
+      contacts,
+      notifications
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar bandeja' });
+  }
+});
+
 app.get('/api/private/contacts', authRole(ANY_MEMBER_ROLES), async (req, res) => {
   try {
-    res.json({ contacts: await churchStore.getPrivateContactsForUser(req.session.user) });
+    res.json({
+      canStartChat: churchStore.isLeaderOrAdmin(req.session.user),
+      contacts: await churchStore.getPrivateContactsForUser(req.session.user)
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al cargar contactos' });
@@ -1742,9 +1771,10 @@ app.post('/api/private/messages/:otherUserId', authRole(ANY_MEMBER_ROLES), async
   const mensaje = (req.body.mensaje || '').trim();
   if (!mensaje) return res.status(400).json({ error: 'Mensaje vacío' });
   try {
-    const msg = await churchStore.sendPrivateMessage(req.session.user.id, req.params.otherUserId, mensaje);
+    const msg = await churchStore.sendPrivateMessage(req.session.user.id, req.params.otherUserId, mensaje, req.session.user);
     res.json({ success: true, message: { ...msg, senderNombre: req.session.user.nombre } });
   } catch (err) {
+    if (err.statusCode === 403) return res.status(403).json({ error: err.message });
     console.error(err);
     res.status(500).json({ error: 'Error al enviar mensaje privado' });
   }
@@ -1833,6 +1863,24 @@ app.post('/api/admin/notifications/send', authRole(['admin']), async (req, res) 
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al enviar notificación push' });
+  }
+});
+
+app.delete('/api/admin/notifications/logs/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.deleteNotificationLog(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar registro' });
+  }
+});
+
+app.delete('/api/admin/notifications/logs', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.clearNotificationLogs();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al limpiar registros' });
   }
 });
 

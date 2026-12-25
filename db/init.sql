@@ -466,3 +466,17 @@ CREATE TABLE IF NOT EXISTS leader_notes (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ==========================================================================
+-- BANDEJA DE NOTIFICACIONES POR USUARIO (Chats y Notificaciones)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS user_notifications (
+    id VARCHAR(60) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    titulo VARCHAR(200) NOT NULL,
+    mensaje TEXT NOT NULL,
+    url VARCHAR(180) DEFAULT '/',
+    tipo VARCHAR(30) DEFAULT 'aviso',
+    leida BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

@@ -21,7 +21,8 @@ function loadLocal() {
     'users', 'worship_rehearsals', 'finance_projects', 'finance_transactions',
     'ministries', 'ministry_members', 'ministry_messages',
     'notifications_config', 'push_subscriptions', 'notification_logs',
-    'counseling_requests', 'leader_notes', 'discipulado_promotions_log'
+    'counseling_requests', 'leader_notes', 'discipulado_promotions_log',
+    'user_notifications', 'private_messages'
   ];
   arrs.forEach(k => { if (!db[k]) db[k] = []; });
   return db;
@@ -924,14 +925,80 @@ async function addMinistryMessageReply(messageId, senderId, mensaje) {
 }
 
 // ==========================================================================
-// CHATS PRIVADOS (LÍDER <-> HERMANO)
+// CHATS Y NOTIFICACIONES (SOLO ADMINISTRADORES Y LÍDERES INICIAN CHATS)
 // ==========================================================================
+function isLeaderOrAdmin(user) {
+  if (!user) return false;
+  const email = String(user.email || '').toLowerCase();
+  return Boolean(
+    user.role === 'admin' || user.isSuperAdmin || email === 'chris.rodval@gmail.com' ||
+    user.role === 'paidagogo' ||
+    user.permisoAdoracionLider || user.permisoDanzaLider ||
+    user.permisoFinanzas || user.permisoCunaLider ||
+    user.permisoEvangelismoLider || user.permisoSeguridadLider
+  );
+}
+
+async function saveUserInboxNotification({ userId, titulo, mensaje, url = '/', tipo = 'aviso' }) {
+  if (!userId) return;
+  const id = 'un_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+  const created_at = new Date().toISOString();
+  if (hasPostgres) {
+    await pool.query(
+      'INSERT INTO user_notifications (id, user_id, titulo, mensaje, url, tipo) VALUES ($1,$2,$3,$4,$5,$6)',
+      [id, userId, titulo, mensaje, url, tipo]
+    ).catch(() => {});
+  } else {
+    const db = loadLocal();
+    db.user_notifications.push({ id, user_id: userId, titulo, mensaje, url, tipo, leida: false, created_at });
+    saveLocal(db);
+  }
+}
+
+async function listMyNotifications(userId, limit = 40) {
+  if (!userId) return [];
+  let rows = [];
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM user_notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2', [userId, limit]);
+    rows = r.rows;
+  } else {
+    const db = loadLocal();
+    rows = db.user_notifications.filter(n => n.user_id === userId)
+      .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+      .slice(0, limit);
+  }
+  return rows.map(n => ({
+    id: n.id, titulo: n.titulo, mensaje: n.mensaje, url: n.url || '/', tipo: n.tipo || 'aviso', createdAt: n.created_at
+  }));
+}
+
 async function getPrivateContactsForUser(user) {
+  const canStart = isLeaderOrAdmin(user);
   let users = [];
-  if (hasPostgres) users = (await pool.query('SELECT id, nombre, role, sexo, foto_url FROM users ORDER BY nombre ASC')).rows;
-  else users = loadLocal().users.slice().sort((a, b) => a.nombre.localeCompare(b.nombre));
-  return users.filter(u => u.id !== user.id).map(u => ({
-    id: u.id, nombre: u.nombre, role: u.role, sexo: inferSexo(u.nombre, u.sexo), fotoUrl: u.foto_url || null
+  let existingPeerIds = new Set();
+  if (hasPostgres) {
+    const [uR, tR] = await Promise.all([
+      pool.query('SELECT id, nombre, role, sexo, foto_url FROM users ORDER BY nombre ASC'),
+      pool.query('SELECT DISTINCT sender_id, receiver_id FROM private_messages WHERE sender_id = $1 OR receiver_id = $1', [user.id])
+    ]);
+    users = uR.rows;
+    tR.rows.forEach(r => {
+      if (r.sender_id !== user.id) existingPeerIds.add(r.sender_id);
+      if (r.receiver_id !== user.id) existingPeerIds.add(r.receiver_id);
+    });
+  } else {
+    const db = loadLocal();
+    users = db.users.slice().sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+    (db.private_messages || []).forEach(r => {
+      if (r.sender_id === user.id && r.receiver_id !== user.id) existingPeerIds.add(r.receiver_id);
+      if (r.receiver_id === user.id && r.sender_id !== user.id) existingPeerIds.add(r.sender_id);
+    });
+  }
+  // Miembros regulares SOLO ven conversaciones ya iniciadas por un líder/admin
+  const filtered = users.filter(u => u.id !== user.id && (canStart || existingPeerIds.has(u.id)));
+  return filtered.map(u => ({
+    id: u.id, nombre: u.nombre, role: u.role, sexo: inferSexo(u.nombre, u.sexo),
+    fotoUrl: u.foto_url || null, hasThread: existingPeerIds.has(u.id)
   }));
 }
 
@@ -962,18 +1029,64 @@ async function getPrivateMessages(userA, userB) {
   }));
 }
 
-async function sendPrivateMessage(senderId, receiverId, mensaje) {
+async function sendPrivateMessage(senderId, receiverId, mensaje, senderUser = null) {
+  // Si NO es líder ni admin, solo puede responder en un hilo ya existente
+  if (senderUser && !isLeaderOrAdmin(senderUser)) {
+    const existing = await getPrivateMessages(senderId, receiverId);
+    if (!existing.length) {
+      const err = new Error('Solo los administradores y líderes pueden iniciar un chat privado.');
+      err.statusCode = 403;
+      throw err;
+    }
+  }
   const id = 'pm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   const created_at = new Date().toISOString();
+  const cleanMsg = mensaje.trim();
   if (hasPostgres) {
-    await pool.query('INSERT INTO private_messages (id, sender_id, receiver_id, mensaje) VALUES ($1,$2,$3,$4)', [id, senderId, receiverId, mensaje.trim()]);
+    await pool.query('INSERT INTO private_messages (id, sender_id, receiver_id, mensaje) VALUES ($1,$2,$3,$4)', [id, senderId, receiverId, cleanMsg]);
   } else {
     const db = loadLocal();
     if (!db.private_messages) db.private_messages = [];
-    db.private_messages.push({ id, sender_id: senderId, receiver_id: receiverId, mensaje: mensaje.trim(), leido: false, created_at });
+    db.private_messages.push({ id, sender_id: senderId, receiver_id: receiverId, mensaje: cleanMsg, leido: false, created_at });
     saveLocal(db);
   }
-  return { id, senderId, receiverId, mensaje: mensaje.trim(), createdAt: created_at };
+  // Guardar también en la bandeja "Chats y Notificaciones" del destinatario + enviar Push
+  const senderNom = (senderUser && senderUser.nombre) || 'Líder IFDP';
+  await saveUserInboxNotification({
+    userId: receiverId,
+    titulo: `💬 Nuevo mensaje de ${senderNom}`,
+    mensaje: cleanMsg,
+    url: '/',
+    tipo: 'chat'
+  });
+  sendBroadcastPush({
+    titulo: `💬 Mensaje de ${senderNom}`,
+    mensaje: cleanMsg.slice(0, 140),
+    url: '/',
+    targetScope: 'user',
+    targetUserId: receiverId
+  }).catch(() => {});
+  return { id, senderId, receiverId, mensaje: cleanMsg, createdAt: created_at };
+}
+
+async function deleteNotificationLog(id) {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM notification_logs WHERE id = $1', [id]);
+  } else {
+    const db = loadLocal();
+    db.notification_logs = db.notification_logs.filter(l => l.id !== id);
+    saveLocal(db);
+  }
+}
+
+async function clearNotificationLogs() {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM notification_logs');
+  } else {
+    const db = loadLocal();
+    db.notification_logs = [];
+    saveLocal(db);
+  }
 }
 
 // ==========================================================================
@@ -1161,8 +1274,10 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
   }
 
   const totalAllSubs = subs.length;
+  const recipientUserIds = new Set();
   if (targetScope === 'user' && targetUserId) {
     subs = subs.filter(s => s.user_id === targetUserId);
+    recipientUserIds.add(targetUserId);
   } else if (targetScope && targetScope !== 'all') {
     const allowedUserIds = new Set();
     const inSlug = (uid, slugs) => minMembers.some(mm => mm.user_id === uid && slugs.includes(mm.slug));
@@ -1181,7 +1296,18 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
     if (targetScope === 'user_chris' && allowedUserIds.size === 0) {
       users.filter(u => u.role === 'admin').forEach(u => allowedUserIds.add(u.id));
     }
+    allowedUserIds.forEach(uid => recipientUserIds.add(uid));
     subs = subs.filter(s => s.user_id && allowedUserIds.has(s.user_id));
+  } else {
+    // Guardar en la bandeja de todos los usuarios cuando es broadcast general
+    const allUsers = hasPostgres ? (await pool.query('SELECT id FROM users')).rows : (loadLocal().users || []);
+    allUsers.forEach(u => recipientUserIds.add(u.id));
+  }
+  // Evitar duplicar si sendPrivateMessage ya guardó el registro 'chat'
+  if (!String(titulo || '').startsWith('💬 Mensaje de ')) {
+    for (const uid of recipientUserIds) {
+      saveUserInboxNotification({ userId: uid, titulo, mensaje, url, tipo: 'aviso' }).catch(() => {});
+    }
   }
 
   const payload = JSON.stringify({ title: titulo, body: mensaje, url, icon: '/images/logos-2027/app-icon-512.png' });
@@ -1555,6 +1681,11 @@ module.exports = {
   getPrivateContactsForUser,
   getPrivateMessages,
   sendPrivateMessage,
+  isLeaderOrAdmin,
+  saveUserInboxNotification,
+  listMyNotifications,
+  deleteNotificationLog,
+  clearNotificationLogs,
   listAutomations,
   upsertAutomation,
   deleteAutomation,

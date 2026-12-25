@@ -357,7 +357,7 @@ function createLocalPool() {
           archived: Boolean(e.archived), archiveYear: e.archive_year || null
         })) };
       }
-      if (s.includes('FROM evaluations')) {
+      if (s.includes('FROM evaluations') && !s.includes('FROM grades')) {
         const list = db.evaluations.map(e => ({
           id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total,
           archived: Boolean(e.archived), archiveYear: e.archive_year || null
@@ -366,12 +366,18 @@ function createLocalPool() {
       }
 
       // Grades
-      if (s.includes('FROM grades WHERE student_id = $1')) {
-        const list = db.grades.filter(g => g.student_id === params[0]).map(g => ({
-          id: g.id, studentId: g.student_id, evaluationId: g.evaluation_id, unidad: g.unidad,
-          puntajeObtenido: g.puntaje_obtenido, puntajeTotal: g.puntaje_total,
-          nota: g.nota, porcentaje: g.porcentaje, observaciones: g.observaciones
-        }));
+      if (s.includes('FROM grades') && s.includes('student_id = $1')) {
+        const activeEvalIds = new Set(db.evaluations.filter(e => !e.archived).map(e => e.id));
+        const activeEvalTitles = new Set(db.evaluations.filter(e => !e.archived).map(e => e.titulo));
+        const onlyActive = s.includes('archived = false') || s.includes('active_only');
+        const list = db.grades
+          .filter(g => g.student_id === params[0])
+          .filter(g => !onlyActive || activeEvalIds.has(g.evaluation_id) || activeEvalTitles.has(g.unidad))
+          .map(g => ({
+            id: g.id, studentId: g.student_id, evaluationId: g.evaluation_id, unidad: g.unidad,
+            puntajeObtenido: g.puntaje_obtenido, puntajeTotal: g.puntaje_total,
+            nota: g.nota, porcentaje: g.porcentaje, observaciones: g.observaciones
+          }));
         return { rows: list };
       }
       if (s.includes('FROM grades')) {
@@ -384,10 +390,15 @@ function createLocalPool() {
       }
 
       // Attendance
-      if (s.includes('FROM attendance WHERE student_id = $1')) {
-        const list = db.attendance.filter(a => a.student_id === params[0]).map(a => ({
-          id: a.id, classId: a.class_id, studentId: a.student_id, status: a.status
-        }));
+      if (s.includes('FROM attendance') && s.includes('student_id = $1')) {
+        const activeClassIds = new Set(db.classes.filter(c => !c.archived).map(c => c.id));
+        const onlyActive = s.includes('archived = false');
+        const list = db.attendance
+          .filter(a => a.student_id === params[0])
+          .filter(a => !onlyActive || activeClassIds.has(a.class_id))
+          .map(a => ({
+            id: a.id, classId: a.class_id, studentId: a.student_id, status: a.status
+          }));
         return { rows: list };
       }
       if (s.includes('FROM attendance')) {
@@ -800,6 +811,18 @@ async function initDB() {
         nota TEXT NOT NULL,
         incluir_en_reporte BOOLEAN DEFAULT TRUE,
         fecha DATE DEFAULT CURRENT_DATE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
+      // Bandeja de notificaciones por usuario
+      await pool.query(`CREATE TABLE IF NOT EXISTS user_notifications (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        titulo VARCHAR(200) NOT NULL,
+        mensaje TEXT NOT NULL,
+        url VARCHAR(180) DEFAULT '/',
+        tipo VARCHAR(30) DEFAULT 'aviso',
+        leida BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
     } catch (e) {

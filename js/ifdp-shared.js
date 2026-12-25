@@ -85,9 +85,9 @@
           <button type="button" onclick="window.ifdpCloseProfileModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;">&times;</button>
         </div>
         <div style="display:flex; gap:6px; background:#F1F5F9; padding:4px; border-radius:999px; margin-bottom:16px;">
-          <button type="button" id="ifdpTabProf" onclick="window.ifdpSwitchProfTab('prof')" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:#0F172A; color:#FFF;">Mis Datos</button>
-          <button type="button" id="ifdpTabChat" onclick="window.ifdpSwitchProfTab('chat')" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:transparent; color:#475569;">Chats Privados</button>
-          <button type="button" onclick="window.ifdpCloseProfileModal(); window.ifdpOpenCounselingModal();" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:transparent; color:#7C3AED;">Consejería</button>
+          <button type="button" id="ifdpTabProf" onclick="window.ifdpSwitchProfTab('prof')" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.8rem; cursor:pointer; background:#0F172A; color:#FFF;">Mis Datos</button>
+          <button type="button" id="ifdpTabChat" onclick="window.ifdpSwitchProfTab('chat')" style="flex:1.4; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.8rem; cursor:pointer; background:transparent; color:#475569;">Chats y Notificaciones</button>
+          <button type="button" onclick="window.ifdpCloseProfileModal(); window.ifdpOpenCounselingModal();" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.8rem; cursor:pointer; background:transparent; color:#7C3AED;">Consejería</button>
         </div>
 
         <div id="ifdpProfPane">
@@ -138,13 +138,19 @@
             <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Conversar con hermano / líder:</label>
             <select id="ifdpChatPeerSelect" onchange="window.ifdpLoadPrivateChat(this.value)" style="width:100%; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:10px; background:#FFF; font-weight:600;"></select>
           </div>
-          <div id="ifdpChatMessages" style="height:260px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.84rem;">
-            <p style="color:#64748B; text-align:center; padding-top:80px;">Selecciona un contacto para ver o iniciar una conversación privada.</p>
+          <div id="ifdpChatMessages" style="height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.84rem;">
+            <p style="color:#64748B; text-align:center; padding-top:60px;">Selecciona un chat para leer y responder.</p>
           </div>
-          <form id="ifdpPrivateChatForm" style="display:flex; gap:8px;">
-            <input id="ifdpPrivateMsgInput" placeholder="Escribe un mensaje privado..." style="flex:1; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:999px; font-family:inherit;">
+          <form id="ifdpPrivateChatForm" style="display:flex; gap:8px; margin-bottom:14px;">
+            <input id="ifdpPrivateMsgInput" placeholder="Escribe tu respuesta..." style="flex:1; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:999px; font-family:inherit;">
             <button type="submit" style="padding:9px 16px; border-radius:999px; border:none; background:#0F172A; color:#FFF; font-weight:700; cursor:pointer;"><i class="ri-send-plane-fill"></i></button>
           </form>
+          <div style="border-top:1px solid #E2E8F0; padding-top:12px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;"><i class="ri-notification-3-line"></i> Notificaciones Recibidas</div>
+            <div id="ifdpInboxNotifications" style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+              <p style="color:#94A3B8; font-size:0.8rem; margin:0;">Cargando notificaciones...</p>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -209,6 +215,9 @@
       if (res.ok) {
         inp.value = '';
         await window.ifdpLoadPrivateChat(activeChatPeerId);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || 'No se pudo enviar el mensaje.');
       }
     });
   }
@@ -222,14 +231,40 @@
     document.getElementById('ifdpTabChat').style.background = isChat ? '#0F172A' : 'transparent';
     document.getElementById('ifdpTabChat').style.color = isChat ? '#FFF' : '#475569';
     if (isChat) {
-      const r = await fetch('/api/private/contacts', { credentials: 'include' });
+      const r = await fetch('/api/private/inbox', { credentials: 'include' });
       if (r.ok) {
-        const { contacts } = await r.json();
+        const { canStartChat, contacts, notifications } = await r.json();
         const sel = document.getElementById('ifdpChatPeerSelect');
-        sel.innerHTML = '<option value="">-- Elegir persona --</option>' + (contacts || []).map(c => `<option value="${c.id}">${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
-        if (activeChatPeerId) {
-          sel.value = activeChatPeerId;
-          window.ifdpLoadPrivateChat(activeChatPeerId);
+        const form = document.getElementById('ifdpPrivateChatForm');
+        const box = document.getElementById('ifdpChatMessages');
+        if ((contacts || []).length) {
+          sel.innerHTML = (canStartChat ? '<option value="">-- Elegir persona para chatear --</option>' : '<option value="">-- Tus conversaciones --</option>')
+            + contacts.map(c => `<option value="${c.id}">${c.hasThread ? '💬 ' : ''}${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
+          form.style.display = 'flex';
+          if (activeChatPeerId && contacts.some(c => c.id === activeChatPeerId)) {
+            sel.value = activeChatPeerId;
+            window.ifdpLoadPrivateChat(activeChatPeerId);
+          } else if (!canStartChat) {
+            activeChatPeerId = contacts[0].id;
+            sel.value = activeChatPeerId;
+            window.ifdpLoadPrivateChat(activeChatPeerId);
+          }
+        } else {
+          sel.innerHTML = '<option value="">Sin conversaciones activas</option>';
+          form.style.display = 'none';
+          box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:60px;">Aún no tienes mensajes de líderes o administradores. Aquí aparecerán cuando te escriban.</p>';
+        }
+        const nBox = document.getElementById('ifdpInboxNotifications');
+        if (nBox) {
+          nBox.innerHTML = (notifications || []).length ? notifications.map(n => `
+            <div style="background:${n.tipo === 'chat' ? '#EFF6FF' : '#FFF7ED'}; border:1px solid ${n.tipo === 'chat' ? '#BFDBFE' : '#FED7AA'}; border-radius:10px; padding:8px 10px; font-size:0.8rem;">
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong style="color:#0F172A;">${escS(n.titulo)}</strong>
+                <span style="font-size:0.68rem; color:#64748B; white-space:nowrap;">${new Date(n.createdAt).toLocaleDateString('es-CL')}</span>
+              </div>
+              <div style="color:#334155; margin-top:2px;">${escS(n.mensaje)}</div>
+            </div>
+          `).join('') : '<p style="color:#94A3B8; font-size:0.8rem; margin:0;">Aún no has recibido notificaciones.</p>';
         }
       }
     }
