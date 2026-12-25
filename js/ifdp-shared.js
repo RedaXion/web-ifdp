@@ -134,12 +134,23 @@
         </div>
 
         <div id="ifdpChatPane" style="display:none;">
-          <div style="margin-bottom:10px;">
-            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Conversar con hermano / líder:</label>
+          <div id="ifdpLeaderPickerWrap" style="margin-bottom:10px; display:none;">
+            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Iniciar o abrir conversación con hermano:</label>
             <select id="ifdpChatPeerSelect" onchange="window.ifdpLoadPrivateChat(this.value)" style="width:100%; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:10px; background:#FFF; font-weight:600;"></select>
+          </div>
+          <div id="ifdpMemberThreadsWrap" style="display:none; margin-bottom:10px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Tus Conversaciones</div>
+            <div id="ifdpMemberThreadsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+          <div id="ifdpChatHeaderBar" style="display:none; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; font-size:0.82rem; font-weight:800; color:#0F172A;">
+            <span id="ifdpChatPeerTitle">Conversación</span>
+            <button type="button" id="ifdpCloseChatBtn" onclick="window.ifdpCloseCurrentThread()" style="display:none; background:#FEE2E2; color:#991B1B; border:1px solid #FCA5A5; border-radius:999px; padding:3px 10px; font-size:0.72rem; font-weight:800; cursor:pointer;">🔒 Cerrar chat</button>
           </div>
           <div id="ifdpChatMessages" style="height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.84rem;">
             <p style="color:#64748B; text-align:center; padding-top:60px;">Selecciona un chat para leer y responder.</p>
+          </div>
+          <div id="ifdpChatClosedBanner" style="display:none; background:#F1F5F9; border:1px solid #CBD5E1; color:#475569; border-radius:10px; padding:9px 12px; font-size:0.8rem; font-weight:700; text-align:center; margin-bottom:12px;">
+            🔒 Esta conversación fue cerrada por el líder. El historial queda guardado.
           </div>
           <form id="ifdpPrivateChatForm" style="display:flex; gap:8px; margin-bottom:14px;">
             <input id="ifdpPrivateMsgInput" placeholder="Escribe tu respuesta..." style="flex:1; padding:9px 12px; border:1.5px solid #E2E8F0; border-radius:999px; font-family:inherit;">
@@ -234,25 +245,48 @@
       const r = await fetch('/api/private/inbox', { credentials: 'include' });
       if (r.ok) {
         const { canStartChat, contacts, notifications } = await r.json();
+        window._ifdpContactsCache = contacts || [];
+        const leaderWrap = document.getElementById('ifdpLeaderPickerWrap');
+        const memWrap = document.getElementById('ifdpMemberThreadsWrap');
+        const memList = document.getElementById('ifdpMemberThreadsList');
         const sel = document.getElementById('ifdpChatPeerSelect');
         const form = document.getElementById('ifdpPrivateChatForm');
         const box = document.getElementById('ifdpChatMessages');
-        if ((contacts || []).length) {
-          sel.innerHTML = (canStartChat ? '<option value="">-- Elegir persona para chatear --</option>' : '<option value="">-- Tus conversaciones --</option>')
-            + contacts.map(c => `<option value="${c.id}">${c.hasThread ? '💬 ' : ''}${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
-          form.style.display = 'flex';
-          if (activeChatPeerId && contacts.some(c => c.id === activeChatPeerId)) {
+
+        if (canStartChat) {
+          leaderWrap.style.display = 'block';
+          memWrap.style.display = 'none';
+          sel.innerHTML = '<option value="">-- Elegir persona para chatear --</option>'
+            + (contacts || []).map(c => `<option value="${c.id}">${c.closed ? '🔒 ' : (c.hasThread ? '💬 ' : '')}${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
+          if (activeChatPeerId && (contacts || []).some(c => c.id === activeChatPeerId)) {
             sel.value = activeChatPeerId;
             window.ifdpLoadPrivateChat(activeChatPeerId);
-          } else if (!canStartChat) {
-            activeChatPeerId = contacts[0].id;
-            sel.value = activeChatPeerId;
-            window.ifdpLoadPrivateChat(activeChatPeerId);
+          } else {
+            document.getElementById('ifdpChatHeaderBar').style.display = 'none';
+            document.getElementById('ifdpChatClosedBanner').style.display = 'none';
+            form.style.display = 'none';
+            box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:60px;">Selecciona un hermano arriba para iniciar o continuar un chat.</p>';
           }
         } else {
-          sel.innerHTML = '<option value="">Sin conversaciones activas</option>';
-          form.style.display = 'none';
-          box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:60px;">Aún no tienes mensajes de líderes o administradores. Aquí aparecerán cuando te escriban.</p>';
+          // Miembro regular: NO mostrar selector para elegir con quién chatear
+          leaderWrap.style.display = 'none';
+          if ((contacts || []).length) {
+            memWrap.style.display = 'block';
+            memList.innerHTML = contacts.map(c => `
+              <button type="button" onclick="window.ifdpLoadPrivateChat('${c.id}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:9px 12px; border-radius:10px; border:1.5px solid ${activeChatPeerId===c.id?'#0F172A':'#E2E8F0'}; background:${activeChatPeerId===c.id?'#EFF6FF':'#FFF'}; cursor:pointer; font-family:inherit; font-size:0.84rem; font-weight:700; color:#0F172A;">
+                <span>${c.closed ? '🔒 ' : '💬 '}Chat con ${escS(c.nombre)}</span>
+                <span style="font-size:0.7rem; color:${c.closed?'#991B1B':'#0284C7'};">${c.closed ? 'Cerrado' : 'Abrir'}</span>
+              </button>
+            `).join('');
+            const firstId = (activeChatPeerId && contacts.some(c => c.id === activeChatPeerId)) ? activeChatPeerId : contacts[0].id;
+            window.ifdpLoadPrivateChat(firstId);
+          } else {
+            memWrap.style.display = 'none';
+            document.getElementById('ifdpChatHeaderBar').style.display = 'none';
+            document.getElementById('ifdpChatClosedBanner').style.display = 'none';
+            form.style.display = 'none';
+            box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:60px;">No tienes chats activos por el momento. Cuando un líder o pastor te escriba, aparecerá aquí.</p>';
+          }
         }
         const nBox = document.getElementById('ifdpInboxNotifications');
         if (nBox) {
@@ -270,16 +304,43 @@
     }
   };
 
+  window.ifdpCloseCurrentThread = async function () {
+    if (!activeChatPeerId) return;
+    if (!confirm('¿Cerrar este chat definitivamente? El historial quedará guardado, pero nadie podrá volver a escribir en esta conversación.')) return;
+    const r = await fetch(`/api/private/threads/${activeChatPeerId}/close`, { method: 'POST', credentials: 'include' });
+    if (r.ok) {
+      await window.ifdpSwitchProfTab('chat');
+      await window.ifdpLoadPrivateChat(activeChatPeerId);
+    } else {
+      const d = await r.json().catch(() => ({}));
+      alert(d.error || 'No se pudo cerrar el chat.');
+    }
+  };
+
   window.ifdpLoadPrivateChat = async function (peerId) {
     activeChatPeerId = peerId || null;
     const box = document.getElementById('ifdpChatMessages');
+    const hdr = document.getElementById('ifdpChatHeaderBar');
+    const peerTitle = document.getElementById('ifdpChatPeerTitle');
+    const closeBtn = document.getElementById('ifdpCloseChatBtn');
+    const closedBanner = document.getElementById('ifdpChatClosedBanner');
+    const form = document.getElementById('ifdpPrivateChatForm');
     if (!peerId) {
-      box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:80px;">Selecciona un contacto.</p>';
+      if (hdr) hdr.style.display = 'none';
+      if (closedBanner) closedBanner.style.display = 'none';
+      if (form) form.style.display = 'none';
+      box.innerHTML = '<p style="color:#64748B; text-align:center; padding-top:60px;">Selecciona una conversación.</p>';
       return;
     }
     const r = await fetch(`/api/private/messages/${peerId}`, { credentials: 'include' });
     if (!r.ok) { box.innerHTML = '<p style="color:#DC2626;">No se pudieron cargar los mensajes.</p>'; return; }
-    const { messages } = await r.json();
+    const { messages, closed, canClose } = await r.json();
+    const peerObj = (window._ifdpContactsCache || []).find(c => c.id === peerId);
+    if (hdr) hdr.style.display = 'flex';
+    if (peerTitle) peerTitle.textContent = `Chat con ${peerObj ? peerObj.nombre : 'Hermano'}${closed ? ' (Cerrado)' : ''}`;
+    if (closeBtn) closeBtn.style.display = (canClose && !closed) ? 'inline-flex' : 'none';
+    if (closedBanner) closedBanner.style.display = closed ? 'block' : 'none';
+    if (form) form.style.display = closed ? 'none' : 'flex';
     box.innerHTML = (messages || []).length ? messages.map(m => {
       const isPeer = m.senderId === peerId;
       return `<div style="display:flex; justify-content:${isPeer ? 'flex-start' : 'flex-end'}; margin-bottom:8px;">
@@ -288,7 +349,7 @@
           <div>${escS(m.mensaje)}</div>
         </div>
       </div>`;
-    }).join('') : '<p style="color:#64748B; text-align:center; padding-top:80px;">Sin mensajes todavía. ¡Escribe el primero!</p>';
+    }).join('') : '<p style="color:#64748B; text-align:center; padding-top:60px;">Sin mensajes todavía.</p>';
     box.scrollTop = box.scrollHeight;
   };
 

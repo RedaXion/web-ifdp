@@ -22,7 +22,7 @@ function loadLocal() {
     'ministries', 'ministry_members', 'ministry_messages',
     'notifications_config', 'push_subscriptions', 'notification_logs',
     'counseling_requests', 'leader_notes', 'discipulado_promotions_log',
-    'user_notifications', 'private_messages'
+    'user_notifications', 'private_messages', 'closed_chat_threads'
   ];
   arrs.forEach(k => { if (!db[k]) db[k] = []; });
   return db;
@@ -97,7 +97,7 @@ const DEFAULT_MINISTRIES = [
   { id: 'min_intercesion', nombre: 'Intercesión', slug: 'intercesion', color: '#7C3AED', descripcion: 'Oración continua y motivos de la congregación.', parent_id: 'min_dir', pos_x: 940, pos_y: 350 },
   { id: 'min_cuna', nombre: 'Cuna Profética', slug: 'cuna-profetica', color: '#D97706', descripcion: 'Ministerio infantil de la iglesia.', parent_id: 'min_dir', pos_x: 180, pos_y: 505 },
   { id: 'min_seguridad', nombre: 'Seguridad', slug: 'seguridad', color: '#334155', descripcion: 'Turnos de guardia, resguardo y bienestar en actividades presenciales.', parent_id: 'min_dir', pos_x: 460, pos_y: 505 },
-  { id: 'min_logistica', nombre: 'Logística', slug: 'logistica', color: '#0369A1', descripcion: 'Equipamiento y preparación de espacios.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
+  { id: 'min_aseo', nombre: 'Aseo y Ornato', slug: 'aseo-ornato', color: '#0891B2', descripcion: 'Cuidado, limpieza y presentación digna de la casa del Señor.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
   { id: 'min_evangelismo', nombre: 'Evangelismo', slug: 'evangelismo', color: '#0D9488', descripcion: 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', parent_id: 'min_dir', pos_x: 40, pos_y: 350 }
 ];
 
@@ -162,6 +162,13 @@ async function seedChurchModulesIfEmpty() {
       await pool.query("UPDATE ministries SET nombre = 'Danza Ruahj' WHERE slug = 'danza-ruaj' AND nombre <> 'Danza Ruahj'");
       await pool.query("UPDATE ministries SET nombre = 'Corros IFDP' WHERE slug = 'coros-ifdp' AND nombre <> 'Corros IFDP'");
       await pool.query("UPDATE ministries SET nombre = 'Pastor Christopher' WHERE slug = 'direccion' AND nombre = 'Dirección General'");
+      await pool.query("DELETE FROM ministries WHERE slug = 'logistica' OR id = 'min_logistica'");
+      await pool.query("UPDATE ministries SET nombre = 'Aseo y Ornato' WHERE slug IN ('aseo', 'aseo-ornato')");
+      await pool.query(
+        `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
+         VALUES ('min_aseo', 'Aseo y Ornato', 'aseo-ornato', '#0891B2', 'Cuidado, limpieza y presentación digna de la casa del Señor.', 'min_dir', 740, 505)
+         ON CONFLICT (id) DO NOTHING`
+      );
       // Permisos de líderes conocidos (si ya existen en DB)
       await pool.query("UPDATE users SET permiso_seguridad_lider = TRUE WHERE LOWER(nombre) LIKE '%jessica%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%' OR LOWER(nombre) LIKE '%danitza%'");
       await pool.query("UPDATE users SET permiso_danza_lider = TRUE, sexo = 'F' WHERE LOWER(nombre) LIKE '%cynthia%' OR LOWER(nombre) LIKE '%cinthia%' OR LOWER(nombre) LIKE '%danitza%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%'");
@@ -261,10 +268,12 @@ async function seedChurchModulesIfEmpty() {
     });
   }
   // Renombrar si existía ortografía antigua en local_dev.json
+  db.ministries = db.ministries.filter(m => m.slug !== 'logistica' && m.id !== 'min_logistica');
   db.ministries.forEach(m => {
     if (m.slug === 'danza-ruaj') m.nombre = 'Danza Ruahj';
     if (m.slug === 'coros-ifdp') m.nombre = 'Corros IFDP';
     if (m.slug === 'direccion') m.nombre = 'Pastor Christopher';
+    if (m.slug === 'aseo' || m.slug === 'aseo-ornato') m.nombre = 'Aseo y Ornato';
   });
   if (db.finance_projects.length === 0) {
     db.finance_projects.push({
@@ -990,20 +999,54 @@ async function listMyNotifications(userId, limit = 40) {
   }));
 }
 
+function chatThreadKey(userA, userB) {
+  return [String(userA), String(userB)].sort().join('__');
+}
+
+async function isChatThreadClosed(userA, userB) {
+  const key = chatThreadKey(userA, userB);
+  if (hasPostgres) {
+    const r = await pool.query('SELECT thread_key FROM closed_chat_threads WHERE thread_key = $1', [key]);
+    return r.rows.length > 0;
+  }
+  const db = loadLocal();
+  return (db.closed_chat_threads || []).some(t => t.thread_key === key);
+}
+
+async function closeChatThread(userA, userB, closedBy) {
+  const key = chatThreadKey(userA, userB);
+  if (hasPostgres) {
+    await pool.query(
+      'INSERT INTO closed_chat_threads (thread_key, closed_by) VALUES ($1, $2) ON CONFLICT (thread_key) DO NOTHING',
+      [key, closedBy || null]
+    );
+  } else {
+    const db = loadLocal();
+    if (!db.closed_chat_threads.some(t => t.thread_key === key)) {
+      db.closed_chat_threads.push({ thread_key: key, closed_by: closedBy || null, closed_at: new Date().toISOString() });
+      saveLocal(db);
+    }
+  }
+  return { closed: true, threadKey: key };
+}
+
 async function getPrivateContactsForUser(user) {
   const canStart = isLeaderOrAdmin(user);
   let users = [];
   let existingPeerIds = new Set();
+  let closedKeys = new Set();
   if (hasPostgres) {
-    const [uR, tR] = await Promise.all([
+    const [uR, tR, cR] = await Promise.all([
       pool.query('SELECT id, nombre, role, sexo, foto_url FROM users ORDER BY nombre ASC'),
-      pool.query('SELECT DISTINCT sender_id, receiver_id FROM private_messages WHERE sender_id = $1 OR receiver_id = $1', [user.id])
+      pool.query('SELECT DISTINCT sender_id, receiver_id FROM private_messages WHERE sender_id = $1 OR receiver_id = $1', [user.id]),
+      pool.query('SELECT thread_key FROM closed_chat_threads')
     ]);
     users = uR.rows;
     tR.rows.forEach(r => {
       if (r.sender_id !== user.id) existingPeerIds.add(r.sender_id);
       if (r.receiver_id !== user.id) existingPeerIds.add(r.receiver_id);
     });
+    cR.rows.forEach(r => closedKeys.add(r.thread_key));
   } else {
     const db = loadLocal();
     users = db.users.slice().sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
@@ -1011,12 +1054,14 @@ async function getPrivateContactsForUser(user) {
       if (r.sender_id === user.id && r.receiver_id !== user.id) existingPeerIds.add(r.receiver_id);
       if (r.receiver_id === user.id && r.sender_id !== user.id) existingPeerIds.add(r.sender_id);
     });
+    (db.closed_chat_threads || []).forEach(t => closedKeys.add(t.thread_key));
   }
   // Miembros regulares SOLO ven conversaciones ya iniciadas por un líder/admin
   const filtered = users.filter(u => u.id !== user.id && (canStart || existingPeerIds.has(u.id)));
   return filtered.map(u => ({
     id: u.id, nombre: u.nombre, role: u.role, sexo: inferSexo(u.nombre, u.sexo),
-    fotoUrl: u.foto_url || null, hasThread: existingPeerIds.has(u.id)
+    fotoUrl: u.foto_url || null, hasThread: existingPeerIds.has(u.id),
+    closed: closedKeys.has(chatThreadKey(user.id, u.id))
   }));
 }
 
@@ -1048,6 +1093,12 @@ async function getPrivateMessages(userA, userB) {
 }
 
 async function sendPrivateMessage(senderId, receiverId, mensaje, senderUser = null) {
+  // Bloquear si el chat fue cerrado permanentemente por un líder/admin
+  if (await isChatThreadClosed(senderId, receiverId)) {
+    const err = new Error('Esta conversación fue cerrada por el líder y permanece solo como historial.');
+    err.statusCode = 403;
+    throw err;
+  }
   // Si NO es líder ni admin, solo puede responder en un hilo ya existente
   if (senderUser && !isLeaderOrAdmin(senderUser)) {
     const existing = await getPrivateMessages(senderId, receiverId);
@@ -1699,6 +1750,8 @@ module.exports = {
   getPrivateContactsForUser,
   getPrivateMessages,
   sendPrivateMessage,
+  isChatThreadClosed,
+  closeChatThread,
   isLeaderOrAdmin,
   saveUserInboxNotification,
   listMyNotifications,

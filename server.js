@@ -1760,10 +1760,27 @@ app.get('/api/private/contacts', authRole(ANY_MEMBER_ROLES), async (req, res) =>
 
 app.get('/api/private/messages/:otherUserId', authRole(ANY_MEMBER_ROLES), async (req, res) => {
   try {
-    res.json({ messages: await churchStore.getPrivateMessages(req.session.user.id, req.params.otherUserId) });
+    const [messages, closed] = await Promise.all([
+      churchStore.getPrivateMessages(req.session.user.id, req.params.otherUserId),
+      churchStore.isChatThreadClosed(req.session.user.id, req.params.otherUserId)
+    ]);
+    res.json({ messages, closed, canClose: churchStore.isLeaderOrAdmin(req.session.user) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al cargar mensajes privados' });
+  }
+});
+
+app.post('/api/private/threads/:otherUserId/close', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  if (!churchStore.isLeaderOrAdmin(req.session.user)) {
+    return res.status(403).json({ error: 'Solo los líderes y administradores pueden cerrar una conversación.' });
+  }
+  try {
+    const result = await churchStore.closeChatThread(req.session.user.id, req.params.otherUserId, req.session.user.id);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cerrar la conversación' });
   }
 });
 
@@ -2141,6 +2158,8 @@ app.delete('/api/admin/reports/:id', authRole(['admin']), async (req, res) => {
 });
 
 // Rutas de Páginas HTML para Discipulado, Admin General, Adoración y Danza
+app.get('/cuna-profetica', (req, res) => res.redirect(301, '/#cuna-profetica'));
+app.get('/cuna-profetica.html', (req, res) => res.redirect(301, '/#cuna-profetica'));
 app.get('/discipulado', (req, res) => {
   res.sendFile(path.join(__dirname, 'discipulado.html'));
 });

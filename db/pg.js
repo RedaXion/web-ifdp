@@ -825,6 +825,12 @@ async function initDB() {
         leida BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      // Hilos cerrados permanentemente por líderes/admins
+      await pool.query(`CREATE TABLE IF NOT EXISTS closed_chat_threads (
+        thread_key VARCHAR(120) PRIMARY KEY,
+        closed_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        closed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }

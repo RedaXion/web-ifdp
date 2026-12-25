@@ -480,3 +480,10 @@ CREATE TABLE IF NOT EXISTS user_notifications (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Hilos de chat cerrados permanentemente por un líder/admin (historial preservado)
+CREATE TABLE IF NOT EXISTS closed_chat_threads (
+    thread_key VARCHAR(120) PRIMARY KEY,
+    closed_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    closed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
