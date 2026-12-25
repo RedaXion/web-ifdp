@@ -463,10 +463,10 @@
       margin-top: 12px;
       border-radius: 16px;
       overflow: hidden;
-      background: linear-gradient(90deg, #0F172A, #1E293B, #0F172A);
-      border: 1.5px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-      padding: 13px 0;
+      background: #000000;
+      border: 1.5px solid rgba(255, 107, 0, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(255, 107, 0, 0.12);
+      padding: 15px 0;
       position: relative;
     }
     .ifdp-marquee-track {
@@ -478,18 +478,21 @@
     .ifdp-marquee-item {
       display: inline-flex;
       align-items: center;
-      gap: 24px;
-      padding: 0 28px;
-      font-size: 1.05rem;
+      padding: 0 36px;
+      font-size: 1.12rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #FCD34D;
       white-space: nowrap;
     }
-    .ifdp-marquee-item.white { color: #FFFFFF; }
-    .ifdp-marquee-item.orange { color: #FF6B00; }
-    .ifdp-marquee-dot { color: #FCD34D; opacity: 0.75; font-size: 0.85rem; }
+    .ifdp-marquee-item.white {
+      color: #FFFFFF;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 18px rgba(255, 255, 255, 0.72), 0 0 32px rgba(255, 255, 255, 0.4);
+    }
+    .ifdp-marquee-item.orange {
+      color: #FF7A00;
+      text-shadow: 0 0 8px rgba(255, 122, 0, 0.98), 0 0 20px rgba(255, 107, 0, 0.8), 0 0 36px rgba(255, 85, 0, 0.5);
+    }
     @keyframes ifdpTicker {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
@@ -1224,14 +1227,14 @@
         <!-- Marquesina LED: Creemos en nuevos comienzos -->
         <div class="ifdp-marquee" aria-label="Creemos en nuevos comienzos">
           <div class="ifdp-marquee-track">
-            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
-            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
+            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item white">Creemos en nuevos comienzos</span>
+            <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos</span>
           </div>
         </div>
       </div>

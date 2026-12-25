@@ -353,7 +353,36 @@ async function listHermandad() {
   }
 
   const minMap = new Map(ministries.map(m => [m.id, m]));
-  const userMap = new Map(users.map(u => [u.id, u.nombre]));
+  const userObjMap = new Map(users.map(u => [u.id, u]));
+
+  function formatDirectRel(relacion, selfSexo) {
+    const isF = selfSexo === 'F';
+    const r = String(relacion || 'Familiar de').trim();
+    if (r === 'Hijo/a de') return isF ? 'Hija de' : 'Hijo de';
+    if (r === 'Padre/Madre de') return isF ? 'Madre de' : 'Padre de';
+    if (r === 'Hermano/a de') return isF ? 'Hermana de' : 'Hermano de';
+    if (r === 'Esposo/a de') return isF ? 'Esposa de' : 'Esposo de';
+    if (r === 'Sobrino/a de') return isF ? 'Sobrina de' : 'Sobrino de';
+    if (r === 'Tío/a de') return isF ? 'Tía de' : 'Tío de';
+    if (r === 'Nieto/a de') return isF ? 'Nieta de' : 'Nieto de';
+    if (r === 'Abuelo/a de') return isF ? 'Abuela de' : 'Abuelo de';
+    return r;
+  }
+
+  function invertRel(relacion, selfSexo) {
+    const isF = selfSexo === 'F';
+    const r = String(relacion || 'Familiar de').trim().toLowerCase();
+    if (r.startsWith('hijo') || r.startsWith('hija')) return isF ? 'Madre de' : 'Padre de';
+    if (r.startsWith('padre') || r.startsWith('madre')) return isF ? 'Hija de' : 'Hijo de';
+    if (r.startsWith('herman')) return isF ? 'Hermana de' : 'Hermano de';
+    if (r.startsWith('espos')) return isF ? 'Esposa de' : 'Esposo de';
+    if (r.startsWith('sobrin')) return isF ? 'Tía de' : 'Tío de';
+    if (r.startsWith('tío') || r.startsWith('tía') || r.startsWith('tio') || r.startsWith('tia')) return isF ? 'Sobrina de' : 'Sobrino de';
+    if (r.startsWith('niet')) return isF ? 'Abuela de' : 'Abuelo de';
+    if (r.startsWith('abuel')) return isF ? 'Nieta de' : 'Nieto de';
+    return 'Familiar de';
+  }
+
   return users.map(u => {
     const uMins = members
       .filter(mm => mm.user_id === u.id && minMap.has(mm.ministry_id))
@@ -368,14 +397,32 @@ async function listHermandad() {
           esLider: Boolean(mm.es_lider)
         };
       });
-    const familiares = rels
-      .filter(r => r.user_id === u.id)
-      .map(r => ({
-        id: r.id,
-        relatedUserId: r.related_user_id,
-        relatedNombre: userMap.get(r.related_user_id) || 'Hermano',
-        relacion: r.relacion
-      }));
+    const seenPeers = new Set();
+    const familiares = [];
+    for (const r of rels) {
+      if (r.user_id === u.id) {
+        const peer = userObjMap.get(r.related_user_id);
+        if (!peer || seenPeers.has(peer.id)) continue;
+        seenPeers.add(peer.id);
+        familiares.push({
+          id: r.id,
+          relatedUserId: peer.id,
+          relatedNombre: peer.nombre,
+          relacion: formatDirectRel(r.relacion, u.sexo)
+        });
+      } else if (r.related_user_id === u.id) {
+        const peer = userObjMap.get(r.user_id);
+        if (!peer || seenPeers.has(peer.id)) continue;
+        seenPeers.add(peer.id);
+        familiares.push({
+          id: r.id,
+          relatedUserId: peer.id,
+          relatedNombre: peer.nombre,
+          relacion: invertRel(r.relacion, u.sexo),
+          inverse: true
+        });
+      }
+    }
     return { ...u, ministerios: uMins, familiares };
   });
 }
@@ -387,6 +434,13 @@ async function addMemberRelationship(userId, relatedUserId, relacion) {
   const cleanRel = String(relacion || 'Familiar de').trim();
   const id = 'rel_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   if (hasPostgres) {
+    const dup = await pool.query(
+      'SELECT id FROM member_relationships WHERE (user_id=$1 AND related_user_id=$2) OR (user_id=$2 AND related_user_id=$1) LIMIT 1',
+      [userId, relatedUserId]
+    );
+    if (dup.rows.length) {
+      throw new Error('Estas dos personas ya tienen un vínculo familiar registrado.');
+    }
     await pool.query(
       'INSERT INTO member_relationships (id, user_id, related_user_id, relacion) VALUES ($1,$2,$3,$4)',
       [id, userId, relatedUserId, cleanRel]
@@ -394,6 +448,11 @@ async function addMemberRelationship(userId, relatedUserId, relacion) {
   } else {
     const db = loadLocal();
     if (!db.member_relationships) db.member_relationships = [];
+    const exists = db.member_relationships.some(r =>
+      (r.user_id === userId && r.related_user_id === relatedUserId) ||
+      (r.user_id === relatedUserId && r.related_user_id === userId)
+    );
+    if (exists) throw new Error('Estas dos personas ya tienen un vínculo familiar registrado.');
     db.member_relationships.push({ id, user_id: userId, related_user_id: relatedUserId, relacion: cleanRel, created_at: new Date().toISOString() });
     saveLocal(db);
   }
