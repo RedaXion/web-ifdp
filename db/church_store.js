@@ -100,7 +100,8 @@ const DEFAULT_MINISTRIES = [
   { id: 'min_aseo', nombre: 'Aseo', slug: 'aseo', color: '#0891B2', descripcion: 'Cuidado y limpieza de la casa del Señor.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
   { id: 'min_mantenimiento', nombre: 'Mantenimiento', slug: 'mantenimiento', color: '#B45309', descripcion: 'Reparaciones, cuidado técnico y mantención del templo.', parent_id: 'min_dir', pos_x: 940, pos_y: 505 },
   { id: 'min_evangelismo', nombre: 'Evangelismo', slug: 'evangelismo', color: '#0D9488', descripcion: 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', parent_id: 'min_dir', pos_x: 40, pos_y: 350 },
-  { id: 'min_cafeteria', nombre: 'Cafetería', slug: 'cafeteria', color: '#92400E', descripcion: 'Espacio de comunión, hospitalidad y apoyo a la casa.', parent_id: 'min_dir', pos_x: 360, pos_y: 505 }
+  { id: 'min_cafeteria', nombre: 'Cafetería', slug: 'cafeteria', color: '#92400E', descripcion: 'Espacio de comunión, hospitalidad y apoyo a la casa.', parent_id: 'min_dir', pos_x: 360, pos_y: 505 },
+  { id: 'min_redes_ifdp', nombre: 'REDES IFDP', slug: 'redes-ifdp', color: '#E11D48', descripcion: 'Comunicación digital y redes sociales de la iglesia.', parent_id: 'min_dir', pos_x: 580, pos_y: 505 }
 ];
 
 const DEFAULT_AUTOMATIONS = [
@@ -199,6 +200,11 @@ async function seedChurchModulesIfEmpty() {
       await pool.query(
         `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
          VALUES ('min_cafeteria', 'Cafetería', 'cafeteria', '#92400E', 'Espacio de comunión, hospitalidad y apoyo a la casa.', 'min_dir', 360, 505)
+         ON CONFLICT (id) DO NOTHING`
+      );
+      await pool.query(
+        `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
+         VALUES ('min_redes_ifdp', 'REDES IFDP', 'redes-ifdp', '#E11D48', 'Comunicación digital y redes sociales de la iglesia.', 'min_dir', 580, 505)
          ON CONFLICT (id) DO NOTHING`
       );
       const estRes = await pool.query("SELECT id FROM users WHERE LOWER(nombre) LIKE '%esteban%' AND LOWER(nombre) LIKE '%aracena%' LIMIT 1");
@@ -323,6 +329,9 @@ async function seedChurchModulesIfEmpty() {
   }
   if (!db.ministries.some(m => m.id === 'min_cafeteria')) {
     db.ministries.push({ id: 'min_cafeteria', nombre: 'Cafetería', slug: 'cafeteria', color: '#92400E', descripcion: 'Espacio de comunión, hospitalidad y apoyo a la casa.', director_user_id: null, parent_id: 'min_dir', pos_x: 360, pos_y: 505 });
+  }
+  if (!db.ministries.some(m => m.id === 'min_redes_ifdp')) {
+    db.ministries.push({ id: 'min_redes_ifdp', nombre: 'REDES IFDP', slug: 'redes-ifdp', color: '#E11D48', descripcion: 'Comunicación digital y redes sociales de la iglesia.', director_user_id: null, parent_id: 'min_dir', pos_x: 580, pos_y: 505 });
   }
   if (db.finance_projects.length === 0) {
     db.finance_projects.push({
