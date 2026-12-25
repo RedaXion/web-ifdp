@@ -606,6 +606,29 @@
           <div id="financeBalanceBody"><p style="color:var(--text-secondary);">Cargando balance...</p></div>
         </div>
 
+        <!-- ANÁLISIS CONFIDENCIAL POR PERSONA / USUARIO (EXCLUSIVO FINANZAS) -->
+        <div class="admin-card" id="financeByMemberCard" style="margin-bottom:20px; border-left:4px solid #7C3AED;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;"><i class="ri-shield-keyhole-fill" style="color:#7C3AED;"></i> Análisis por Persona / Hermano <span style="font-size:0.68rem; background:#F3E8FF; color:#6B21A8; padding:2px 8px; border-radius:999px; font-weight:800; vertical-align:middle;">EXCLUSIVO FINANZAS</span></h3>
+              <p style="font-size:0.8rem; color:var(--text-secondary); margin:3px 0 0;">Información estrictamente confidencial visible solo para usuarios con permiso de Finanzas.</p>
+            </div>
+            <input type="text" id="finMemberSearch" placeholder="Buscar hermano/familia..." oninput="renderFinanceByMember()" style="min-width:220px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
+          </div>
+          <div id="financeByMemberBody"><p style="color:var(--text-secondary);">Cargando análisis por persona...</p></div>
+        </div>
+
+        <!-- MODAL HISTORIAL FINANCIERO INDIVIDUAL -->
+        <div id="finMemberHistModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); z-index:2500; justify-content:center; align-items:center; padding:14px;">
+          <div style="background:#FFF; border-radius:18px; width:100%; max-width:600px; max-height:88vh; overflow-y:auto; padding:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h3 id="finMemberHistTitle" style="margin:0;">Historial Confidencial</h3>
+              <button type="button" onclick="document.getElementById('finMemberHistModal').style.display='none'" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="finMemberHistBody"></div>
+          </div>
+        </div>
+
         <div class="admin-card" style="margin-bottom:20px;">
           <h3 style="margin-bottom:14px;"><i class="ri-flag-2-line" style="color:#16A34A;"></i> Seguimiento de Proyectos</h3>
           <div id="financeProjectsList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:14px;"></div>
@@ -1183,6 +1206,7 @@
                 </label>
                 <button type="button" onclick="hmClearFoto()" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem; color:#DC2626; border-color:#FECACA;">Quitar</button>
               </div>
+              <div id="hmFotoStatus" style="font-size:0.72rem; color:#64748B; margin-top:4px;">JPG o PNG recomendado. Presiona "Guardar" al terminar.</div>
             </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -3767,6 +3791,7 @@
           `;
         }
 
+        renderFinanceByMember();
         document.getElementById('financeProjectsList').innerHTML = (financeData.projects || []).map(p => `
           <div style="border:1.5px solid var(--border-light); border-radius:14px; padding:16px; background:#F8FAFC;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
@@ -3878,6 +3903,69 @@
       if (res.ok) { document.getElementById('financeProjectModal').style.display = 'none'; loadFinance(); }
     });
 
+    function renderFinanceByMember() {
+      const el = document.getElementById('financeByMemberBody');
+      if (!el || !financeData) return;
+      const q = (document.getElementById('finMemberSearch')?.value || '').toLowerCase().trim();
+      const list = (financeData.memberAnalysis || []).filter(p => !q || (p.nombre || '').toLowerCase().includes(q));
+      if (!list.length) {
+        el.innerHTML = '<p style="color:var(--text-secondary); font-size:0.84rem;">No hay registros personales que coincidan.</p>';
+        return;
+      }
+      el.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <thead>
+              <tr style="text-align:left; border-bottom:2px solid #E2E8F0; color:#64748B;">
+                <th style="padding:8px;">Hermano / Familia</th>
+                <th style="padding:8px; text-align:right;">Diezmos</th>
+                <th style="padding:8px; text-align:right;">Otros / Proy.</th>
+                <th style="padding:8px; text-align:right;">Total</th>
+                <th style="padding:8px; text-align:center;">Aportes</th>
+                <th style="padding:8px; text-align:right;">Último</th>
+                <th style="padding:8px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((p, idx) => `
+                <tr style="border-bottom:1px solid #F1F5F9;">
+                  <td style="padding:7px 8px; font-weight:700; color:#0F172A;">${escW(p.nombre)} ${p.userId ? '<span style="font-size:0.68rem; background:#DCFCE7; color:#166534; padding:1px 6px; border-radius:999px;">Usuario</span>' : ''}</td>
+                  <td style="padding:7px 8px; text-align:right; color:#7C3AED; font-weight:700; white-space:nowrap;">${fmtCLP(p.totalDiezmos)}</td>
+                  <td style="padding:7px 8px; text-align:right; color:#0284C7; white-space:nowrap;">${fmtCLP(p.totalOfrendas + p.totalProyectos)}</td>
+                  <td style="padding:7px 8px; text-align:right; font-weight:800; color:#16A34A; white-space:nowrap;">${fmtCLP(p.totalGeneral)}</td>
+                  <td style="padding:7px 8px; text-align:center;">${p.cantidadMovimientos} <small style="color:#64748B;">(prom. ${fmtCLP(p.promedioAporte)})</small></td>
+                  <td style="padding:7px 8px; text-align:right; color:#64748B; white-space:nowrap;">${escW(p.ultimoAporteFecha || '—')}</td>
+                  <td style="padding:7px 8px; text-align:right;"><button type="button" class="w-icon-btn" onclick="openFinMemberHist('${escW(p.key)}')" style="font-size:0.74rem; padding:4px 9px;"><i class="ri-history-line"></i> Ver historial</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openFinMemberHist(key) {
+      const p = (financeData?.memberAnalysis || []).find(x => x.key === key);
+      if (!p) return;
+      document.getElementById('finMemberHistTitle').textContent = `${p.nombre} — Historial Confidencial`;
+      document.getElementById('finMemberHistBody').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
+          <div style="background:#F3E8FF; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:0.7rem; color:#6B21A8; font-weight:700;">DIEZMOS</div><div style="font-weight:800; color:#581C87;">${fmtCLP(p.totalDiezmos)}</div></div>
+          <div style="background:#F0FDF4; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:0.7rem; color:#15803D; font-weight:700;">TOTAL</div><div style="font-weight:800; color:#14532D;">${fmtCLP(p.totalGeneral)}</div></div>
+          <div style="background:#F8FAFC; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:0.7rem; color:#475569; font-weight:700;">PROMEDIO</div><div style="font-weight:800; color:#0F172A;">${fmtCLP(p.promedioAporte)}</div></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${(p.movimientos || []).map(mv => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; font-size:0.82rem;">
+              <div><strong>${escW(mv.fecha)}</strong> · <span style="color:#475569;">${escW(mv.descripcion || mv.categoria)}</span></div>
+              <strong style="color:#16A34A; white-space:nowrap;">${fmtCLP(mv.monto)}</strong>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('finMemberHistModal').style.display = 'flex';
+    }
+
     async function deleteFinanceProject(id) {
       if (!confirm('¿Eliminar este proyecto?')) return;
       await fetch('/api/finance/projects/' + id, { method: 'DELETE', credentials: 'include' });
@@ -3890,7 +3978,7 @@
     let hermandadList = [];
 
     async function loadHermandad() {
-      const res = await fetch('/api/admin/hermandad', { credentials: 'include' });
+      const res = await fetch('/api/admin/hermandad?t=' + Date.now(), { credentials: 'include', cache: 'no-store' });
       if (res.ok) hermandadList = (await res.json()).members || [];
       renderHermandad();
     }
@@ -3913,7 +4001,7 @@
           <div class="fin-kpi"><div class="lbl">Total Hermandad</div><div class="val" style="color:#0F172A;">${total}</div></div>
           <div class="fin-kpi"><div class="lbl">Hombres / Mujeres</div><div class="val" style="color:#1D4ED8; font-size:1.15rem;">${hombres} H · ${mujeres} M</div></div>
           <div class="fin-kpi"><div class="lbl">Hermanos Nuevos</div><div class="val" style="color:#0284C7;">${nuevos}</div></div>
-          <div class="fin-kpi"><div class="lbl">Niños (3–11 años)</div><div class="val" style="color:#D97706;">${ninos}</div></div>
+          <div class="fin-kpi"><div class="lbl">Niños (4–11 años)</div><div class="val" style="color:#D97706;">${ninos}</div></div>
           <div class="fin-kpi"><div class="lbl">En Discipulado</div><div class="val" style="color:#7C3AED;">${enDisc}</div></div>
           <div class="fin-kpi"><div class="lbl">Con Emergencia</div><div class="val" style="color:#16A34A;">${conEmerg}</div></div>
         `;
@@ -3966,19 +4054,33 @@
     }
 
     let hmCurrentFotoUrl = null;
+    let hmFotoBusy = false;
 
     function hmClearFoto() {
       hmCurrentFotoUrl = null;
       const sx = document.getElementById('hmSexo')?.value || 'M';
       document.getElementById('hmFotoPreview').src = sx === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg';
+      const st = document.getElementById('hmFotoStatus');
+      if (st) { st.style.color = '#64748B'; st.textContent = 'Foto quitada. Presiona "Guardar" para confirmar.'; }
     }
 
     document.getElementById('hmFotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      const st = document.getElementById('hmFotoStatus');
+      hmFotoBusy = true;
+      if (st) { st.style.color = '#D97706'; st.textContent = 'Procesando foto...'; }
       const reader = new FileReader();
+      reader.onerror = () => {
+        hmFotoBusy = false;
+        if (st) { st.style.color = '#DC2626'; st.textContent = 'Error al leer el archivo. Intenta con JPG o PNG.'; }
+      };
       reader.onload = (ev) => {
         const img = new Image();
+        img.onerror = () => {
+          hmFotoBusy = false;
+          if (st) { st.style.color = '#DC2626'; st.textContent = 'Formato no soportado (ej. HEIC). Usa JPG o PNG.'; }
+        };
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const size = 240; canvas.width = size; canvas.height = size;
@@ -3987,6 +4089,8 @@
           ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
           hmCurrentFotoUrl = canvas.toDataURL('image/jpeg', 0.82);
           document.getElementById('hmFotoPreview').src = hmCurrentFotoUrl;
+          hmFotoBusy = false;
+          if (st) { st.style.color = '#16A34A'; st.textContent = '✓ Foto lista — presiona "Guardar" abajo para guardarla.'; }
         };
         img.src = ev.target.result;
       };
@@ -4004,6 +4108,9 @@
       }
       const m = id ? hermandadList.find(x => x.id === id) : null;
       const assignedIds = new Set(m ? (m.ministerios || []).map(x => x.ministryId) : []);
+      if (m && m.nivel && String(m.nivel).trim() !== '') {
+        assignedIds.add('min_discipulado');
+      }
       const selectableMins = orgMinistries.filter(min => {
         const s = String(min.slug || '').toLowerCase();
         const n = String(min.nombre || '').toLowerCase();
@@ -4096,8 +4203,11 @@
 
     document.getElementById('hermanoForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (hmFotoBusy) { alert('Espera un segundo mientras termina de procesarse la foto.'); return; }
       const id = document.getElementById('hmId').value;
       const ministryIds = Array.from(document.querySelectorAll('.hm-min-cb:checked')).map(cb => cb.value);
+      const nivelVal = document.getElementById('hmNivel').value;
+      if (nivelVal && !ministryIds.includes('min_discipulado')) ministryIds.push('min_discipulado');
       const payload = {
         nombre: document.getElementById('hmNombre').value.trim(),
         username: document.getElementById('hmUsername').value.trim(),

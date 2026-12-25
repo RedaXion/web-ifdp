@@ -101,7 +101,8 @@ const DEFAULT_MINISTRIES = [
   { id: 'min_mantenimiento', nombre: 'Mantenimiento', slug: 'mantenimiento', color: '#B45309', descripcion: 'Reparaciones, cuidado técnico y mantención del templo.', parent_id: 'min_dir', pos_x: 940, pos_y: 505 },
   { id: 'min_evangelismo', nombre: 'Evangelismo', slug: 'evangelismo', color: '#0D9488', descripcion: 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', parent_id: 'min_dir', pos_x: 40, pos_y: 350 },
   { id: 'min_cafeteria', nombre: 'Cafetería Dulce Paz', slug: 'cafeteria', color: '#92400E', descripcion: 'Espacio de comunión, hospitalidad y apoyo a la casa.', parent_id: 'min_dir', pos_x: 360, pos_y: 505 },
-  { id: 'min_redes_ifdp', nombre: 'REDES IFDP', slug: 'redes-ifdp', color: '#E11D48', descripcion: 'Comunicación digital y redes sociales de la iglesia.', parent_id: 'min_dir', pos_x: 580, pos_y: 505 }
+  { id: 'min_redes_ifdp', nombre: 'REDES IFDP', slug: 'redes-ifdp', color: '#E11D48', descripcion: 'Comunicación digital y redes sociales de la iglesia.', parent_id: 'min_dir', pos_x: 580, pos_y: 505 },
+  { id: 'min_jovenes_paz', nombre: 'Jóvenes de Paz', slug: 'jovenes-de-paz', color: '#16A34A', descripcion: 'Ministerio juvenil: sábados a las 6:00 PM.', parent_id: 'min_dir', pos_x: 180, pos_y: 620 }
 ];
 
 const DEFAULT_AUTOMATIONS = [
@@ -207,6 +208,19 @@ async function seedChurchModulesIfEmpty() {
         `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
          VALUES ('min_redes_ifdp', 'REDES IFDP', 'redes-ifdp', '#E11D48', 'Comunicación digital y redes sociales de la iglesia.', 'min_dir', 580, 505)
          ON CONFLICT (id) DO NOTHING`
+      );
+      await pool.query(
+        `INSERT INTO ministries (id, nombre, slug, color, descripcion, parent_id, pos_x, pos_y)
+         VALUES ('min_jovenes_paz', 'Jóvenes de Paz', 'jovenes-de-paz', '#16A34A', 'Ministerio juvenil: sábados a las 6:00 PM.', 'min_dir', 180, 620)
+         ON CONFLICT (id) DO NOTHING`
+      );
+      // Sincronizar automáticamente en Escuela de Discipulado a toda la hermandad con nivel asignado
+      await pool.query(
+        `INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider)
+         SELECT 'mm_disc_' || id, 'min_discipulado', id, nivel, FALSE
+         FROM users
+         WHERE nivel IS NOT NULL AND TRIM(nivel) <> ''
+         ON CONFLICT (ministry_id, user_id) DO NOTHING`
       );
       const estRes = await pool.query("SELECT id FROM users WHERE LOWER(nombre) LIKE '%esteban%' AND LOWER(nombre) LIKE '%aracena%' LIMIT 1");
       if (estRes.rows.length) {
@@ -335,6 +349,9 @@ async function seedChurchModulesIfEmpty() {
   }
   if (!db.ministries.some(m => m.id === 'min_redes_ifdp')) {
     db.ministries.push({ id: 'min_redes_ifdp', nombre: 'REDES IFDP', slug: 'redes-ifdp', color: '#E11D48', descripcion: 'Comunicación digital y redes sociales de la iglesia.', director_user_id: null, parent_id: 'min_dir', pos_x: 580, pos_y: 505 });
+  }
+  if (!db.ministries.some(m => m.id === 'min_jovenes_paz')) {
+    db.ministries.push({ id: 'min_jovenes_paz', nombre: 'Jóvenes de Paz', slug: 'jovenes-de-paz', color: '#16A34A', descripcion: 'Ministerio juvenil: sábados a las 6:00 PM.', director_user_id: null, parent_id: 'min_dir', pos_x: 180, pos_y: 620 });
   }
   if (db.finance_projects.length === 0) {
     db.finance_projects.push({
@@ -841,6 +858,47 @@ async function getFinanceOverview() {
   const proyectosIng = ingresos.filter(t => t.projectId).reduce((s, t) => s + t.monto, 0);
   const proyectosEgr = egresos.filter(t => t.projectId).reduce((s, t) => s + t.monto, 0);
 
+  // Análisis confidencial por persona (SOLO expuesto tras middleware authFinance)
+  const personMap = new Map();
+  for (const t of ingresos) {
+    let rawName = t.userNombre || '';
+    if (!rawName && t.descripcion) {
+      const m = t.descripcion.match(/(?:Diezmo 2026|Aporte Proyecto Aislación|Ofrenda Especial)\s*·\s*(.+)$/i);
+      if (m && m[1]) rawName = m[1].trim();
+    }
+    if (!rawName && !t.userId) continue; // Ofrendas generales anónimas no van al ranking por persona
+    const normKey = t.userId ? ('u:' + t.userId) : ('n:' + rawName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim());
+    if (!personMap.has(normKey)) {
+      personMap.set(normKey, {
+        key: normKey,
+        userId: t.userId || null,
+        nombre: rawName || 'Hermano',
+        totalDiezmos: 0,
+        totalOfrendas: 0,
+        totalProyectos: 0,
+        totalGeneral: 0,
+        cantidadMovimientos: 0,
+        ultimoAporteFecha: '',
+        movimientos: []
+      });
+    }
+    const p = personMap.get(normKey);
+    if (t.categoria === 'diezmo') p.totalDiezmos += t.monto;
+    else if (t.projectId || t.categoria === 'proyecto') p.totalProyectos += t.monto;
+    else p.totalOfrendas += t.monto;
+    p.totalGeneral += t.monto;
+    p.cantidadMovimientos += 1;
+    if (!p.ultimoAporteFecha || (t.fecha && t.fecha > p.ultimoAporteFecha)) p.ultimoAporteFecha = t.fecha;
+    p.movimientos.push({ id: t.id, fecha: t.fecha, categoria: t.categoria, monto: t.monto, descripcion: t.descripcion });
+  }
+  const memberAnalysis = Array.from(personMap.values())
+    .map(p => ({
+      ...p,
+      promedioAporte: p.cantidadMovimientos ? Math.round(p.totalGeneral / p.cantidadMovimientos) : 0,
+      movimientos: p.movimientos.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
+    }))
+    .sort((a, b) => b.totalGeneral - a.totalGeneral);
+
   return {
     summary: {
       totalIngresos,
@@ -856,6 +914,7 @@ async function getFinanceOverview() {
       promedioDiezmo: avg(diezmos)
     },
     monthlyBalance,
+    memberAnalysis,
     projects: projectSummaries,
     transactions
   };
