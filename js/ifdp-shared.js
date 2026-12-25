@@ -87,6 +87,7 @@
         <div style="display:flex; gap:6px; background:#F1F5F9; padding:4px; border-radius:999px; margin-bottom:16px;">
           <button type="button" id="ifdpTabProf" onclick="window.ifdpSwitchProfTab('prof')" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:#0F172A; color:#FFF;">Mis Datos</button>
           <button type="button" id="ifdpTabChat" onclick="window.ifdpSwitchProfTab('chat')" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:transparent; color:#475569;">Chats Privados</button>
+          <button type="button" onclick="window.ifdpCloseProfileModal(); window.ifdpOpenCounselingModal();" style="flex:1; border:none; padding:8px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer; background:transparent; color:#7C3AED;">Consejería</button>
         </div>
 
         <div id="ifdpProfPane">
@@ -279,6 +280,258 @@
   window.ifdpCloseProfileModal = function () {
     const el = document.getElementById('ifdpSelfProfileModal');
     if (el) el.style.display = 'none';
+  };
+
+  // ========================================================================
+  // CONSEJERÍA PASTORAL (Modal limpio similar a la referencia del usuario)
+  // ========================================================================
+  function ensureCounselingModalDOM() {
+    if (document.getElementById('ifdpCounselingModal')) return;
+    const div = document.createElement('div');
+    div.id = 'ifdpCounselingModal';
+    div.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); backdrop-filter:blur(5px); z-index:2600; justify-content:center; align-items:center; padding:16px;';
+    div.innerHTML = `
+      <div style="background:#F8FAFC; color:#0F172A; border-radius:22px; width:100%; max-width:500px; max-height:92vh; overflow-y:auto; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,0.3); font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:1.35rem; font-weight:800; margin:0; color:#0F172A;">Consejería pastoral</h2>
+            <div id="ifdpCounselUserMeta" style="font-size:0.84rem; color:#64748B; margin-top:2px;">Iglesia Familias de Paz · Confidencial</div>
+          </div>
+          <button type="button" onclick="window.ifdpCloseCounselingModal()" style="background:none; border:none; font-size:1.6rem; line-height:1; cursor:pointer; color:#64748B;">&times;</button>
+        </div>
+
+        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:18px; padding:20px; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+          <h3 style="margin:0 0 6px 0; font-size:1.05rem; font-weight:800; color:#0F172A;">Pedir consejería</h3>
+          <p style="font-size:0.88rem; color:#475569; margin:0 0 14px 0; line-height:1.45;">
+            Elige con quién deseas conversar. <strong>Lo que conversen queda estrictamente entre ustedes.</strong>
+          </p>
+          <form id="ifdpCounselForm">
+            <div id="ifdpCounselVisitorFields" style="display:none; margin-bottom:12px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px; color:#334155;">Tu nombre</label>
+                  <input id="ifdpCounselNombre" type="text" placeholder="Nombre y apellido" style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px; color:#334155;">Teléfono / WhatsApp</label>
+                  <input id="ifdpCounselTelefono" type="text" placeholder="+56 9..." style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; box-sizing:border-box;">
+                </div>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px; color:#334155;">RUT (opcional)</label>
+                <input id="ifdpCounselRut" type="text" placeholder="12.345.678-9" style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; box-sizing:border-box;">
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:#334155;">¿Con quién quieres conversar?</label>
+              <select id="ifdpCounselPastor" style="width:100%; padding:11px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; font-weight:600; background:#FFF; box-sizing:border-box;">
+                <option value="Pastor Christopher">Pastor Christopher</option>
+                <option value="Pastora Jocelyn">Pastora Jocelyn</option>
+                <option value="Ambos pastores">Ambos pastores</option>
+                <option value="Indistinto">Indistinto (quien tenga disponibilidad)</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:#334155;">¿Sobre qué quieres conversar?</label>
+              <input id="ifdpCounselTema" type="text" required placeholder="Por ejemplo: familia, ministerio, una decisión" style="width:100%; padding:11px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; box-sizing:border-box;">
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:#334155;">Cuéntale un poco más (opcional)</label>
+              <textarea id="ifdpCounselDetalle" rows="3" style="width:100%; padding:11px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; resize:vertical; box-sizing:border-box;"></textarea>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:#334155;">¿Cómo prefieres?</label>
+              <select id="ifdpCounselModalidad" style="width:100%; padding:11px 12px; border:1.5px solid #CBD5E1; border-radius:12px; font-family:inherit; background:#FFF; box-sizing:border-box;">
+                <option value="Presencial">Presencial</option>
+                <option value="Online (Zoom / Llamada)">Online (Zoom / Llamada)</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="En reunión (antes o después)">En reunión (antes o después)</option>
+              </select>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:9px; font-size:0.88rem; font-weight:600; color:#334155; cursor:pointer; margin-bottom:16px;">
+              <input id="ifdpCounselUrgente" type="checkbox" style="width:18px; height:18px; accent-color:#DC2626;">
+              Es urgente
+            </label>
+
+            <div id="ifdpCounselFeedback" style="display:none; padding:10px 12px; border-radius:10px; font-size:0.84rem; font-weight:700; margin-bottom:12px;"></div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" id="ifdpCounselSubmitBtn" style="background:#475569; color:#FFF; border:none; padding:11px 22px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">Enviar solicitud</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ifdpCounselMyListWrap" style="display:none; margin-top:14px;">
+          <div style="font-size:0.78rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Mis solicitudes recientes</div>
+          <div id="ifdpCounselMyList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(div);
+    div.addEventListener('click', (e) => { if (e.target === div) window.ifdpCloseCounselingModal(); });
+
+    document.getElementById('ifdpCounselForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('ifdpCounselSubmitBtn');
+      const fb = document.getElementById('ifdpCounselFeedback');
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      fb.style.display = 'none';
+      const payload = {
+        nombre: document.getElementById('ifdpCounselNombre').value.trim(),
+        telefono: document.getElementById('ifdpCounselTelefono').value.trim(),
+        rut: document.getElementById('ifdpCounselRut').value.trim(),
+        pastorDestino: document.getElementById('ifdpCounselPastor').value,
+        tema: document.getElementById('ifdpCounselTema').value.trim(),
+        detalle: document.getElementById('ifdpCounselDetalle').value.trim(),
+        modalidad: document.getElementById('ifdpCounselModalidad').value,
+        urgente: document.getElementById('ifdpCounselUrgente').checked
+      };
+      try {
+        const r = await fetch('/api/counseling', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Error al enviar');
+        fb.style.display = 'block';
+        fb.style.background = '#DCFCE7'; fb.style.color = '#166534';
+        fb.textContent = '✅ Solicitud enviada de forma confidencial. Te contactaremos pronto.';
+        document.getElementById('ifdpCounselTema').value = '';
+        document.getElementById('ifdpCounselDetalle').value = '';
+        document.getElementById('ifdpCounselUrgente').checked = false;
+        loadMyCounseling();
+      } catch (err) {
+        fb.style.display = 'block';
+        fb.style.background = '#FEE2E2'; fb.style.color = '#991B1B';
+        fb.textContent = err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Enviar solicitud';
+      }
+    });
+  }
+
+  async function loadMyCounseling() {
+    const wrap = document.getElementById('ifdpCounselMyListWrap');
+    const listEl = document.getElementById('ifdpCounselMyList');
+    try {
+      const r = await fetch('/api/counseling/mine', { credentials: 'include' });
+      if (!r.ok) { wrap.style.display = 'none'; return; }
+      const { requests } = await r.json();
+      if (!requests || !requests.length) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      const stLabels = { pendiente: 'Pendiente', agendada: 'Agendada', en_seguimiento: 'En seguimiento', completada: 'Completada', cancelada: 'Cancelada' };
+      listEl.innerHTML = requests.slice(0, 4).map(q => `
+        <div style="background:#FFF; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${escS(q.tema)}</strong>
+            <span style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${q.estado === 'agendada' ? '#DCFCE7' : q.estado === 'completada' ? '#E2E8F0' : '#FEF3C7'}; color:#0F172A;">${stLabels[q.estado] || q.estado}</span>
+          </div>
+          <div style="color:#64748B; font-size:0.76rem; margin-top:3px;">${escS(q.pastorDestino)} · ${escS(q.modalidad)}${q.fechaAgendada ? ' · 📅 ' + escS(q.fechaAgendada) : ''}</div>
+        </div>
+      `).join('');
+    } catch (_) {
+      wrap.style.display = 'none';
+    }
+  }
+
+  window.ifdpOpenCounselingModal = async function () {
+    ensureCounselingModalDOM();
+    document.getElementById('ifdpCounselFeedback').style.display = 'none';
+    const meta = document.getElementById('ifdpCounselUserMeta');
+    const vf = document.getElementById('ifdpCounselVisitorFields');
+    const nomInp = document.getElementById('ifdpCounselNombre');
+    try {
+      const r = await fetch('/api/me', { credentials: 'include' });
+      if (r.ok) {
+        const d = await r.json();
+        const u = d.user || {};
+        meta.textContent = `${u.nombre || 'Miembro'}${u.rut ? ' · ' + u.rut : ''}`;
+        vf.style.display = 'none';
+        nomInp.required = false;
+        loadMyCounseling();
+      } else {
+        meta.textContent = 'Iglesia Familias de Paz · Confidencial';
+        vf.style.display = 'block';
+        nomInp.required = true;
+        document.getElementById('ifdpCounselMyListWrap').style.display = 'none';
+      }
+    } catch (_) {
+      vf.style.display = 'block';
+      nomInp.required = true;
+    }
+    document.getElementById('ifdpCounselingModal').style.display = 'flex';
+  };
+
+  window.ifdpCloseCounselingModal = function () {
+    const el = document.getElementById('ifdpCounselingModal');
+    if (el) el.style.display = 'none';
+  };
+
+  // ========================================================================
+  // NOTA DE LÍDER (Reutilizable en cada dashboard — va al informe semanal/mensual)
+  // ========================================================================
+  window.ifdpMountLeaderNoteBox = function (containerId, ministrySlug, ministryLabel) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const safeSlug = String(ministrySlug || 'general').replace(/[^a-z0-9_-]/gi, '');
+    el.innerHTML = `
+      <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:16px; padding:16px; margin:16px 0; font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:0.92rem; color:#92400E;">
+            <i class="ri-sticky-note-fill"></i> Nota del Líder · ${escS(ministryLabel || ministrySlug)}
+          </div>
+          <span style="font-size:0.72rem; font-weight:700; color:#B45309; background:#FEF3C7; padding:2px 9px; border-radius:999px;">Se incluye en informe semanal/mensual</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <textarea id="lnInput_${safeSlug}" rows="2" placeholder="Deja una observación, avance o aviso importante para el informe pastoral..." style="flex:1; min-width:220px; padding:9px 12px; border:1.5px solid #FCD34D; border-radius:10px; font-family:inherit; background:#FFF; font-size:0.86rem;"></textarea>
+          <button type="button" id="lnBtn_${safeSlug}" style="background:#D97706; color:#FFF; border:none; padding:0 18px; min-height:42px; border-radius:10px; font-weight:800; font-size:0.84rem; cursor:pointer;">Guardar nota</button>
+        </div>
+        <div id="lnList_${safeSlug}" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    `;
+    const loadNotes = async () => {
+      const box = document.getElementById('lnList_' + safeSlug);
+      if (!box) return;
+      try {
+        const r = await fetch('/api/leader-notes?ministry=' + encodeURIComponent(safeSlug) + '&limit=5', { credentials: 'include' });
+        if (!r.ok) { el.style.display = 'none'; return; }
+        el.style.display = 'block';
+        const { notes } = await r.json();
+        box.innerHTML = (notes || []).map(n => `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; background:#FFF; border:1px solid #FDE68A; border-radius:10px; padding:8px 10px; font-size:0.82rem;">
+            <div>
+              <strong style="color:#78350F;">${escS(n.authorNombre)}</strong> <span style="color:#94A3B8; font-size:0.74rem;">· ${escS(n.fecha)}</span>
+              <div style="color:#1E293B; margin-top:2px;">${escS(n.nota)}</div>
+            </div>
+            <button type="button" data-del="${n.id}" style="background:none; border:none; color:#DC2626; cursor:pointer; font-size:1rem; padding:0 4px;" title="Eliminar">&times;</button>
+          </div>
+        `).join('');
+        box.querySelectorAll('button[data-del]').forEach(b => {
+          b.onclick = async () => {
+            if (!confirm('¿Eliminar esta nota?')) return;
+            await fetch('/api/leader-notes/' + b.dataset.del, { method: 'DELETE', credentials: 'include' });
+            loadNotes();
+          };
+        });
+      } catch (_) {}
+    };
+    document.getElementById('lnBtn_' + safeSlug).onclick = async () => {
+      const inp = document.getElementById('lnInput_' + safeSlug);
+      const val = inp.value.trim();
+      if (!val) return;
+      const r = await fetch('/api/leader-notes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ ministrySlug: safeSlug, nota: val, incluirEnReporte: true })
+      });
+      if (r.ok) { inp.value = ''; loadNotes(); }
+      else { const d = await r.json().catch(() => ({})); alert(d.error || 'No se pudo guardar'); }
+    };
+    loadNotes();
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => window.ifdpRegisterSW());

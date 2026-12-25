@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 db/data/*.json
 db/local_dev.json
+db/local_sessions.json

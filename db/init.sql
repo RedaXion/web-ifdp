@@ -399,3 +399,70 @@ CREATE TABLE IF NOT EXISTS notification_automations (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ==========================================================================
+-- SESIONES PERSISTENTES (45+ días, sobreviven reinicios y deploys)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS user_sessions (
+    sid VARCHAR(255) PRIMARY KEY,
+    sess JSONB NOT NULL,
+    expire TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expire ON user_sessions (expire);
+
+-- ==========================================================================
+-- ARCHIVO ESCUELA DE DISCIPULADO 2026 & LOG DE PROMOCIONES
+-- ==========================================================================
+ALTER TABLE classes ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;
+ALTER TABLE classes ADD COLUMN IF NOT EXISTS archive_year INTEGER;
+ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;
+ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS archive_year INTEGER;
+
+CREATE TABLE IF NOT EXISTS discipulado_promotions_log (
+    id VARCHAR(80) PRIMARY KEY,
+    year INTEGER NOT NULL,
+    user_id VARCHAR(50),
+    nombre VARCHAR(180),
+    from_nivel VARCHAR(100),
+    to_nivel VARCHAR(100),
+    status VARCHAR(40),
+    nota NUMERIC(3,1),
+    asistencia_pct INTEGER,
+    condicion VARCHAR(60),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- CONSEJERÍA PASTORAL
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS counseling_requests (
+    id VARCHAR(60) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    nombre VARCHAR(180) NOT NULL,
+    rut VARCHAR(40),
+    telefono VARCHAR(60),
+    pastor_destino VARCHAR(80) NOT NULL DEFAULT 'Pastor Christopher',
+    tema VARCHAR(220) NOT NULL,
+    detalle TEXT,
+    modalidad VARCHAR(40) DEFAULT 'Presencial',
+    urgente BOOLEAN DEFAULT FALSE,
+    estado VARCHAR(40) DEFAULT 'pendiente',
+    fecha_agendada VARCHAR(60),
+    notas_pastor TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- NOTAS DE LÍDERES (Se incluyen en informes semanales y mensuales)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS leader_notes (
+    id VARCHAR(60) PRIMARY KEY,
+    ministry_slug VARCHAR(60) NOT NULL,
+    author_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    author_nombre VARCHAR(180),
+    nota TEXT NOT NULL,
+    incluir_en_reporte BOOLEAN DEFAULT TRUE,
+    fecha DATE DEFAULT CURRENT_DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

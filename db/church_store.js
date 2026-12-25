@@ -20,7 +20,8 @@ function loadLocal() {
   const arrs = [
     'users', 'worship_rehearsals', 'finance_projects', 'finance_transactions',
     'ministries', 'ministry_members', 'ministry_messages',
-    'notifications_config', 'push_subscriptions', 'notification_logs'
+    'notifications_config', 'push_subscriptions', 'notification_logs',
+    'counseling_requests', 'leader_notes', 'discipulado_promotions_log'
   ];
   arrs.forEach(k => { if (!db[k]) db[k] = []; });
   return db;
@@ -85,7 +86,7 @@ function mapUser(u) {
 // ==========================================================================
 const DEFAULT_MINISTRIES = [
   { id: 'min_dir', nombre: 'Pastor Christopher', slug: 'direccion', color: '#0F172A', descripcion: 'Autoridad máxima, pastorado y cobertura general de Iglesia Familias de Paz.', parent_id: null, pos_x: 460, pos_y: 20 },
-  { id: 'min_discipulado', nombre: 'Escuela de Discipulado', slug: 'discipulado', color: '#0284C7', descripcion: 'Formación bíblica por niveles: Corderitos, Teknión y Neaniskos.', parent_id: 'min_dir', pos_x: 40, pos_y: 185 },
+  { id: 'min_discipulado', nombre: 'Escuela de Discipulado', slug: 'discipulado', color: '#0284C7', descripcion: 'Formación bíblica por niveles: Corderitos, Tekníon, Neaniskos y Érgates (2 Tm. 2:15).', parent_id: 'min_dir', pos_x: 40, pos_y: 185 },
   { id: 'min_adoracion', nombre: 'Área de Adoración', slug: 'adoracion', color: '#EA580C', descripcion: 'Alabanza, adoración, secuencias y turnos semanales.', parent_id: 'min_dir', pos_x: 310, pos_y: 185 },
   { id: 'min_danza', nombre: 'Danza Ruahj', slug: 'danza-ruaj', color: '#BE185D', descripcion: 'Expresión profética de danza (hermanas).', parent_id: 'min_adoracion', pos_x: 180, pos_y: 350 },
   { id: 'min_coros', nombre: 'Corros IFDP', slug: 'coros-ifdp', color: '#1D4ED8', descripcion: 'Expresión coral y adoración (hermanos).', parent_id: 'min_adoracion', pos_x: 430, pos_y: 350 },
@@ -109,10 +110,10 @@ const DEFAULT_AUTOMATIONS = [
   { id: 'auto_ador_lun', nombre: 'Lista semanal Adoración y Danza y Corros', titulo: '🎵 Lista semanal de Adoración y Danza y Corros', mensaje: 'Ya está disponible la lista semanal. Recuerda revisar las listas, envíos y registrar tu ensayo.', url: '/adoracion', target_scope: 'adoracion_danza', frecuencia: 'semanal', dia_semana: 'Mon', hora: 9, minuto: 0, activa: true },
   { id: 'auto_mes_25', nombre: 'Recordatorio mensual enviar lista (Día 25)', titulo: '📅 Recordatorio mensual: Enviar lista de alabanzas', mensaje: 'Se acerca el próximo mes. Recuerda armar y enviar la programación mensual de Adoración.', url: '/admin', target_scope: 'user_chris', frecuencia: 'mensual', dia_mes: 25, hora: 10, minuto: 0, activa: true },
   { id: 'auto_mes_28', nombre: 'Recordatorio mensual enviar lista (Día 28)', titulo: '📅 Último recordatorio: Lista mensual de alabanzas', mensaje: 'Verifica que la programación mensual de Adoración del próximo mes ya esté lista y enviada.', url: '/admin', target_scope: 'user_chris', frecuencia: 'mensual', dia_mes: 28, hora: 19, minuto: 0, activa: true },
-  { id: 'auto_reun_mar', nombre: 'Reunión General — 1 día antes (Martes)', titulo: '🙏 Mañana tenemos Reunión General (Miércoles 8 PM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Tue', hora: 10, minuto: 0, activa: true },
-  { id: 'auto_reun_sab', nombre: 'Reunión General — 1 día antes (Sábado)', titulo: '🙏 Mañana tenemos Reunión General (Domingo 10 AM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sat', hora: 10, minuto: 0, activa: true },
-  { id: 'auto_reun_mie2h', nombre: 'Reunión General — 2 hrs antes (Miércoles)', titulo: '⏰ ¡En 2 horas tenemos reunión!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Wed', hora: 18, minuto: 0, activa: true },
-  { id: 'auto_reun_dom2h', nombre: 'Reunión General — 2 hrs antes (Domingo)', titulo: '⏰ ¡En 2 horas tenemos reunión!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sun', hora: 8, minuto: 0, activa: true }
+  { id: 'auto_reun_mar', nombre: 'Reunión General — 1 día antes (Martes)', titulo: '🙏 Mañana tenemos Reunión General (Miércoles 8 PM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Mañana miércoles tenemos Reunión General a las 8:00 PM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Tue', hora: 10, minuto: 0, activa: true },
+  { id: 'auto_reun_sab', nombre: 'Reunión General — 1 día antes (Sábado)', titulo: '🙏 Mañana tenemos Reunión General (Domingo 10 AM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Mañana domingo tenemos Reunión General a las 10:00 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sat', hora: 10, minuto: 0, activa: true },
+  { id: 'auto_reun_mie2h', nombre: 'Reunión General — 2 hrs antes (Miércoles)', titulo: '⏰ ¡En 2 horas tenemos reunión de Miércoles!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Hoy miércoles a las 8:00 PM tenemos Reunión General. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Wed', hora: 18, minuto: 0, activa: true },
+  { id: 'auto_reun_dom2h', nombre: 'Reunión General — 2 hrs antes (Domingo)', titulo: '⏰ ¡En 2 horas tenemos reunión de Domingo!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Hoy domingo a las 10:00 AM tenemos Reunión General. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sun', hora: 8, minuto: 0, activa: true }
 ];
 
 async function seedChurchModulesIfEmpty() {
@@ -175,6 +176,18 @@ async function seedChurchModulesIfEmpty() {
           );
         }
       }
+      // Separar mensajes de Miércoles y Domingo en automatizaciones ya existentes
+      for (const id of ['auto_reun_mar', 'auto_reun_sab', 'auto_reun_mie2h', 'auto_reun_dom2h']) {
+        const def = DEFAULT_AUTOMATIONS.find(x => x.id === id);
+        if (def) {
+          await pool.query(
+            `UPDATE notification_automations SET titulo = $1, mensaje = $2
+             WHERE id = $3 AND (mensaje LIKE '%miércoles 8 PM o domingo 10 AM%' OR mensaje LIKE '%o domingo%')`,
+            [def.titulo, def.mensaje, id]
+          );
+        }
+      }
+      await pool.query("UPDATE ministries SET descripcion = 'Formación bíblica por niveles: Corderitos, Tekníon, Neaniskos y Érgates (2 Tm. 2:15).' WHERE slug = 'discipulado'");
 
       // Ensure VAPID keys exist in DB
       await ensureVapidKeys();
@@ -236,6 +249,15 @@ async function seedChurchModulesIfEmpty() {
   if (!db.notification_automations) db.notification_automations = [];
   if (db.notification_automations.length === 0) {
     DEFAULT_AUTOMATIONS.forEach(a => db.notification_automations.push({ ...a }));
+  } else {
+    ['auto_reun_mar', 'auto_reun_sab', 'auto_reun_mie2h', 'auto_reun_dom2h'].forEach(id => {
+      const ex = db.notification_automations.find(x => x.id === id);
+      const def = DEFAULT_AUTOMATIONS.find(x => x.id === id);
+      if (ex && def && (ex.mensaje || '').includes('o domingo')) {
+        ex.titulo = def.titulo;
+        ex.mensaje = def.mensaje;
+      }
+    });
   }
   // Renombrar si existía ortografía antigua en local_dev.json
   db.ministries.forEach(m => {
@@ -1267,6 +1289,232 @@ function startNotificationScheduler(listServicesFn, generateReportFn) {
   }, 60 * 1000);
 }
 
+// ==========================================================================
+// CONSEJERÍA PASTORAL (Exclusivo Pastor Christopher, Pastora Jocelyn & Admins)
+// ==========================================================================
+function hasCounselingAccess(user) {
+  if (!user) return false;
+  if (user.role === 'admin' || user.isSuperAdmin) return true;
+  const n = String(user.nombre || '').toLowerCase();
+  return n.includes('yosselyn') || n.includes('jocelyn') || (n.includes('christopher') && n.includes('pastor'));
+}
+
+function mapCounselingRow(r) {
+  return {
+    id: r.id,
+    userId: r.user_id || null,
+    nombre: r.nombre || '',
+    rut: r.rut || '',
+    telefono: r.telefono || '',
+    pastorDestino: r.pastor_destino || 'Pastor Christopher',
+    tema: r.tema || '',
+    detalle: r.detalle || '',
+    modalidad: r.modalidad || 'Presencial',
+    urgente: Boolean(r.urgente),
+    estado: r.estado || 'pendiente',
+    fechaAgendada: r.fecha_agendada || '',
+    notasPastor: r.notas_pastor || '',
+    createdAt: r.created_at,
+    updatedAt: r.updated_at || r.created_at
+  };
+}
+
+async function createCounselingRequest(data, user = null) {
+  const id = 'cons_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const nombre = String((user && user.nombre) || data.nombre || '').trim();
+  const tema = String(data.tema || '').trim();
+  if (!nombre) throw new Error('Debes indicar tu nombre.');
+  if (!tema) throw new Error('Cuéntanos brevemente sobre qué quieres conversar.');
+  const allowedPastors = ['Pastor Christopher', 'Pastora Jocelyn', 'Ambos pastores', 'Indistinto'];
+  const pastorDestino = allowedPastors.includes(data.pastorDestino) ? data.pastorDestino : 'Pastor Christopher';
+  const row = {
+    id,
+    user_id: user ? user.id : null,
+    nombre,
+    rut: String((user && user.rut) || data.rut || '').trim(),
+    telefono: String((user && user.telefono) || data.telefono || '').trim(),
+    pastor_destino: pastorDestino,
+    tema,
+    detalle: String(data.detalle || '').trim(),
+    modalidad: String(data.modalidad || 'Presencial').trim(),
+    urgente: Boolean(data.urgente),
+    estado: 'pendiente',
+    fecha_agendada: '',
+    notas_pastor: '',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO counseling_requests (id, user_id, nombre, rut, telefono, pastor_destino, tema, detalle, modalidad, urgente, estado)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'pendiente')`,
+      [row.id, row.user_id, row.nombre, row.rut, row.telefono, row.pastor_destino, row.tema, row.detalle, row.modalidad, row.urgente]
+    );
+  } else {
+    const db = loadLocal();
+    db.counseling_requests.push(row);
+    saveLocal(db);
+  }
+  return mapCounselingRow(row);
+}
+
+async function listCounselingRequests({ estado, pastor } = {}) {
+  let rows = [];
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM counseling_requests ORDER BY urgente DESC, created_at DESC');
+    rows = r.rows;
+  } else {
+    const db = loadLocal();
+    rows = db.counseling_requests.slice().sort((a, b) => Number(Boolean(b.urgente)) - Number(Boolean(a.urgente)) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+  if (estado) rows = rows.filter(x => x.estado === estado);
+  if (pastor) rows = rows.filter(x => (x.pastor_destino || '').toLowerCase().includes(String(pastor).toLowerCase()));
+  return rows.map(mapCounselingRow);
+}
+
+async function listMyCounselingRequests(userId) {
+  if (!userId) return [];
+  let rows = [];
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM counseling_requests WHERE user_id = $1 ORDER BY created_at DESC', [userId]);
+    rows = r.rows;
+  } else {
+    const db = loadLocal();
+    rows = db.counseling_requests.filter(x => x.user_id === userId).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+  return rows.map(r => {
+    const m = mapCounselingRow(r);
+    delete m.notasPastor; // Nunca exponer notas privadas del pastor al miembro
+    return m;
+  });
+}
+
+async function updateCounselingRequest(id, data) {
+  const allowedStates = ['pendiente', 'agendada', 'en_seguimiento', 'completada', 'cancelada'];
+  const estado = allowedStates.includes(data.estado) ? data.estado : undefined;
+  const now = new Date().toISOString();
+  if (hasPostgres) {
+    const cur = await pool.query('SELECT * FROM counseling_requests WHERE id = $1', [id]);
+    if (!cur.rows.length) return null;
+    const c = cur.rows[0];
+    const next = {
+      estado: estado || c.estado,
+      pastor_destino: data.pastorDestino !== undefined ? String(data.pastorDestino) : c.pastor_destino,
+      fecha_agendada: data.fechaAgendada !== undefined ? String(data.fechaAgendada) : (c.fecha_agendada || ''),
+      notas_pastor: data.notasPastor !== undefined ? String(data.notasPastor) : (c.notas_pastor || '')
+    };
+    await pool.query(
+      `UPDATE counseling_requests SET estado = $1, pastor_destino = $2, fecha_agendada = $3, notas_pastor = $4, updated_at = NOW() WHERE id = $5`,
+      [next.estado, next.pastor_destino, next.fecha_agendada, next.notas_pastor, id]
+    );
+    return mapCounselingRow({ ...c, ...next, updated_at: now });
+  }
+  const db = loadLocal();
+  const c = db.counseling_requests.find(x => x.id === id);
+  if (!c) return null;
+  if (estado) c.estado = estado;
+  if (data.pastorDestino !== undefined) c.pastor_destino = String(data.pastorDestino);
+  if (data.fechaAgendada !== undefined) c.fecha_agendada = String(data.fechaAgendada);
+  if (data.notasPastor !== undefined) c.notas_pastor = String(data.notasPastor);
+  c.updated_at = now;
+  saveLocal(db);
+  return mapCounselingRow(c);
+}
+
+async function deleteCounselingRequest(id) {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM counseling_requests WHERE id = $1', [id]);
+  } else {
+    const db = loadLocal();
+    db.counseling_requests = db.counseling_requests.filter(x => x.id !== id);
+    saveLocal(db);
+  }
+}
+
+async function getCounselingSummary() {
+  const list = await listCounselingRequests();
+  return {
+    total: list.length,
+    pendientes: list.filter(x => x.estado === 'pendiente').length,
+    urgentes: list.filter(x => x.urgente && x.estado !== 'completada' && x.estado !== 'cancelada').length,
+    agendadas: list.filter(x => x.estado === 'agendada').length,
+    completadas: list.filter(x => x.estado === 'completada').length,
+    pastorChristopher: list.filter(x => x.pastorDestino === 'Pastor Christopher' || x.pastorDestino === 'Ambos pastores').length,
+    pastoraJocelyn: list.filter(x => x.pastorDestino === 'Pastora Jocelyn' || x.pastorDestino === 'Ambos pastores').length
+  };
+}
+
+// ==========================================================================
+// NOTAS DE LÍDERES (Almacenadas por ministerio para informes semanales/mensuales)
+// ==========================================================================
+function mapLeaderNoteRow(r) {
+  return {
+    id: r.id,
+    ministrySlug: r.ministry_slug,
+    authorId: r.author_id || null,
+    authorNombre: r.author_nombre || 'Líder',
+    nota: r.nota || '',
+    incluirEnReporte: r.incluir_en_reporte !== false,
+    fecha: normDate(r.fecha || r.created_at),
+    createdAt: r.created_at
+  };
+}
+
+async function addLeaderNote({ ministrySlug, nota, incluirEnReporte = true }, user) {
+  const cleanNote = String(nota || '').trim();
+  if (!cleanNote) throw new Error('Escribe una nota antes de guardar.');
+  const id = 'ln_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const slug = String(ministrySlug || 'general').trim().toLowerCase();
+  const fecha = new Date().toISOString().slice(0, 10);
+  const row = {
+    id,
+    ministry_slug: slug,
+    author_id: user ? user.id : null,
+    author_nombre: user ? user.nombre : 'Líder',
+    nota: cleanNote,
+    incluir_en_reporte: incluirEnReporte !== false,
+    fecha,
+    created_at: new Date().toISOString()
+  };
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO leader_notes (id, ministry_slug, author_id, author_nombre, nota, incluir_en_reporte, fecha)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [row.id, row.ministry_slug, row.author_id, row.author_nombre, row.nota, row.incluir_en_reporte, row.fecha]
+    );
+  } else {
+    const db = loadLocal();
+    db.leader_notes.push(row);
+    saveLocal(db);
+  }
+  return mapLeaderNoteRow(row);
+}
+
+async function listLeaderNotes({ ministrySlug, desde, hasta, limit = 50 } = {}) {
+  let rows = [];
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM leader_notes ORDER BY created_at DESC LIMIT $1', [limit * 2]);
+    rows = r.rows;
+  } else {
+    const db = loadLocal();
+    rows = db.leader_notes.slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+  if (ministrySlug) rows = rows.filter(x => x.ministry_slug === String(ministrySlug).toLowerCase());
+  if (desde) rows = rows.filter(x => normDate(x.fecha || x.created_at) >= desde);
+  if (hasta) rows = rows.filter(x => normDate(x.fecha || x.created_at) <= hasta);
+  return rows.slice(0, limit).map(mapLeaderNoteRow);
+}
+
+async function deleteLeaderNote(id) {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM leader_notes WHERE id = $1', [id]);
+  } else {
+    const db = loadLocal();
+    db.leader_notes = db.leader_notes.filter(x => x.id !== id);
+    saveLocal(db);
+  }
+}
+
 module.exports = {
   inferSexo,
   mapUser,
@@ -1305,5 +1553,15 @@ module.exports = {
   savePushSubscription,
   sendBroadcastPush,
   getNotificationStats,
-  startNotificationScheduler
+  startNotificationScheduler,
+  hasCounselingAccess,
+  createCounselingRequest,
+  listCounselingRequests,
+  listMyCounselingRequests,
+  updateCounselingRequest,
+  deleteCounselingRequest,
+  getCounselingSummary,
+  addLeaderNote,
+  listLeaderNotes,
+  deleteLeaderNote
 };

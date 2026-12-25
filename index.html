@@ -1017,6 +1017,7 @@
             <a href="/admin"><i class="ri-dashboard-line"></i> Dashboard General</a>
           </div>
         </li>
+        <li><a href="javascript:void(0)" onclick="if(window.ifdpOpenCounselingModal) window.ifdpOpenCounselingModal();" class="nav-link"><i class="ri-hand-heart-line" style="color:var(--gold-deep);"></i> Consejería</a></li>
         <li><a href="#contactanos" class="nav-link">Contáctanos</a></li>
       </ul>
 
@@ -1704,5 +1705,6 @@
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   </script>
+  <script src="/js/ifdp-shared.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <script src="/js/ifdp-shared.js"></script>
   <style>
     :root {
       --bg-main: #F6F7FB;
@@ -302,6 +303,7 @@
       </div>
     </div>
 
+    <div id="paidagogoLeaderNoteBox" style="max-width:1280px; margin:0 auto;"></div>
   </main>
 
   <script>
@@ -359,6 +361,7 @@
       document.getElementById('welcomeUserName').textContent = user.nombre;
       const nivelSpan = document.getElementById('welcomeUserNivel');
       if(nivelSpan && user.nivel) nivelSpan.textContent = user.nivel;
+      if (window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('paidagogoLeaderNoteBox', 'discipulado', 'Escuela de Discipulado');
 
       loadStudents();
     }

@@ -224,6 +224,7 @@
         <button class="hub-tab tab-cuna" id="hubTabCuna" onclick="switchAdminModule('cuna')"><i class="ri-seedling-line"></i> Cuna Profética</button>
         <button class="hub-tab tab-evang" id="hubTabEvangelismo" onclick="switchAdminModule('evangelismo')"><i class="ri-compass-3-line"></i> Evangelismo</button>
         <button class="hub-tab tab-seg" id="hubTabSeguridad" onclick="switchAdminModule('seguridad')"><i class="ri-shield-user-line"></i> Seguridad</button>
+        <button class="hub-tab" id="hubTabConsejeria" onclick="switchAdminModule('consejeria')" style="display:none;"><i class="ri-hand-heart-line"></i> Consejería</button>
         <button class="hub-tab tab-rep" id="hubTabReportes" onclick="switchAdminModule('reportes')"><i class="ri-file-pdf-2-line"></i> Reportes IA</button>
         <button class="hub-tab tab-notif" id="hubTabNotificaciones" onclick="switchAdminModule('notificaciones')"><i class="ri-notification-3-line"></i> Notificaciones</button>
       </nav>
@@ -342,6 +343,15 @@
             <span style="color:#0F766E; font-weight:800; font-size:0.88rem;">Abrir Evangelismo <i class="ri-arrow-right-line"></i></span>
           </div>
 
+          <div class="hub-module-card" id="hubCardConsejeria" onclick="switchAdminModule('consejeria')" style="display:none;">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#7C3AED,#BE185D);"><i class="ri-hand-heart-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Consejería Pastoral</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Recuento confidencial de solicitudes con Pastor Christopher y Pastora Jocelyn, estado y agendamiento.</p>
+            </div>
+            <span style="color:#7C3AED; font-weight:800; font-size:0.88rem;">Abrir Consejería <i class="ri-arrow-right-line"></i></span>
+          </div>
+
           <div class="hub-module-card" id="hubCardReportes" onclick="switchAdminModule('reportes')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#0F172A,#4338CA);"><i class="ri-file-pdf-2-fill"></i></div>
@@ -394,6 +404,7 @@
           <option value="1">Nivel 1: Corderitos</option>
           <option value="2">Nivel 2: Tekníon</option>
           <option value="3">Nivel 3: Neaniskos</option>
+          <option value="4">Nivel 4: Érgates (Obreros aprobados · 2 Tm. 2:15)</option>
         </select>
       </div>
 
@@ -462,6 +473,27 @@
           <div id="adminPrayerRequestsList" style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;"></div>
         </div>
       </div>
+      <!-- Nota de líder Discipulado -->
+      <div id="adminLeaderNoteDiscipulado"></div>
+
+      <!-- Archivo Histórico 2026 & Promoción -->
+      <div class="admin-card" style="margin-top: 30px; border-left:4px solid #64748B;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; cursor:pointer;" onclick="const b=document.getElementById('archive2026Body'); b.style.display = b.style.display==='none' ? 'block' : 'none';">
+          <div>
+            <h3 style="margin:0;"><i class="ri-archive-line" style="color:#475569;"></i> Archivo 2026 (Material Anterior &amp; Graduación)</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin:4px 0 0 0;">Clases, evaluaciones y registro de graduados 2026 guardados. Los alumnos no ven este material; puedes reutilizarlo en 2027 con 1 clic.</p>
+          </div>
+          <span id="archive2026Badge" style="background:#E2E8F0; color:#334155; font-weight:800; font-size:0.78rem; padding:5px 12px; border-radius:999px;">Ver Archivo</span>
+        </div>
+        <div id="archive2026Body" style="display:none; margin-top:16px;">
+          <h4 style="font-size:0.9rem; margin:0 0 10px 0;"><i class="ri-video-line"></i> Clases Archivadas 2026</h4>
+          <div id="adminArchivedClassesList" style="margin-bottom:18px;"></div>
+          <h4 style="font-size:0.9rem; margin:0 0 10px 0;"><i class="ri-file-list-3-line"></i> Evaluaciones Archivadas 2026</h4>
+          <div id="adminArchivedEvalsList" style="margin-bottom:18px;"></div>
+          <h4 style="font-size:0.9rem; margin:0 0 10px 0;"><i class="ri-award-line" style="color:#D97706;"></i> Registro de Promoción 2026 (Certificados)</h4>
+          <div class="w-table-wrap" id="adminPromotions2026Table"></div>
+        </div>
+      </div>
       </div> <!-- FIN moduleDiscipulado -->
 
       <!-- ========== MÓDULO 3: ÁREA DE ADORACIÓN ========== -->
@@ -507,6 +539,7 @@
             <div class="w-table-wrap" id="adminSongsTable"></div>
           </div>
         </div>
+        <div id="adminLeaderNoteAdoracion"></div>
       </section>
 
       <!-- ========== MÓDULO 4: DANZA RUAJ / COROS IFDP ========== -->
@@ -522,6 +555,7 @@
           </div>
         </div>
         <div id="adminDanzaServicesList"></div>
+        <div id="adminLeaderNoteDanza"></div>
       </section>
 
       <!-- ========== MÓDULO 5: FINANZAS (ACCESO ESTRICTO) ========== -->
@@ -566,6 +600,7 @@
           </div>
           <div class="w-table-wrap" id="financeTxTable"></div>
         </div>
+        <div id="adminLeaderNoteFinanzas"></div>
       </section>
 
       <!-- ========== MÓDULO 6: REGISTRO DE HERMANDAD ========== -->
@@ -631,6 +666,7 @@
           </div>
         </div>
         <div id="adminSeguridadServicesList"></div>
+        <div id="adminLeaderNoteSeguridad"></div>
       </section>
 
       <!-- ========== MÓDULO 8: CUNA PROFÉTICA ========== -->
@@ -657,6 +693,7 @@
             <div id="cunaSessionsList" style="display:flex; flex-direction:column; gap:10px;"></div>
           </div>
         </div>
+        <div id="adminLeaderNoteCuna"></div>
       </section>
 
       <!-- ========== MÓDULO 9: MINISTERIO DE EVANGELISMO ========== -->
@@ -691,6 +728,44 @@
           <h3 style="margin-bottom:12px;"><i class="ri-megaphone-line" style="color:#0D9488;"></i> Salidas y Campañas Realizadas</h3>
           <div class="w-table-wrap" id="evangActivitiesTable"></div>
         </div>
+        <div id="adminLeaderNoteEvangelismo"></div>
+      </section>
+
+      <!-- ========== MÓDULO CONSEJERÍA PASTORAL (Confidencial Pastores/Admin) ========== -->
+      <section id="moduleConsejeria" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#F3E8FF; color:#6D28D9;"><i class="ri-hand-heart-line"></i> Espacio Confidencial Pastoral</span>
+            <h2>Consejería Pastoral</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Acceso exclusivo de <strong>Pastor Christopher</strong>, <strong>Pastora Jocelyn</strong> y administración. Los detalles privados nunca se incluyen en los informes.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="if(window.ifdpOpenCounselingModal) window.ifdpOpenCounselingModal();" class="btn btn-primary" style="background:#6D28D9; border-color:#6D28D9;"><i class="ri-add-line"></i> + Nueva Solicitud</button>
+          </div>
+        </div>
+        <div class="fin-kpis" id="counselingKpis"></div>
+        <div class="admin-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="margin:0;"><i class="ri-inbox-line" style="color:#6D28D9;"></i> Solicitudes Recibidas</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="consFilterPastor" onchange="loadCounselingAdmin()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.82rem;">
+                <option value="">Todos los pastores</option>
+                <option value="Pastor Christopher">Pastor Christopher</option>
+                <option value="Pastora Jocelyn">Pastora Jocelyn</option>
+                <option value="Ambos">Ambos pastores</option>
+              </select>
+              <select id="consFilterEstado" onchange="loadCounselingAdmin()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.82rem;">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="agendada">Agendada</option>
+                <option value="en_seguimiento">En seguimiento</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+          <div id="counselingList" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
       </section>
 
       <!-- ========== MÓDULO 10: REPORTES PASTORALES CON IA + PDF ========== -->
@@ -702,7 +777,6 @@
             <p style="font-size:0.88rem; color:var(--text-secondary);">Analiza Discipulado, Finanzas, Adoración, Danza Ruahj, Cuna Profética y Evangelismo con gráficos, alertas críticas, proyecciones y sugerencias.</p>
           </div>
           <div class="admin-action-btns">
-            <button onclick="generateDemoReportNow()" class="btn btn-outline" style="border-color:#EA580C; color:#EA580C;"><i class="ri-sparkling-2-line"></i> Generar Demo (Prueba)</button>
             <button onclick="generateReportNow('semanal')" id="btnGenWeekly" class="btn btn-outline" style="border-color:#4338CA; color:#4338CA;"><i class="ri-calendar-event-line"></i> Generar Semanal</button>
             <button onclick="generateReportNow('mensual')" id="btnGenMonthly" class="btn btn-primary" style="background:#4338CA; border-color:#4338CA;"><i class="ri-file-pdf-2-line"></i> Generar Mensual</button>
           </div>
@@ -1071,6 +1145,7 @@
                 <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
                 <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
                 <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
               </select>
             </div>
           </div>
@@ -1497,6 +1572,7 @@
                 <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
                 <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
                 <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
               </select>
             </div>
             <div class="form-group">
@@ -1553,6 +1629,7 @@
                 <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
                 <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
                 <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
               </select>
             </div>
             <div class="form-group">
@@ -1608,6 +1685,7 @@
               <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
               <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
               <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
             </select>
           </div>
           <div style="background:#FFF7ED; border:1px solid #FFEDD5; border-radius:var(--radius-sm); padding:12px; margin-top:10px; margin-bottom:20px; font-size:0.85rem; color:#C2410C;">
@@ -1660,6 +1738,7 @@
               <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
               <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
               <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
             </select>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
@@ -1709,6 +1788,7 @@
               <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
               <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
               <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              <option value="Nivel 4: Érgates">Nivel 4: Érgates</option>
             </select>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
@@ -1787,6 +1867,7 @@
       const canCuna = isFullAdmin || Boolean(user.permisoCunaLider);
       const canEvang = isFullAdmin || Boolean(user.permisoEvangelismoLider);
       const canSeg = isFullAdmin || Boolean(user.permisoSeguridadLider);
+      const canCons = isFullAdmin || Boolean(user.hasCounselingAccess);
 
       const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? '' : 'none'; };
       show('hubTabDiscipulado', isFullAdmin);
@@ -1806,6 +1887,8 @@
       show('hubTabEvangelismo', canEvang);
       show('hubCardEvangelismo', canEvang);
       show('hubTabSeguridad', canSeg);
+      show('hubTabConsejeria', canCons);
+      show('hubCardConsejeria', canCons);
       show('hubTabReportes', isFullAdmin);
       show('hubCardReportes', isFullAdmin);
       show('hubTabNotificaciones', isFullAdmin);
@@ -1877,13 +1960,25 @@
       const filterVal = document.getElementById('adminLevelFilter') ? document.getElementById('adminLevelFilter').value : '';
       const filterNivelText = filterVal === '1' ? 'Nivel 1: Corderitos' : 
                               filterVal === '2' ? 'Nivel 2: Tekníon' : 
-                              filterVal === '3' ? 'Nivel 3: Neaniskos' : '';
+                              filterVal === '3' ? 'Nivel 3: Neaniskos' : 
+                              filterVal === '4' ? 'Nivel 4: Érgates' : '';
 
-      const filteredClasses = filterNivelText ? data.classes.filter(c => c.nivel === filterNivelText) : data.classes;
+      const activeClasses = (data.classes || []).filter(c => !c.archived);
+      const archivedClasses = (data.classes || []).filter(c => c.archived);
+      const activeEvals = (data.evaluations || []).filter(e => !e.archived);
+      const archivedEvals = (data.evaluations || []).filter(e => e.archived);
+
+      const filteredClasses = filterNivelText ? activeClasses.filter(c => c.nivel === filterNivelText) : activeClasses;
       const filteredUsers = filterNivelText ? data.users.filter(u => u.nivel === filterNivelText || u.role === 'admin') : data.users;
 
-      // Render Classes
-      document.getElementById('adminClassesList').innerHTML = filteredClasses.map(c => {
+      // Render Classes (solo ciclo activo 2027)
+      document.getElementById('adminClassesList').innerHTML = filteredClasses.length === 0
+        ? `<div style="background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:12px; padding:22px; text-align:center; color:#64748B;">
+             <i class="ri-calendar-check-line" style="font-size:1.7rem; color:#0284C7; display:block; margin-bottom:6px;"></i>
+             <strong>Ciclo 2027 limpio</strong><br>
+             <span style="font-size:0.84rem;">Sube una nueva clase o abre <strong>Archivo 2026</strong> más abajo para reutilizar material del año pasado.</span>
+           </div>`
+        : filteredClasses.map(c => {
         const isVis = c.visible !== false;
         return `
         <div style="background:#EFF6FF; border:1px solid #DBEAFE; border-left:4px solid #2563EB; border-radius:var(--radius-md); padding:16px; margin-bottom:12px; transition:all 0.2s;" onmouseover="this.style.background='#DBEAFE'" onmouseout="this.style.background='#EFF6FF'">
@@ -1920,13 +2015,15 @@
         </div>
       `).join('');
 
-      // Render Evaluations
+      // Render Evaluations (solo ciclo activo 2027)
       if(data.evaluations) {
-        const filteredEvals = data.evaluations.filter(e => {
+        const filteredEvals = activeEvals.filter(e => {
           if (!filterNivelText) return true;
           return e.nivel === filterNivelText;
         });
-        document.getElementById('adminEvaluationsList').innerHTML = filteredEvals.map(e => {
+        document.getElementById('adminEvaluationsList').innerHTML = filteredEvals.length === 0
+          ? '<p style="font-size:0.85rem; color:#64748B; text-align:center; padding:12px;">Sin evaluaciones activas en 2027 todavía.</p>'
+          : filteredEvals.map(e => {
           const evalStudents = (data.users || []).filter(u => u.nivel === e.nivel && u.role === 'student');
           const evalGrades = (data.grades || []).filter(g => (g.evaluationId && g.evaluationId === e.id) || g.unidad === e.titulo);
           const gradedCount = evalGrades.length;
@@ -2009,7 +2106,8 @@
             </div>
           `).join('');
       }
-
+      renderArchive2026(archivedClasses, archivedEvals, data.promotionsLog || []);
+      if (window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteDiscipulado', 'discipulado', 'Escuela de Discipulado');
     }
 
     function openAdminUserDetail(id) {
@@ -2142,6 +2240,7 @@
       if (globalFilter === '1') modalFilter.value = 'Nivel 1: Corderitos';
       else if (globalFilter === '2') modalFilter.value = 'Nivel 2: Tekníon';
       else if (globalFilter === '3') modalFilter.value = 'Nivel 3: Neaniskos';
+      else if (globalFilter === '4') modalFilter.value = 'Nivel 4: Érgates';
       else modalFilter.value = 'evalLevel';
 
       renderAdminEvalStudentsTable();
@@ -2629,6 +2728,7 @@
         cuna: ['moduleCuna', 'hubTabCuna'],
         evangelismo: ['moduleEvangelismo', 'hubTabEvangelismo'],
         seguridad: ['moduleSeguridad', 'hubTabSeguridad'],
+        consejeria: ['moduleConsejeria', 'hubTabConsejeria'],
         reportes: ['moduleReportes', 'hubTabReportes'],
         notificaciones: ['moduleNotificaciones', 'hubTabNotificaciones']
       };
@@ -2648,7 +2748,14 @@
       if (mod === 'organigrama' && isFullAdmin) loadOrgChart();
       if (mod === 'cuna') loadCuna();
       if (mod === 'evangelismo') loadEvangelism();
-      if (mod === 'seguridad') loadSeguridad();
+      if (mod === 'seguridad') { loadSeguridad(); if (window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteSeguridad', 'seguridad', 'Seguridad'); }
+      if (mod === 'consejeria') loadCounselingAdmin();
+      if (mod === 'finanzas' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteFinanzas', 'finanzas', 'Finanzas');
+      if (mod === 'discipulado' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteDiscipulado', 'discipulado', 'Escuela de Discipulado');
+      if (mod === 'adoracion' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteAdoracion', 'adoracion', 'Área de Adoración');
+      if (mod === 'danza' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteDanza', 'danza-ruaj', 'Danza Ruahj y Corros IFDP');
+      if (mod === 'cuna' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteCuna', 'cuna-profetica', 'Cuna Profética');
+      if (mod === 'evangelismo' && window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteEvangelismo', 'evangelismo', 'Evangelismo');
       if (mod === 'reportes' && isFullAdmin) loadReportsModule();
       if (mod === 'notificaciones' && isFullAdmin) loadNotifications();
     }
@@ -4213,16 +4320,6 @@
       `).join('') : '<p style="color:var(--text-secondary);">Aún no hay reportes generados.</p>';
     }
 
-    async function generateDemoReportNow() {
-      const res = await fetch('/api/admin/reports/demo', { method: 'POST', credentials: 'include' });
-      if (res.ok) {
-        const d = await res.json();
-        selectedReportId = d.report.id;
-        await loadReportsModule();
-        openPdfPreview(d.report.id, d.report.titulo);
-      }
-    }
-
     function openPdfPreview(id, title) {
       document.getElementById('pdfPrevTitle').textContent = title || 'Reporte PDF';
       document.getElementById('pdfPrevDownload').href = `/api/admin/reports/${id}/pdf`;
@@ -4262,7 +4359,7 @@
             </div>
           `).join('')}
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.82rem;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.82rem; margin-bottom:14px;">
           <div>
             <h4 style="margin:0 0 6px 0;">Proyecciones</h4>
             <ul style="padding-left:16px; color:#334155;">${(r.proyecciones || []).map(p => `<li style="margin-bottom:4px;">${escW(p)}</li>`).join('')}</ul>
@@ -4272,7 +4369,171 @@
             <ul style="padding-left:16px; color:#334155;">${(r.sugerencias || []).map(s => `<li style="margin-bottom:4px;">${escW(s)}</li>`).join('')}</ul>
           </div>
         </div>
+        ${(snap.resumenMinisterios && snap.resumenMinisterios.length) ? `
+          <h4 style="font-size:0.9rem; margin:12px 0 6px 0;"><i class="ri-community-line" style="color:#0284C7;"></i> Resumen Breve por Ministerio</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; font-size:0.8rem;">
+            ${snap.resumenMinisterios.map(m => `<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:7px 10px;"><strong>${escW(m.area)}:</strong> ${escW(m.detalle)}</div>`).join('')}
+          </div>
+        ` : ''}
+        ${(snap.cambiosImportantes && snap.cambiosImportantes.length) ? `
+          <h4 style="font-size:0.9rem; color:#1D4ED8; margin:10px 0 6px 0;"><i class="ri-flashlight-line"></i> Cambios Importantes</h4>
+          <ul style="padding-left:16px; font-size:0.82rem; color:#1E293B; margin-bottom:12px;">${snap.cambiosImportantes.map(c => `<li style="margin-bottom:3px;">${escW(c)}</li>`).join('')}</ul>
+        ` : ''}
+        ${(snap.notasLideres && snap.notasLideres.length) ? `
+          <h4 style="font-size:0.9rem; color:#92400E; margin:10px 0 6px 0;"><i class="ri-sticky-note-line"></i> Notas de Líderes</h4>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${snap.notasLideres.map(n => `<div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:7px 10px; font-size:0.8rem;"><strong>[${escW((n.ministerio||'general').toUpperCase())} · ${escW(n.autor)} · ${escW(n.fecha)}]</strong> ${escW(n.nota)}</div>`).join('')}
+          </div>
+        ` : ''}
       `;
+    }
+
+    // =========================================================================
+    // ARCHIVO 2026 & PROMOCIÓN (Discipulado)
+    // =========================================================================
+    function renderArchive2026(archivedClasses, archivedEvals, promotionsLog) {
+      const badge = document.getElementById('archive2026Badge');
+      if (badge) badge.textContent = `${archivedClasses.length} clases · ${archivedEvals.length} evals · ${promotionsLog.filter(p=>p.status==='promovido').length} promovidos`;
+      const cBox = document.getElementById('adminArchivedClassesList');
+      if (cBox) {
+        cBox.innerHTML = archivedClasses.length ? archivedClasses.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; margin-bottom:8px; font-size:0.84rem;">
+            <div>
+              <strong>${c.numeroClase ? `#${c.numeroClase} · ` : ''}${escW(c.titulo)}</strong>
+              <span style="margin-left:6px; font-size:0.74rem; color:#475569; background:#E2E8F0; padding:2px 7px; border-radius:999px;">${escW(c.nivel)}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${c.pptUrl ? `<a href="${escW(c.pptUrl)}" target="_blank" class="btn btn-outline" style="padding:4px 10px; font-size:0.76rem;">PPT</a>` : ''}
+              <button onclick="cloneClassTo2027('${c.id}')" class="btn btn-primary" style="padding:4px 10px; font-size:0.76rem; background:#0284C7;"><i class="ri-file-copy-line"></i> Reutilizar en 2027</button>
+            </div>
+          </div>
+        `).join('') : '<p style="color:#64748B; font-size:0.84rem;">No hay clases archivadas.</p>';
+      }
+      const eBox = document.getElementById('adminArchivedEvalsList');
+      if (eBox) {
+        eBox.innerHTML = archivedEvals.length ? archivedEvals.map(e => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; background:#FFF7ED; border:1px solid #FED7AA; border-radius:10px; margin-bottom:6px; font-size:0.84rem;">
+            <div><strong>${escW(e.titulo)}</strong> <span style="font-size:0.74rem; color:#9A3412;">(${escW(e.nivel)})</span></div>
+            <button onclick="cloneEvalTo2027('${e.id}')" class="btn btn-outline" style="padding:4px 10px; font-size:0.76rem; border-color:#EA580C; color:#EA580C;">Reutilizar en 2027</button>
+          </div>
+        `).join('') : '<p style="color:#64748B; font-size:0.84rem;">No hay evaluaciones archivadas.</p>';
+      }
+      const pBox = document.getElementById('adminPromotions2026Table');
+      if (pBox) {
+        pBox.innerHTML = promotionsLog.length ? `
+          <table class="w-table"><thead><tr><th>Hermano</th><th>Nivel 2026</th><th>Nivel 2027</th><th>Nota / Asist.</th><th>Resultado</th></tr></thead>
+          <tbody>${promotionsLog.map(p => `
+            <tr>
+              <td><strong>${escW(p.nombre)}</strong></td>
+              <td>${escW(p.fromNivel)}</td>
+              <td><strong>${escW(p.toNivel)}</strong></td>
+              <td>${p.nota ? `${p.nota} · ${p.asistenciaPct}%` : '—'}</td>
+              <td><span style="font-size:0.74rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${p.status==='promovido'?'#DCFCE7':'#FEF3C7'}; color:${p.status==='promovido'?'#166534':'#92400E'};">${p.status==='promovido'?'Promovido':escW(p.condicion||'Mismo nivel')}</span></td>
+            </tr>
+          `).join('')}</tbody></table>
+        ` : '<p style="color:#64748B; font-size:0.84rem;">El registro de promoción aparecerá tras ejecutar la migración 2026.</p>';
+      }
+    }
+
+    async function cloneClassTo2027(id) {
+      if (!confirm('¿Copiar esta clase al ciclo 2027? Quedará oculta para alumnos hasta que tú la actives.')) return;
+      const r = await fetch(`/api/admin/classes/${id}/clone-to-2027`, { method: 'POST', credentials: 'include' });
+      if (r.ok) { alert('✅ Clase copiada a 2027 (oculta hasta que la publiques).'); loadOverview(); }
+    }
+    async function cloneEvalTo2027(id) {
+      if (!confirm('¿Copiar esta evaluación al ciclo 2027?')) return;
+      const r = await fetch(`/api/admin/evaluations/${id}/clone-to-2027`, { method: 'POST', credentials: 'include' });
+      if (r.ok) { alert('✅ Evaluación copiada a 2027.'); loadOverview(); }
+    }
+
+    // =========================================================================
+    // CONSEJERÍA PASTORAL (Confidencial)
+    // =========================================================================
+    async function loadCounselingAdmin() {
+      const listEl = document.getElementById('counselingList');
+      const kpisEl = document.getElementById('counselingKpis');
+      if (!listEl) return;
+      const pastor = document.getElementById('consFilterPastor')?.value || '';
+      const estado = document.getElementById('consFilterEstado')?.value || '';
+      const qs = new URLSearchParams();
+      if (pastor) qs.set('pastor', pastor);
+      if (estado) qs.set('estado', estado);
+      const r = await fetch('/api/admin/counseling?' + qs.toString(), { credentials: 'include' });
+      if (!r.ok) { listEl.innerHTML = '<p style="color:#DC2626;">Acceso reservado solo para pastores y administración.</p>'; return; }
+      const { requests, summary } = await r.json();
+      kpisEl.innerHTML = `
+        <div class="fin-kpi"><span>Total Solicitudes</span><strong>${summary.total}</strong></div>
+        <div class="fin-kpi"><span>Pendientes</span><strong style="color:#D97706;">${summary.pendientes}</strong></div>
+        <div class="fin-kpi"><span>Urgentes</span><strong style="color:#DC2626;">${summary.urgentes}</strong></div>
+        <div class="fin-kpi"><span>Agendadas</span><strong style="color:#16A34A;">${summary.agendadas}</strong></div>
+        <div class="fin-kpi"><span>Pastor Christopher</span><strong>${summary.pastorChristopher}</strong></div>
+        <div class="fin-kpi"><span>Pastora Jocelyn</span><strong>${summary.pastoraJocelyn}</strong></div>
+      `;
+      listEl.innerHTML = requests.length ? requests.map(q => `
+        <div style="background:${q.urgente ? '#FEF2F2' : '#F8FAFC'}; border:1.5px solid ${q.urgente ? '#FCA5A5' : '#E2E8F0'}; border-left:5px solid ${q.urgente ? '#DC2626' : '#6D28D9'}; border-radius:14px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              ${q.urgente ? '<span style="background:#DC2626; color:#FFF; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px; margin-right:6px;">URGENTE</span>' : ''}
+              <strong style="font-size:1rem;">${escW(q.nombre)}</strong>
+              ${q.rut ? `<span style="font-size:0.8rem; color:#64748B;"> · ${escW(q.rut)}</span>` : ''}
+              ${q.telefono ? `<span style="font-size:0.8rem; color:#0284C7;"> · ${escW(q.telefono)}</span>` : ''}
+              <div style="font-size:0.84rem; color:#4C1D95; font-weight:700; margin-top:2px;">Para: ${escW(q.pastorDestino)} · ${escW(q.modalidad)} · ${new Date(q.createdAt).toLocaleDateString('es-CL')}</div>
+            </div>
+            <button onclick="deleteCounselingItem('${q.id}')" class="w-icon-btn danger" title="Eliminar"><i class="ri-delete-bin-line"></i></button>
+          </div>
+          <div style="background:#FFF; border:1px solid #E2E8F0; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.86rem;">
+            <strong>Tema:</strong> ${escW(q.tema)}
+            ${q.detalle ? `<div style="color:#475569; margin-top:4px;">${escW(q.detalle)}</div>` : ''}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; align-items:end;">
+            <div>
+              <label style="display:block; font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:2px;">Estado</label>
+              <select id="consSt_${q.id}" style="width:100%; padding:7px; border-radius:8px; border:1px solid #CBD5E1; background:#FFF;">
+                <option value="pendiente" ${q.estado==='pendiente'?'selected':''}>Pendiente</option>
+                <option value="agendada" ${q.estado==='agendada'?'selected':''}>Agendada</option>
+                <option value="en_seguimiento" ${q.estado==='en_seguimiento'?'selected':''}>En seguimiento</option>
+                <option value="completada" ${q.estado==='completada'?'selected':''}>Completada</option>
+                <option value="cancelada" ${q.estado==='cancelada'?'selected':''}>Cancelada</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:2px;">Fecha / Hora agendada</label>
+              <input id="consDt_${q.id}" type="text" value="${escW(q.fechaAgendada)}" placeholder="Ej: Jue 20:00 hrs" style="width:100%; padding:7px; border-radius:8px; border:1px solid #CBD5E1; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:2px;">Nota privada pastoral</label>
+              <input id="consNt_${q.id}" type="text" value="${escW(q.notasPastor)}" placeholder="Solo visible para pastores" style="width:100%; padding:7px; border-radius:8px; border:1px solid #CBD5E1; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button onclick="saveCounselingItem('${q.id}')" class="btn btn-primary" style="padding:8px 12px; font-size:0.8rem; background:#0F172A;">Guardar</button>
+              ${q.userId ? `<button onclick="notifyCounselingItem('${q.id}')" class="btn btn-outline" style="padding:8px 10px; font-size:0.8rem; border-color:#6D28D9; color:#6D28D9;" title="Enviar confirmación push"><i class="ri-notification-3-line"></i></button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') : '<p style="color:#64748B; text-align:center; padding:18px;">No hay solicitudes de consejería con este filtro.</p>';
+    }
+
+    async function saveCounselingItem(id) {
+      const r = await fetch('/api/admin/counseling/' + id, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          estado: document.getElementById('consSt_' + id).value,
+          fechaAgendada: document.getElementById('consDt_' + id).value.trim(),
+          notasPastor: document.getElementById('consNt_' + id).value.trim()
+        })
+      });
+      if (r.ok) { alert('✅ Solicitud actualizada.'); loadCounselingAdmin(); }
+    }
+    async function notifyCounselingItem(id) {
+      const r = await fetch(`/api/admin/counseling/${id}/notify`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: '{}' });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) alert('✅ Notificación enviada.');
+      else alert(d.error || 'No se pudo enviar');
+    }
+    async function deleteCounselingItem(id) {
+      if (!confirm('¿Eliminar esta solicitud de consejería?')) return;
+      await fetch('/api/admin/counseling/' + id, { method: 'DELETE', credentials: 'include' });
+      loadCounselingAdmin();
     }
 
     async function deleteReport(id) {

@@ -346,6 +346,7 @@
           <div id="chatMessagesList"><p style="color:var(--muted);">Cargando avisos...</p></div>
         </div>
       </div>
+      <div id="adoracionLeaderNoteBox" style="display:none; max-width:1280px; margin:16px auto;"></div>
     </div>
   </main>
 
@@ -641,6 +642,9 @@
         document.getElementById('adminJumpBox').style.display = 'block';
       }
       window.ifdpCheckPushButton(document.getElementById('pushBtn'));
+      if (window.ifdpMountLeaderNoteBox && (user.role === 'admin' || user.isSuperAdmin || user.permisoAdoracionLider)) {
+        window.ifdpMountLeaderNoteBox('adoracionLeaderNoteBox', 'adoracion', 'Área de Adoración');
+      }
       setDefaultMonth();
       loadData();
     }

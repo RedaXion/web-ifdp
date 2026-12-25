@@ -10,24 +10,34 @@ const worshipStore = require('./db/worship_store');
 const churchStore = require('./db/church_store');
 const extraStore = require('./db/ministries_extra_store');
 const bibleStore = require('./db/bible_store');
+const { IFDPSessionStore } = require('./db/session_store');
+const { runDiscipuladoMigration2026 } = require('./db/discipulado_migration_2026');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.set('trust proxy', 1);
 
 // Middlewares
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
+const FORTY_FIVE_DAYS_MS = 45 * 24 * 60 * 60 * 1000;
+const sessionStore = new IFDPSessionStore();
+
 app.use(session({
-  secret: 'ifdp_secret_key_discipulado_2026',
+  store: sessionStore,
+  secret: process.env.SESSION_SECRET || 'ifdp_secret_key_discipulado_2026',
   resave: false,
   saveUninitialized: false,
+  rolling: true,
   proxy: true,
   cookie: {
-    maxAge: 24 * 60 * 60 * 1000, // 24 horas
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+    maxAge: FORTY_FIVE_DAYS_MS, // 45 días (> 1 mes), se renueva en cada visita
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production' ? 'auto' : false,
+    sameSite: 'lax'
   }
 }));
 
@@ -299,7 +309,7 @@ app.post('/api/login', async (req, res) => {
 
     const mapped = churchStore.mapUser(user);
     const isSuper = Boolean(mapped.email && mapped.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
-    req.session.user = { ...mapped, isSuperAdmin: isSuper };
+    req.session.user = { ...mapped, isSuperAdmin: isSuper, hasCounselingAccess: churchStore.hasCounselingAccess({ ...mapped, isSuperAdmin: isSuper }) };
 
     res.json({ success: true, user: req.session.user });
   } catch (err) {
@@ -317,6 +327,8 @@ app.get('/api/me', (req, res) => {
   if (!req.session.user) {
     return res.status(401).json({ authenticated: false });
   }
+  const hasCounsel = churchStore.hasCounselingAccess(req.session.user);
+  req.session.user.hasCounselingAccess = hasCounsel;
   res.json({ authenticated: true, user: req.session.user });
 });
 
@@ -425,6 +437,16 @@ function authSeguridadLeader(req, res, next) {
   return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Área de Seguridad.' });
 }
 
+function authCounselingAccess(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  if (churchStore.hasCounselingAccess(req.session.user)) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso confidencial reservado solo para pastores y administración.' });
+}
+
 // --------------------------------------------------------------------------
 // RUTAS API - ESTUDIANTES (/discipulado)
 // --------------------------------------------------------------------------
@@ -436,7 +458,7 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
     const callerNivel = req.session.user.nivel;
     const studentNivel = (req.session.user.role === 'paidagogo') ? callerNivel : studentRes.rows[0]?.nivel;
 
-    let classesQuery = 'SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes WHERE nivel = $1';
+    let classesQuery = 'SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible, archived, archive_year as "archiveYear" FROM classes WHERE nivel = $1 AND (archived IS NULL OR archived = false)';
     let classesParams = [studentNivel];
 
     if (req.session.user.role === 'student') {
@@ -445,7 +467,7 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
     classesQuery += ' ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC';
 
     const classesRes = await pool.query(classesQuery, classesParams);
-    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations WHERE nivel = $1 ORDER BY created_at ASC', [studentNivel]);
+    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations WHERE nivel = $1 AND (archived IS NULL OR archived = false) ORDER BY created_at ASC', [studentNivel]);
     const gradesRes = await pool.query(`
       SELECT id, student_id as "studentId", evaluation_id as "evaluationId", unidad, puntaje_obtenido as "puntajeObtenido", puntaje_total as "puntajeTotal", nota, porcentaje, observaciones 
       FROM grades 
@@ -714,8 +736,13 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
       FROM grades
     `);
     const attRes = await pool.query('SELECT id, class_id as "classId", student_id as "studentId", status FROM attendance');
-    const classesRes = await pool.query('SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible FROM classes ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC');
-    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal" FROM evaluations ORDER BY created_at ASC');
+    const classesRes = await pool.query('SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible, archived, archive_year as "archiveYear" FROM classes ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC');
+    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal", archived, archive_year as "archiveYear" FROM evaluations ORDER BY created_at ASC');
+    let promotionsLog = [];
+    try {
+      const prRes = await pool.query('SELECT id, year, user_id as "userId", nombre, from_nivel as "fromNivel", to_nivel as "toNivel", status, nota, asistencia_pct as "asistenciaPct", condicion FROM discipulado_promotions_log ORDER BY year DESC, nombre ASC');
+      promotionsLog = prRes.rows;
+    } catch (_) {}
     const noaRes = await pool.query('SELECT id, pedagogo_id as "pedagogoId", evaluacion_id as "evaluacionId", archivo_url as "archivoUrl", fecha_subida as "fechaSubida" FROM nota_noa');
     const prayerRes = await pool.query('SELECT id, nombre, motivo, fecha FROM prayer_requests ORDER BY fecha DESC');
 
@@ -740,7 +767,8 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
       grades,
       attendance,
       noas,
-      prayerRequests
+      prayerRequests,
+      promotionsLog
     });
   } catch(err) {
     console.error(err);
@@ -754,7 +782,10 @@ app.get('/api/admin/export', authRole(['admin']), async (req, res) => {
     let usersQuery = 'SELECT id, username, nombre, email, role, nivel FROM users';
     let usersParams = [];
     if (nivel) {
-      const nivelStr = nivel === '1' ? 'Nivel 1: Corderitos' : nivel === '2' ? 'Nivel 2: Tekníon' : 'Nivel 3: Neaniskos';
+      const nivelStr = nivel === '1' ? 'Nivel 1: Corderitos'
+        : nivel === '2' ? 'Nivel 2: Tekníon'
+        : nivel === '3' ? 'Nivel 3: Neaniskos'
+        : 'Nivel 4: Érgates';
       usersQuery += ' WHERE nivel = $1';
       usersParams.push(nivelStr);
     }
@@ -1081,6 +1112,54 @@ app.delete('/api/admin/classes/:id', authRole(['admin']), async (req, res) => {
   } catch(err) {
     console.error(err);
     res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+// Archivar / desarchivar clase
+app.post('/api/admin/classes/:id/archive', authRole(['admin']), async (req, res) => {
+  try {
+    const archived = req.body.archived !== false;
+    const year = archived ? (parseInt(req.body.year, 10) || 2026) : null;
+    await pool.query('UPDATE classes SET archived = $1, archive_year = $2 WHERE id = $3', [archived, year, req.params.id]);
+    res.json({ success: true, archived, year });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al archivar clase' });
+  }
+});
+
+// Reutilizar (clonar) clase archivada hacia el año activo 2027
+app.post('/api/admin/classes/:id/clone-to-2027', authRole(['admin']), async (req, res) => {
+  try {
+    const r = await pool.query('SELECT * FROM classes WHERE id = $1', [req.params.id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Clase no encontrada' });
+    const c = r.rows[0];
+    const newId = 'c_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+    await pool.query(
+      'INSERT INTO classes (id, titulo, nivel, numero_clase, youtube_id, ppt_url, apunte_url, descripcion, anexos_youtube, visible) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+      [newId, c.titulo, c.nivel, c.numero_clase, c.youtube_id, c.ppt_url || '', c.apunte_url || '', c.descripcion || '', c.anexos_youtube || '', false]
+    );
+    res.json({ success: true, id: newId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al reutilizar clase en 2027' });
+  }
+});
+
+app.post('/api/admin/evaluations/:id/clone-to-2027', authRole(['admin']), async (req, res) => {
+  try {
+    const r = await pool.query('SELECT * FROM evaluations WHERE id = $1', [req.params.id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Evaluación no encontrada' });
+    const e = r.rows[0];
+    const newId = 'e_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+    await pool.query(
+      'INSERT INTO evaluations (id, titulo, nivel, puntaje_total) VALUES ($1,$2,$3,$4)',
+      [newId, e.titulo, e.nivel, e.puntaje_total]
+    );
+    res.json({ success: true, id: newId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al reutilizar evaluación en 2027' });
   }
 });
 
@@ -1953,16 +2032,6 @@ app.post('/api/admin/reports/generate', authRole(['admin']), async (req, res) =>
   }
 });
 
-app.post('/api/admin/reports/demo', authRole(['admin']), async (req, res) => {
-  try {
-    const report = await extraStore.generateDemoPastoralReport(req.session.user.id);
-    res.json({ success: true, report });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Error al generar reporte de prueba' });
-  }
-});
-
 app.get('/api/admin/reports/:id/pdf', authRole(['admin']), async (req, res) => {
   try {
     const report = await extraStore.getPastoralReportById(req.params.id);
@@ -2112,11 +2181,143 @@ app.get('/api/biblia/:version/:book/:chapter', (req, res) => {
   }
 });
 
+// --------------------------------------------------------------------------
+// RUTAS API - CONSEJERÍA PASTORAL
+// --------------------------------------------------------------------------
+app.post('/api/counseling', async (req, res) => {
+  try {
+    const created = await churchStore.createCounselingRequest(req.body || {}, req.session?.user || null);
+    // Notificar push discretamente a administradores/pastores
+    churchStore.sendBroadcastPush({
+      titulo: created.urgente ? '🚨 Solicitud URGENTE de Consejería' : '🙏 Nueva solicitud de Consejería',
+      mensaje: `Para: ${created.pastorDestino} · Revisa el módulo Consejería en el panel pastoral.`,
+      url: '/admin',
+      targetScope: 'admin'
+    }).catch(() => {});
+    res.json({ success: true, request: created });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'No se pudo enviar la solicitud' });
+  }
+});
+
+app.get('/api/counseling/mine', async (req, res) => {
+  if (!req.session?.user?.id) return res.status(401).json({ error: 'Inicia sesión' });
+  try {
+    res.json({ requests: await churchStore.listMyCounselingRequests(req.session.user.id) });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al cargar tus solicitudes' });
+  }
+});
+
+app.get('/api/admin/counseling', authCounselingAccess, async (req, res) => {
+  try {
+    const [requests, summary] = await Promise.all([
+      churchStore.listCounselingRequests({ estado: req.query.estado || undefined, pastor: req.query.pastor || undefined }),
+      churchStore.getCounselingSummary()
+    ]);
+    res.json({ requests, summary });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar consejerías' });
+  }
+});
+
+app.put('/api/admin/counseling/:id', authCounselingAccess, async (req, res) => {
+  try {
+    const updated = await churchStore.updateCounselingRequest(req.params.id, req.body || {});
+    if (!updated) return res.status(404).json({ error: 'Solicitud no encontrada' });
+    res.json({ success: true, request: updated });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar consejería' });
+  }
+});
+
+app.post('/api/admin/counseling/:id/notify', authCounselingAccess, async (req, res) => {
+  try {
+    const list = await churchStore.listCounselingRequests();
+    const item = list.find(x => x.id === req.params.id);
+    if (!item || !item.userId) return res.status(400).json({ error: 'Este solicitante no tiene cuenta vinculada para notificación push.' });
+    const msg = req.body.mensaje || `Tu consejería con ${item.pastorDestino} ${item.fechaAgendada ? 'fue agendada para: ' + item.fechaAgendada : 'fue actualizada a: ' + item.estado}.`;
+    const result = await churchStore.sendBroadcastPush({
+      titulo: '🙏 Actualización de tu Consejería Pastoral',
+      mensaje: msg,
+      url: '/',
+      targetScope: 'user',
+      targetUserId: item.userId
+    });
+    res.json({ success: true, result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al notificar' });
+  }
+});
+
+app.delete('/api/admin/counseling/:id', authCounselingAccess, async (req, res) => {
+  try {
+    await churchStore.deleteCounselingRequest(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar solicitud' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - NOTAS DE LÍDERES (Para informes semanales y mensuales)
+// --------------------------------------------------------------------------
+function canManageLeaderNotes(user) {
+  if (!user) return false;
+  const isSuper = user.email && user.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  return isSuper || user.role === 'admin' || user.role === 'paidagogo' ||
+    user.permisoAdoracionLider || user.permisoDanzaLider || user.permisoFinanzas ||
+    user.permisoCunaLider || user.permisoEvangelismoLider || user.permisoSeguridadLider;
+}
+
+app.get('/api/leader-notes', async (req, res) => {
+  if (!req.session?.user || !canManageLeaderNotes(req.session.user)) {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
+  try {
+    const notes = await churchStore.listLeaderNotes({
+      ministrySlug: req.query.ministry || undefined,
+      limit: parseInt(req.query.limit || '20', 10)
+    });
+    res.json({ notes });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al cargar notas de líder' });
+  }
+});
+
+app.post('/api/leader-notes', async (req, res) => {
+  if (!req.session?.user || !canManageLeaderNotes(req.session.user)) {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
+  try {
+    const note = await churchStore.addLeaderNote(req.body || {}, req.session.user);
+    res.json({ success: true, note });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'Error al guardar nota' });
+  }
+});
+
+app.delete('/api/leader-notes/:id', async (req, res) => {
+  if (!req.session?.user || !canManageLeaderNotes(req.session.user)) {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
+  try {
+    await churchStore.deleteLeaderNote(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar nota' });
+  }
+});
+
 // Arrancar Servidor
 initDB()
   .then(() => worshipStore.seedWorshipIfEmpty())
   .then(() => churchStore.seedChurchModulesIfEmpty())
   .then(() => extraStore.seedExtraModulesIfEmpty())
+  .then(() => runDiscipuladoMigration2026())
   .then(() => {
     churchStore.startNotificationScheduler(
       () => worshipStore.listServices(),
@@ -2129,7 +2330,7 @@ initDB()
       console.log(`Web Oficial: http://localhost:${PORT}`);
       console.log(`Dashboard General Admin: http://localhost:${PORT}/admin`);
       console.log(`Área de Adoración: http://localhost:${PORT}/adoracion`);
-      console.log(`Danza y Coros: http://localhost:${PORT}/danza`);
+      console.log(`Danza y Corros: http://localhost:${PORT}/danza`);
       console.log(`Discipulado Alumnos: http://localhost:${PORT}/discipulado`);
       console.log(`Discipulado Paidagogos: http://localhost:${PORT}/discipulado/paidagogos`);
       console.log(`====================================================`);

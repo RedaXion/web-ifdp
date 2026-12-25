@@ -299,6 +299,7 @@
         </div>
       </div>
       <div id="gestionPanel" style="display:none;"></div>
+      <div id="danzaLeaderNoteBox" style="display:none; max-width:1280px; margin:16px auto;"></div>
     </div>
   </main>
 
@@ -643,6 +644,9 @@
       }
 
       window.ifdpCheckPushButton(document.getElementById('pushBtn'));
+      if (window.ifdpMountLeaderNoteBox && canManageDance) {
+        window.ifdpMountLeaderNoteBox('danzaLeaderNoteBox', 'danza-ruaj', 'Danza Ruahj y Corros IFDP');
+      }
       setDefaultMonth();
       loadData().then(() => {
         // Líderes de danza (no admin) aterrizan directamente en el panel de gestión de Danza Ruahj

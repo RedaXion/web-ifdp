@@ -155,7 +155,8 @@ async function seedExtraModulesIfEmpty() {
          VALUES ('min_evangelismo', 'Evangelismo', 'evangelismo', '#0D9488', 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', 'min_dir', 40, 365)
          ON CONFLICT (id) DO NOTHING`
       );
-      await generateDemoPastoralReport(null).catch(() => {});
+      // Eliminar reporte demo si existía (ya revisado por el usuario)
+      await pool.query("DELETE FROM pastoral_reports WHERE id = 'rep_demo_2026'").catch(() => {});
       console.log('✅ Módulos Cuna Profética, Evangelismo y Reportes IA listos.');
     } catch (e) {
       console.warn('⚠️ Aviso inicializando módulos extra:', e.message);
@@ -176,8 +177,11 @@ async function seedExtraModulesIfEmpty() {
       pos_y: 365,
       created_at: new Date().toISOString()
     });
-    saveLocal(db);
   }
+  if (db.pastoral_reports && db.pastoral_reports.some(r => r.id === 'rep_demo_2026')) {
+    db.pastoral_reports = db.pastoral_reports.filter(r => r.id !== 'rep_demo_2026');
+  }
+  saveLocal(db);
 }
 
 // ==========================================================================
@@ -597,7 +601,7 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
       pool.query('SELECT id, titulo, nivel FROM evaluations'),
       pool.query('SELECT student_id, evaluation_id, unidad, nota FROM grades'),
       pool.query('SELECT class_id, student_id, status FROM attendance'),
-      pool.query('SELECT id, fecha, tipo_reunion, titulo, asistentes_presenciales, turno_danza, notas_danza FROM worship_services ORDER BY fecha ASC'),
+      pool.query('SELECT id, fecha, tipo_reunion, titulo, asistentes_presenciales, turno_danza, notas_danza, seguridad_turnos FROM worship_services ORDER BY fecha ASC'),
       pool.query('SELECT service_id, nota_danza, modo_danza FROM worship_service_items'),
       pool.query('SELECT user_id, fecha, semana_inicio FROM worship_rehearsals'),
       pool.query('SELECT fecha, tipo, categoria, monto, project_id FROM finance_transactions ORDER BY fecha ASC'),
@@ -618,6 +622,35 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
   }
 
   const [cuna, evang] = await Promise.all([listCunaOverview(), listEvangelismOverview()]);
+
+  // Notas de líderes, Consejería (solo conteo agregado, NUNCA datos privados) y Seguridad
+  let leaderNotes = [];
+  let counselingRows = [];
+  let promotionsCount = 0;
+  if (hasPostgres) {
+    const [lnR, csR, prR] = await Promise.all([
+      pool.query('SELECT ministry_slug, author_nombre, nota, fecha FROM leader_notes WHERE incluir_en_reporte = TRUE ORDER BY fecha DESC, created_at DESC LIMIT 80').catch(() => ({ rows: [] })),
+      pool.query('SELECT estado, urgente, created_at FROM counseling_requests').catch(() => ({ rows: [] })),
+      pool.query("SELECT COUNT(*) FROM discipulado_promotions_log WHERE status = 'promovido' AND year = 2026").catch(() => ({ rows: [{ count: 0 }] }))
+    ]);
+    leaderNotes = lnR.rows.filter(n => normDate(n.fecha) >= periodoInicio && normDate(n.fecha) <= periodoFin);
+    counselingRows = csR.rows;
+    promotionsCount = parseInt(prR.rows[0]?.count || '0', 10);
+  } else {
+    const db = loadLocal();
+    leaderNotes = (db.leader_notes || []).filter(n => n.incluir_en_reporte !== false && normDate(n.fecha || n.created_at) >= periodoInicio && normDate(n.fecha || n.created_at) <= periodoFin);
+    counselingRows = db.counseling_requests || [];
+    promotionsCount = (db.discipulado_promotions_log || []).filter(p => p.status === 'promovido').length;
+  }
+  const consejeriaResumen = {
+    total: counselingRows.length,
+    enPeriodo: counselingRows.filter(c => normDate(c.created_at) >= periodoInicio && normDate(c.created_at) <= periodoFin).length,
+    pendientes: counselingRows.filter(c => c.estado === 'pendiente').length,
+    urgentes: counselingRows.filter(c => c.urgente && c.estado !== 'completada' && c.estado !== 'cancelada').length,
+    agendadas: counselingRows.filter(c => c.estado === 'agendada').length
+  };
+  const segServices = services.filter(s => normDate(s.fecha) >= periodoInicio && normDate(s.fecha) <= periodoFin);
+  const segConTurnos = segServices.filter(s => s.seguridad_turnos && String(s.seguridad_turnos).trim()).length;
 
   // 1. Discipulado: detectar alumnos con baja asistencia (<70%) o notas <4.0 / faltantes
   const students = users.filter(u => u.role === 'student');
@@ -733,6 +766,34 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
     });
   }
 
+  const resumenMinisterios = [
+    { area: 'Escuela de Discipulado', detalle: `${students.length} alumnos activos (N1–N4). Asistencia media ${countedAtt ? Math.round(sumAttPct / countedAtt) : 0}%, nota media ${countedNotas ? (sumNotas / countedNotas).toFixed(1) : 'N/A'}.` },
+    { area: 'Adoración', detalle: `${adorTeamIds.size} integrantes. ${periodReh.length} ensayo(s) registrado(s) y ${adorSinEnsayo.length} pendiente(s).` },
+    { area: 'Danza Ruahj y Corros IFDP', detalle: upcomingNoDanza > 0 ? `${upcomingNoDanza} reunión(es) próxima(s) por completar indicaciones.` : 'Indicaciones y colores semanales al día.' },
+    { area: 'Cuna Profética', detalle: `${cuna.summary.totalNinos} niño(s) activo(s), promedio ${cuna.summary.promedioAsistencia} por sesión.` },
+    { area: 'Evangelismo', detalle: `${evang.summary.totalContactos} contacto(s), ${evang.summary.decisionesFe} decisión(es) de fe, ${evang.summary.sinSeguimiento} sin seguimiento.` },
+    { area: 'Seguridad', detalle: `${segConTurnos}/${segServices.length} reunión(es) del periodo con turnos de guardia asignados.` },
+    { area: 'Finanzas', detalle: `Ingresos $${ingresosPeriodo.toLocaleString('es-CL')} · Egresos $${egresosPeriodo.toLocaleString('es-CL')} · Saldo $${(ingresosPeriodo - egresosPeriodo).toLocaleString('es-CL')}.` },
+    { area: 'Consejería Pastoral', detalle: `${consejeriaResumen.enPeriodo} solicitud(es) en el periodo · ${consejeriaResumen.pendientes} pendiente(s) (${consejeriaResumen.urgentes} urgente(s)). Detalles confidenciales resguardados.` }
+  ];
+
+  const cambiosImportantes = [];
+  if (users.filter(u => u.es_nuevo).length > 0) {
+    cambiosImportantes.push(`${users.filter(u => u.es_nuevo).length} hermano(s) registrado(s) como nuevos en Hermandad.`);
+  }
+  if (promotionsCount > 0) {
+    cambiosImportantes.push(`Promoción Discipulado 2026: ${promotionsCount} hermano(s) promovidos al siguiente nivel (incluyendo Nivel 4: Érgates).`);
+  }
+  if (consejeriaResumen.urgentes > 0) {
+    cambiosImportantes.push(`Atención: ${consejeriaResumen.urgentes} solicitud(es) de consejería marcadas como urgentes (revisar en panel pastoral).`);
+  }
+  if (evang.summary.decisionesFe > 0) {
+    cambiosImportantes.push(`Se registran ${evang.summary.decisionesFe} decisión(es) de fe en Evangelismo.`);
+  }
+  if (cambiosImportantes.length === 0) {
+    cambiosImportantes.push('Operación regular sin cambios estructurales registrados en el periodo.');
+  }
+
   return {
     tipo,
     periodoInicio,
@@ -754,6 +815,11 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
     danza: {
       proximasSinIndicaciones: upcomingNoDanza
     },
+    seguridad: {
+      reunionesPeriodo: segServices.length,
+      conTurnos: segConTurnos
+    },
+    consejeria: consejeriaResumen,
     reuniones: {
       promedioAsistencia: avgAsistenciaReunion,
       series: meetingSeries
@@ -770,6 +836,14 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
     },
     cuna: cuna.summary,
     evangelismo: evang.summary,
+    resumenMinisterios,
+    cambiosImportantes,
+    notasLideres: leaderNotes.map(n => ({
+      ministerio: n.ministry_slug,
+      autor: n.author_nombre || 'Líder',
+      nota: n.nota,
+      fecha: normDate(n.fecha)
+    })),
     alertasBase
   };
 }
@@ -827,7 +901,7 @@ Analiza este snapshot de datos reales en formato JSON y devuelve EXCLUSIVAMENTE 
   "sugerencias": ["string", "string", "string", "string"],
   "proyecciones": ["string", "string", "string"]
 }
-Incluye nombres reales de hermanos/alumnos que estén en alertasBase si existen. Datos:
+Incluye nombres reales de hermanos/alumnos que estén en alertasBase si existen, un breve resumen de cada ministerio (resumenMinisterios), cambios importantes (cambiosImportantes) y considera explícitamente las notas que dejaron los líderes (notasLideres). NUNCA reveles detalles privados de consejería (solo cifras agregadas). Datos:
 ${JSON.stringify(snap)}`;
 
   try {
@@ -1212,6 +1286,63 @@ function buildReportPdfBuffer(report) {
       sy += h;
     });
 
+    y = Math.max(py, sy) + 14;
+
+    // RESUMEN BREVE POR MINISTERIO
+    const minList = snap.resumenMinisterios || [];
+    if (minList.length) {
+      if (y > 620) { doc.addPage(); y = 46; }
+      doc.fillColor('#0F172A').fontSize(11.5).font('Helvetica-Bold').text('Resumen Breve por Ministerio', M, y);
+      y += 16;
+      minList.forEach(item => {
+        const line = `${item.area}: ${item.detalle}`;
+        doc.fontSize(8.5).font('Helvetica');
+        const mh = Math.max(18, doc.heightOfString(line, { width: CW - 20 }) + 8);
+        if (y + mh > 760) { doc.addPage(); y = 46; }
+        doc.roundedRect(M, y, CW, mh, 5).fill('#F8FAFC');
+        doc.fillColor('#0F172A').font('Helvetica-Bold').text(item.area + ': ', M + 10, y + 4, { continued: true, width: CW - 20 });
+        doc.fillColor('#334155').font('Helvetica').text(item.detalle, { width: CW - 20 });
+        y += mh + 4;
+      });
+      y += 8;
+    }
+
+    // CAMBIOS IMPORTANTES
+    const cambios = snap.cambiosImportantes || [];
+    if (cambios.length) {
+      if (y > 670) { doc.addPage(); y = 46; }
+      doc.fillColor('#1D4ED8').fontSize(11).font('Helvetica-Bold').text('Cambios Importantes del Periodo', M, y);
+      y += 15;
+      doc.fontSize(8.7).font('Helvetica').fillColor('#1E293B');
+      cambios.forEach(c => {
+        const h = doc.heightOfString('• ' + c, { width: CW - 10 }) + 4;
+        if (y + h > 760) { doc.addPage(); y = 46; }
+        doc.text('• ' + c, M + 4, y, { width: CW - 10 });
+        y += h;
+      });
+      y += 8;
+    }
+
+    // NOTAS DE LÍDERES
+    const lNotes = snap.notasLideres || [];
+    if (y > 660) { doc.addPage(); y = 46; }
+    doc.fillColor('#0F172A').fontSize(11).font('Helvetica-Bold').text('Notas de Líderes de Ministerio', M, y);
+    y += 15;
+    if (lNotes.length) {
+      lNotes.forEach(n => {
+        const txt = `[${(n.ministerio || 'general').toUpperCase()} · ${n.autor} · ${n.fecha}] ${n.nota}`;
+        doc.fontSize(8.5).font('Helvetica');
+        const nh = Math.max(20, doc.heightOfString(txt, { width: CW - 20 }) + 8);
+        if (y + nh > 760) { doc.addPage(); y = 46; }
+        doc.roundedRect(M, y, CW, nh, 5).fill('#FFF7ED');
+        doc.fillColor('#7C2D12').text(txt, M + 10, y + 4, { width: CW - 20 });
+        y += nh + 4;
+      });
+    } else {
+      doc.fillColor('#64748B').fontSize(8.5).font('Helvetica').text('No se registraron notas de líderes en este periodo.', M + 4, y);
+      y += 16;
+    }
+
     // PIE DE PÁGINA EN TODAS LAS PÁGINAS
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
@@ -1246,7 +1377,6 @@ module.exports = {
   updateEvangelismContact,
   deleteEvangelismContact,
   generatePastoralReport,
-  generateDemoPastoralReport,
   listPastoralReports,
   getPastoralReportById,
   deletePastoralReport,

@@ -180,7 +180,9 @@ function createLocalPool() {
       apunteUrl: c.apunte_url,
       descripcion: c.descripcion,
       anexosYoutube: c.anexos_youtube,
-      visible: c.visible !== false
+      visible: c.visible !== false,
+      archived: Boolean(c.archived),
+      archiveYear: c.archive_year || null
     };
   }
 
@@ -235,7 +237,51 @@ function createLocalPool() {
         if (s.includes('visible = true')) {
           list = list.filter(c => c.visible !== false);
         }
+        if (s.includes('archived IS NULL OR archived = false') || s.includes('archived = false')) {
+          list = list.filter(c => !c.archived);
+        }
         return { rows: sortClassesDesc(list).map(mapClassRow) };
+      }
+
+      // Single class lookup
+      if (s.startsWith('SELECT * FROM classes WHERE id = $1')) {
+        const c = db.classes.find(x => x.id === params[0]);
+        return { rows: c ? [c] : [] };
+      }
+
+      // Archive toggle
+      if (s.startsWith('UPDATE classes SET archived = $1')) {
+        const c = db.classes.find(x => x.id === params[2]);
+        if (c) { c.archived = params[0]; c.archive_year = params[1]; save(db); }
+        return { rows: [] };
+      }
+
+      // Single eval lookup
+      if (s.startsWith('SELECT * FROM evaluations WHERE id = $1')) {
+        const e = db.evaluations.find(x => x.id === params[0]);
+        return { rows: e ? [e] : [] };
+      }
+
+      // Insert eval
+      if (s.startsWith('INSERT INTO evaluations')) {
+        db.evaluations.push({
+          id: params[0], titulo: params[1], nivel: params[2], puntaje_total: params[3],
+          archived: false, archive_year: null, created_at: new Date().toISOString()
+        });
+        save(db);
+        return { rows: [] };
+      }
+
+      // Promotions log
+      if (s.includes('FROM discipulado_promotions_log')) {
+        const list = (db.discipulado_promotions_log || []).slice()
+          .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''))
+          .map(p => ({
+            id: p.id, year: p.year, userId: p.user_id, nombre: p.nombre,
+            fromNivel: p.from_nivel, toNivel: p.to_nivel, status: p.status,
+            nota: p.nota, asistenciaPct: p.asistencia_pct, condicion: p.condicion
+          }));
+        return { rows: list };
       }
 
       // Admin all classes
@@ -302,14 +348,19 @@ function createLocalPool() {
 
       // Evaluations
       if (s.includes('FROM evaluations WHERE nivel = $1')) {
-        const list = db.evaluations.filter(e => e.nivel === params[0]).map(e => ({
-          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total
-        }));
-        return { rows: list };
+        let list = db.evaluations.filter(e => e.nivel === params[0]);
+        if (s.includes('archived IS NULL OR archived = false') || s.includes('archived = false')) {
+          list = list.filter(e => !e.archived);
+        }
+        return { rows: list.map(e => ({
+          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total,
+          archived: Boolean(e.archived), archiveYear: e.archive_year || null
+        })) };
       }
       if (s.includes('FROM evaluations')) {
         const list = db.evaluations.map(e => ({
-          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total
+          id: e.id, titulo: e.titulo, nivel: e.nivel, puntajeTotal: e.puntaje_total,
+          archived: Boolean(e.archived), archiveYear: e.archive_year || null
         }));
         return { rows: list };
       }
@@ -353,7 +404,7 @@ function createLocalPool() {
       if (s.includes('FROM users WHERE role = $1')) {
         return { rows: db.users.filter(u => u.role === params[0]) };
       }
-      if (s.includes('FROM users ORDER BY')) {
+      if (s.includes('FROM users ORDER BY') || s.endsWith('FROM users')) {
         return { rows: db.users.map(u => ({ id: u.id, nombre: u.nombre, username: u.username, email: u.email, role: u.role, nivel: u.nivel, fotoUrl: u.foto_url || null })) };
       }
 
@@ -692,6 +743,64 @@ async function initDB() {
         font_size INTEGER DEFAULT 18,
         theme VARCHAR(20) DEFAULT 'claro',
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
+      // Sesiones persistentes (45+ días)
+      await pool.query(`CREATE TABLE IF NOT EXISTS user_sessions (
+        sid VARCHAR(255) PRIMARY KEY,
+        sess JSONB NOT NULL,
+        expire TIMESTAMPTZ NOT NULL
+      )`);
+      await pool.query('CREATE INDEX IF NOT EXISTS idx_user_sessions_expire ON user_sessions (expire)');
+
+      // Archivo Discipulado 2026 & log de promociones
+      await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS archive_year INTEGER');
+      await pool.query('ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS archive_year INTEGER');
+      await pool.query(`CREATE TABLE IF NOT EXISTS discipulado_promotions_log (
+        id VARCHAR(80) PRIMARY KEY,
+        year INTEGER NOT NULL,
+        user_id VARCHAR(50),
+        nombre VARCHAR(180),
+        from_nivel VARCHAR(100),
+        to_nivel VARCHAR(100),
+        status VARCHAR(40),
+        nota NUMERIC(3,1),
+        asistencia_pct INTEGER,
+        condicion VARCHAR(60),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
+      // Consejería Pastoral
+      await pool.query(`CREATE TABLE IF NOT EXISTS counseling_requests (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        nombre VARCHAR(180) NOT NULL,
+        rut VARCHAR(40),
+        telefono VARCHAR(60),
+        pastor_destino VARCHAR(80) NOT NULL DEFAULT 'Pastor Christopher',
+        tema VARCHAR(220) NOT NULL,
+        detalle TEXT,
+        modalidad VARCHAR(40) DEFAULT 'Presencial',
+        urgente BOOLEAN DEFAULT FALSE,
+        estado VARCHAR(40) DEFAULT 'pendiente',
+        fecha_agendada VARCHAR(60),
+        notas_pastor TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
+      // Notas de Líderes (para informes semanales y mensuales)
+      await pool.query(`CREATE TABLE IF NOT EXISTS leader_notes (
+        id VARCHAR(60) PRIMARY KEY,
+        ministry_slug VARCHAR(60) NOT NULL,
+        author_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        author_nombre VARCHAR(180),
+        nota TEXT NOT NULL,
+        incluir_en_reporte BOOLEAN DEFAULT TRUE,
+        fecha DATE DEFAULT CURRENT_DATE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);

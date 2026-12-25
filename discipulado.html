@@ -752,7 +752,12 @@
       document.getElementById('statAvgGrade').textContent = avgGrade;
 
       document.getElementById('classesList').innerHTML = sortedClasses.length === 0
-        ? `<div class="side-card" style="text-align:center; color:var(--muted);">Aún no hay clases publicadas para tu nivel.</div>`
+        ? `<div class="side-card" style="text-align:center; padding:32px 20px; color:var(--muted);">
+             <i class="ri-calendar-check-line" style="font-size:2.2rem; color:#0284C7; display:block; margin-bottom:8px;"></i>
+             <strong style="color:var(--navy); font-size:1.02rem; display:block; margin-bottom:6px;">¡Bienvenido al Año 2027 · ${student.nivel || ''}!</strong>
+             ${String(student.nivel || '').includes('Érgates') ? '<div style="font-size:0.84rem; color:#7C3AED; font-weight:700; margin-bottom:8px;">Obreros aprobados y servidores fieles (2 Tm. 2:15)</div>' : ''}
+             <span style="font-size:0.88rem;">Las clases del año 2026 ya fueron archivadas. Pronto aparecerán aquí las nuevas clases del ciclo 2027.</span>
+           </div>`
         : sortedClasses.map(c => `
           <article class="class-card">
             <div class="video-box">
