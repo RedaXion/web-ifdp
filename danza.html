@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Danza y Coros | Iglesia Familias de Paz</title>
+  <title>Danza y Corros | Iglesia Familias de Paz</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/logos-2027/apple-touch-icon.png">
@@ -218,8 +218,8 @@
       <a href="/" class="brand">
         <img src="/images/logos-2027/logo-icono-color.png" alt="Iglesia Familias de Paz">
         <div>
-          <span class="brand-title" id="brandAreaTitle">Danza y Coros</span>
-          <span class="brand-sub" id="brandAreaSub">Iglesia Familias de Paz · Danza Ruaj &amp; Coros IFDP</span>
+          <span class="brand-title" id="brandAreaTitle">Danza y Corros</span>
+          <span class="brand-sub" id="brandAreaSub">Iglesia Familias de Paz · Danza Ruahj &amp; Corros IFDP</span>
         </div>
       </a>
       <div class="nav-actions">
@@ -239,12 +239,12 @@
     <!-- LOGIN: EXACTAMENTE LOS MISMOS COLORES QUE /ADORACION -->
     <div id="loginView" class="login-shell">
       <img src="/images/logos-2027/logo-icono-color.png" alt="Iglesia Familias de Paz" class="login-logo">
-      <h1>Danza y Coros</h1>
-      <p>Ingresa con tu usuario para acceder a <strong>Danza Ruaj</strong> o <strong>Coros IFDP</strong> según tu perfil.</p>
+      <h1>Danza y Corros</h1>
+      <p>Ingresa con tu usuario para acceder a <strong>Danza Ruahj</strong> o <strong>Corros IFDP</strong> según tu perfil.</p>
       <form id="loginForm">
         <div class="field">
           <label>Usuario, Nombre o Email</label>
-          <input type="text" id="loginUsername" placeholder="Ej: Danitza Valdebenito" autocomplete="username" required>
+          <input type="text" id="loginUsername" placeholder="Ej: Danitza Valdenegro" autocomplete="username" required>
         </div>
         <div class="field">
           <label>Contraseña</label>
@@ -252,15 +252,15 @@
           <i class="ri-eye-line eye-toggle" onclick="const p=document.getElementById('loginPassword'); p.type=p.type==='password'?'text':'password'; this.classList.toggle('ri-eye-off-line'); this.classList.toggle('ri-eye-line');"></i>
         </div>
         <div id="loginError" style="color:#DC2626; font-size:0.84rem; font-weight:600; margin-bottom:12px; display:none;"></div>
-        <button type="submit" class="btn" style="width:100%; padding:12px; background:linear-gradient(135deg,#F59E0B,#EA580C); color:#FFF; box-shadow:0 6px 18px rgba(245,158,11,0.28);">Ingresar a Danza y Coros <i class="ri-arrow-right-line"></i></button>
+        <button type="submit" class="btn" style="width:100%; padding:12px; background:linear-gradient(135deg,#F59E0B,#EA580C); color:#FFF; box-shadow:0 6px 18px rgba(245,158,11,0.28);">Ingresar a Danza y Corros <i class="ri-arrow-right-line"></i></button>
       </form>
     </div>
 
     <div id="appView" style="display:none;">
       <section class="area-hero">
         <div>
-          <span class="pill-hero" id="heroPill"><i class="ri-sparkling-2-fill"></i> Danza Ruaj</span>
-          <h1 id="heroTitle">Programación de Alabanzas y Danza Ruaj</h1>
+          <span class="pill-hero" id="heroPill"><i class="ri-sparkling-2-fill"></i> Danza Ruahj</span>
+          <h1 id="heroTitle">Programación de Alabanzas y Danza Ruahj</h1>
           <p id="heroSubtitle">Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo (libre o coreografía), los videos y avisos de tus líderes.</p>
         </div>
         <div id="heroRightActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
@@ -271,7 +271,7 @@
           <button class="tab-btn active" id="tabSemanal" onclick="setMode('semanal')"><i class="ri-calendar-event-line"></i> Semanal</button>
           <button class="tab-btn" id="tabMensual" onclick="setMode('mensual')"><i class="ri-calendar-2-line"></i> Mensual</button>
           <button class="tab-btn" id="tabChat" onclick="setMode('chat')"><i class="ri-megaphone-line"></i> Avisos de Líderes</button>
-          <button class="tab-btn" id="tabGestion" style="display:none;" onclick="setMode('gestion')"><i class="ri-edit-box-line"></i> Gestión Danza Ruaj</button>
+          <button class="tab-btn" id="tabGestion" style="display:none;" onclick="setMode('gestion')"><i class="ri-edit-box-line"></i> Gestión Danza Ruahj</button>
         </div>
         <div class="month-picker" id="monthPickerBox" style="display:none;">
           <i class="ri-calendar-line" style="color:var(--accent);"></i>
@@ -326,23 +326,23 @@
 
       if (isMale) {
         ministrySlug = 'coros-ifdp';
-        document.title = 'Coros IFDP | Iglesia Familias de Paz';
-        document.getElementById('brandAreaTitle').textContent = 'Coros IFDP';
-        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Coros';
-        document.getElementById('heroPill').innerHTML = '<i class="ri-team-fill"></i> Coros IFDP';
-        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Coros IFDP';
+        document.title = 'Corros IFDP | Iglesia Familias de Paz';
+        document.getElementById('brandAreaTitle').textContent = 'Corros IFDP';
+        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Corros';
+        document.getElementById('heroPill').innerHTML = '<i class="ri-team-fill"></i> Corros IFDP';
+        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Corros IFDP';
         document.getElementById('heroSubtitle').innerHTML = 'Revisa las listas de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo de cada canción y los avisos de liderazgo.';
-        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Coros IFDP';
+        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Corros IFDP';
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1E3A8A');
       } else {
         ministrySlug = 'danza-ruaj';
-        document.title = 'Danza Ruaj | Iglesia Familias de Paz';
-        document.getElementById('brandAreaTitle').textContent = 'Danza Ruaj';
-        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Coros';
-        document.getElementById('heroPill').innerHTML = '<i class="ri-sparkling-2-fill"></i> Danza Ruaj';
-        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Danza Ruaj';
+        document.title = 'Danza Ruahj | Iglesia Familias de Paz';
+        document.getElementById('brandAreaTitle').textContent = 'Danza Ruahj';
+        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Corros';
+        document.getElementById('heroPill').innerHTML = '<i class="ri-sparkling-2-fill"></i> Danza Ruahj';
+        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Danza Ruahj';
         document.getElementById('heroSubtitle').innerHTML = 'Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, si es <strong>Libre</strong> o con <strong>Coreografía</strong>, y tus links de práctica.';
-        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Danza Ruaj';
+        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Danza Ruahj';
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#831843');
       }
     }
@@ -403,12 +403,15 @@
       const jubilo = (sv.items || []).filter(it => it.tipo !== 'adoracion');
       const adoracion = (sv.items || []).filter(it => it.tipo === 'adoracion');
       const cls = sv.tipoReunion === 'miercoles' ? 'miercoles' : '';
+      const cStyle = sv.colorHex ? `style="background:linear-gradient(135deg, #0F172A 0%, ${esc(sv.colorHex)} 100%);"` : '';
+      const colorBadge = sv.colorSemanal ? `<span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.4); color:#FFF; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800; margin-top:6px;"><span style="width:10px; height:10px; border-radius:50%; background:${esc(sv.colorHex || '#F59E0B')}; border:1px solid #FFF;"></span> Color semanal: ${esc(sv.colorSemanal)}</span>` : '';
       return `
-        <article class="service-card">
-          <div class="service-head ${cls}">
+        <article class="service-card" ${sv.colorHex ? `style="border-top:5px solid ${esc(sv.colorHex)};"` : ''}>
+          <div class="service-head ${cls}" ${cStyle}>
             <div>
               <div class="service-date">${esc(formatFecha(sv.fecha))}</div>
               <div class="service-title">${esc(sv.titulo || (sv.tipoReunion === 'miercoles' ? 'Reunión General Miércoles' : 'Reunión General Domingo'))}</div>
+              ${colorBadge}
             </div>
             <div class="meta-chip"><strong>Turno</strong>${esc(sv.turnoDanza || 'Por confirmar')}</div>
           </div>
@@ -450,7 +453,7 @@
       }
       box.innerHTML = `
         <div style="background:var(--accent-soft); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:0.86rem; color:var(--navy);">
-          <strong><i class="ri-shield-check-line"></i> Panel de Líder Danza Ruaj:</strong> Tus cambios de <em>modalidad (Libre / Coreografía)</em>, <em>indicación</em> y <em>link de coreografía</em> se guardan aparte y <strong>no sobrescriben</strong> los links de YouTube del Área de Adoración.
+          <strong><i class="ri-shield-check-line"></i> Panel de Líder Danza Ruahj:</strong> Tus cambios de <em>modalidad (Libre / Coreografía)</em>, <em>indicación</em> y <em>link de coreografía</em> se guardan aparte y <strong>no sobrescriben</strong> los links de YouTube del Área de Adoración.
         </div>
         ${allServices.map(sv => `
           <article class="service-card">
@@ -462,10 +465,17 @@
               <button type="button" class="btn btn-ghost" style="background:rgba(255,255,255,0.18); color:#FFF; border-color:rgba(255,255,255,0.4);" onclick="saveLeaderService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno y Vestuario</button>
             </div>
             <div style="padding:16px 20px;">
-              <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:16px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:12px; margin-bottom:16px;">
+                <div>
+                  <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS los ministerios)</label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input type="color" id="lgColorHex_${sv.id}" value="${esc(sv.colorHex || '#BE185D')}" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
+                    <input class="edit-input" style="flex:1;" id="lgColorNom_${sv.id}" value="${esc(sv.colorSemanal || '')}" placeholder="Ej: Dorado / Morado / Blanco">
+                  </div>
+                </div>
                 <div>
                   <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno de Danza</label>
-                  <input class="edit-input" style="width:100%;" id="lgTurno_${sv.id}" value="${esc(sv.turnoDanza || '')}" placeholder="Ej: Cynthia, Danitza, Pastora Jocelyn">
+                  <input class="edit-input" style="width:100%;" id="lgTurno_${sv.id}" value="${esc(sv.turnoDanza || '')}" placeholder="Ej: Cynthia Valdenegro, Danitza Valdenegro">
                 </div>
                 <div>
                   <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
@@ -504,15 +514,17 @@
     async function saveLeaderService(svId) {
       const turnoDanza = document.getElementById('lgTurno_' + svId).value;
       const notasDanza = document.getElementById('lgNotas_' + svId).value;
+      const colorSemanal = document.getElementById('lgColorNom_' + svId)?.value.trim() || '';
+      const colorHex = document.getElementById('lgColorHex_' + svId)?.value || '';
       const res = await fetch(`/api/danza/services/${svId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ turnoDanza, notasDanza })
+        body: JSON.stringify({ turnoDanza, notasDanza, colorSemanal, colorHex })
       });
       if (res.ok) {
         await loadData();
-        alert('Turno y vestuario guardados.');
+        alert('Color semanal, turno y vestuario guardados.');
       } else {
         const e = await res.json().catch(() => ({}));
         alert(e.error || 'No tienes permiso para editar.');
@@ -531,7 +543,7 @@
       });
       if (res.ok) {
         await loadData();
-        alert('Alabanza actualizada para Danza Ruaj (sin tocar el link de Adoración).');
+        alert('Alabanza actualizada para Danza Ruahj (sin tocar el link de Adoración).');
       } else {
         const e = await res.json().catch(() => ({}));
         alert(e.error || 'No se pudo guardar.');
@@ -554,12 +566,29 @@
                   <small>${new Date(m.createdAt).toLocaleString('es-CL')}</small>
                 </div>
                 <p style="font-size:0.9rem; white-space:pre-wrap;">${esc(m.mensaje)}</p>
+                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(0,0,0,0.12);">
+                  ${(m.replies || []).map(rp => `<div style="font-size:0.82rem; background:rgba(255,255,255,0.72); padding:6px 10px; border-radius:8px; margin-bottom:5px;"><strong>${esc(rp.senderNombre)}:</strong> ${esc(rp.mensaje)}</div>`).join('')}
+                  <div style="display:flex; gap:6px; margin-top:6px;">
+                    <input id="repD_${m.id}" placeholder="Comentar en este aviso (tipo Classroom)..." style="flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:999px; font-size:0.8rem;">
+                    <button type="button" class="btn btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="replyDanzaMsg('${m.id}')">Responder</button>
+                  </div>
+                </div>
               </div>
             `).join('')
           : `<p style="color:var(--muted); padding:14px 0;">Aún no hay avisos publicados por los líderes.</p>`;
       } catch {
         box.innerHTML = '<p style="color:#DC2626;">Error al cargar avisos.</p>';
       }
+    }
+
+    async function replyDanzaMsg(msgId) {
+      const inp = document.getElementById('repD_' + msgId);
+      const mensaje = (inp?.value || '').trim();
+      if (!mensaje) return;
+      const res = await fetch(`/api/ministries/messages/${msgId}/replies`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ mensaje })
+      });
+      if (res.ok) loadChat();
     }
 
     async function sendChatMessage() {
@@ -616,7 +645,7 @@
       window.ifdpCheckPushButton(document.getElementById('pushBtn'));
       setDefaultMonth();
       loadData().then(() => {
-        // Líderes de danza (no admin) aterrizan directamente en el panel de gestión de Danza Ruaj
+        // Líderes de danza (no admin) aterrizan directamente en el panel de gestión de Danza Ruahj
         if (user.permisoDanzaLider && user.role !== 'admin' && !user.isSuperAdmin) {
           setMode('gestion');
         }

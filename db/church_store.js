@@ -73,7 +73,10 @@ function mapUser(u) {
     permisoDanzaLider: Boolean(u.permiso_danza_lider || u.permisoDanzaLider),
     permisoAdoracionLider: Boolean(u.permiso_adoracion_lider || u.permisoAdoracionLider),
     permisoCunaLider: Boolean(u.permiso_cuna_lider || u.permisoCunaLider),
-    permisoEvangelismoLider: Boolean(u.permiso_evangelismo_lider || u.permisoEvangelismoLider)
+    permisoEvangelismoLider: Boolean(u.permiso_evangelismo_lider || u.permisoEvangelismoLider),
+    permisoSeguridadLider: Boolean(u.permiso_seguridad_lider || u.permisoSeguridadLider),
+    contactoEmergenciaNombre: u.contacto_emergencia_nombre || u.contactoEmergenciaNombre || '',
+    contactoEmergenciaTelefono: u.contacto_emergencia_telefono || u.contactoEmergenciaTelefono || ''
   };
 }
 
@@ -81,18 +84,35 @@ function mapUser(u) {
 // SEED DE PROYECTO FINANCIERO ("Aislación Térmica") + MINISTERIOS + ADMIN
 // ==========================================================================
 const DEFAULT_MINISTRIES = [
-  { id: 'min_dir', nombre: 'Dirección General', slug: 'direccion', color: '#0F172A', descripcion: 'Pastorado y cobertura general de Iglesia Familias de Paz.', parent_id: null, pos_x: 420, pos_y: 20 },
-  { id: 'min_discipulado', nombre: 'Escuela de Discipulado', slug: 'discipulado', color: '#0284C7', descripcion: 'Formación bíblica por niveles: Corderitos, Teknión y Neaniskos.', parent_id: 'min_dir', pos_x: 40, pos_y: 190 },
-  { id: 'min_adoracion', nombre: 'Área de Adoración', slug: 'adoracion', color: '#EA580C', descripcion: 'Alabanza, adoración, secuencias y turnos semanales.', parent_id: 'min_dir', pos_x: 290, pos_y: 190 },
-  { id: 'min_danza', nombre: 'Danza Ruaj', slug: 'danza-ruaj', color: '#BE185D', descripcion: 'Expresión profética de danza (hermanas).', parent_id: 'min_adoracion', pos_x: 160, pos_y: 365 },
-  { id: 'min_coros', nombre: 'Coros IFDP', slug: 'coros-ifdp', color: '#1D4ED8', descripcion: 'Expresión coral y adoración (hermanos).', parent_id: 'min_adoracion', pos_x: 410, pos_y: 365 },
-  { id: 'min_finanzas', nombre: 'Finanzas', slug: 'finanzas', color: '#16A34A', descripcion: 'Administración de diezmos, ofrendas, cafetería y proyectos.', parent_id: 'min_dir', pos_x: 550, pos_y: 190 },
-  { id: 'min_multimedia', nombre: 'Multimedia', slug: 'multimedia', color: '#475569', descripcion: 'Audio, video, streaming y redes sociales.', parent_id: 'min_dir', pos_x: 790, pos_y: 190 },
-  { id: 'min_protocolo', nombre: 'Protocolo', slug: 'protocolo', color: '#64748B', descripcion: 'Bienvenida y orden en reuniones generales.', parent_id: 'min_dir', pos_x: 660, pos_y: 365 },
-  { id: 'min_intercesion', nombre: 'Intercesión', slug: 'intercesion', color: '#7C3AED', descripcion: 'Oración continua y motivos de la congregación.', parent_id: 'min_dir', pos_x: 890, pos_y: 365 },
-  { id: 'min_cuna', nombre: 'Cuna Profética', slug: 'cuna-profetica', color: '#D97706', descripcion: 'Ministerio infantil de la iglesia.', parent_id: 'min_dir', pos_x: 290, pos_y: 520 },
-  { id: 'min_seguridad', nombre: 'Seguridad', slug: 'seguridad', color: '#334155', descripcion: 'Resguardo y bienestar en actividades presenciales.', parent_id: 'min_dir', pos_x: 540, pos_y: 520 },
-  { id: 'min_logistica', nombre: 'Logística', slug: 'logistica', color: '#0369A1', descripcion: 'Equipamiento y preparación de espacios.', parent_id: 'min_dir', pos_x: 780, pos_y: 520 }
+  { id: 'min_dir', nombre: 'Pastor Christopher', slug: 'direccion', color: '#0F172A', descripcion: 'Autoridad máxima, pastorado y cobertura general de Iglesia Familias de Paz.', parent_id: null, pos_x: 460, pos_y: 20 },
+  { id: 'min_discipulado', nombre: 'Escuela de Discipulado', slug: 'discipulado', color: '#0284C7', descripcion: 'Formación bíblica por niveles: Corderitos, Teknión y Neaniskos.', parent_id: 'min_dir', pos_x: 40, pos_y: 185 },
+  { id: 'min_adoracion', nombre: 'Área de Adoración', slug: 'adoracion', color: '#EA580C', descripcion: 'Alabanza, adoración, secuencias y turnos semanales.', parent_id: 'min_dir', pos_x: 310, pos_y: 185 },
+  { id: 'min_danza', nombre: 'Danza Ruahj', slug: 'danza-ruaj', color: '#BE185D', descripcion: 'Expresión profética de danza (hermanas).', parent_id: 'min_adoracion', pos_x: 180, pos_y: 350 },
+  { id: 'min_coros', nombre: 'Corros IFDP', slug: 'coros-ifdp', color: '#1D4ED8', descripcion: 'Expresión coral y adoración (hermanos).', parent_id: 'min_adoracion', pos_x: 430, pos_y: 350 },
+  { id: 'min_finanzas', nombre: 'Finanzas', slug: 'finanzas', color: '#16A34A', descripcion: 'Administración de diezmos, ofrendas, cafetería y proyectos.', parent_id: 'min_dir', pos_x: 590, pos_y: 185 },
+  { id: 'min_multimedia', nombre: 'Multimedia', slug: 'multimedia', color: '#475569', descripcion: 'Audio, video, streaming y redes sociales.', parent_id: 'min_dir', pos_x: 860, pos_y: 185 },
+  { id: 'min_protocolo', nombre: 'Protocolo', slug: 'protocolo', color: '#64748B', descripcion: 'Bienvenida y orden en reuniones generales.', parent_id: 'min_dir', pos_x: 700, pos_y: 350 },
+  { id: 'min_intercesion', nombre: 'Intercesión', slug: 'intercesion', color: '#7C3AED', descripcion: 'Oración continua y motivos de la congregación.', parent_id: 'min_dir', pos_x: 940, pos_y: 350 },
+  { id: 'min_cuna', nombre: 'Cuna Profética', slug: 'cuna-profetica', color: '#D97706', descripcion: 'Ministerio infantil de la iglesia.', parent_id: 'min_dir', pos_x: 180, pos_y: 505 },
+  { id: 'min_seguridad', nombre: 'Seguridad', slug: 'seguridad', color: '#334155', descripcion: 'Turnos de guardia, resguardo y bienestar en actividades presenciales.', parent_id: 'min_dir', pos_x: 460, pos_y: 505 },
+  { id: 'min_logistica', nombre: 'Logística', slug: 'logistica', color: '#0369A1', descripcion: 'Equipamiento y preparación de espacios.', parent_id: 'min_dir', pos_x: 740, pos_y: 505 },
+  { id: 'min_evangelismo', nombre: 'Evangelismo', slug: 'evangelismo', color: '#0D9488', descripcion: 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', parent_id: 'min_dir', pos_x: 40, pos_y: 350 }
+];
+
+const DEFAULT_AUTOMATIONS = [
+  { id: 'auto_rep_sem', nombre: 'Reporte Pastoral Semanal (IA)', titulo: '📊 Reporte Pastoral Semanal listo (PDF)', mensaje: 'Ya está disponible el análisis semanal con gráficos, alertas y sugerencias en /admin → Reportes IA.', url: '/admin', target_scope: 'admin', frecuencia: 'semanal', dia_semana: 'Mon', hora: 7, minuto: 30, activa: true },
+  { id: 'auto_rep_mes', nombre: 'Reporte Pastoral Mensual (Primer Lunes)', titulo: '📑 Reporte Pastoral Mensual listo (PDF)', mensaje: 'Ya puedes revisar y descargar el recuento ejecutivo del mes pasado en /admin → Reportes IA.', url: '/admin', target_scope: 'admin', frecuencia: 'primer_lunes_mes', dia_semana: 'Mon', hora: 8, minuto: 0, activa: true },
+  { id: 'auto_danza_dom', nombre: 'Danza Ruahj — Domingo en la noche', titulo: '💃 Danza Ruahj: Carga las indicaciones de la semana', mensaje: 'Recuerda ingresar al dashboard de Danza Ruahj para definir Color Semanal, Libre/Coreografía y videos de esta semana.', url: '/danza', target_scope: 'danza_lider', frecuencia: 'semanal', dia_semana: 'Sun', hora: 21, minuto: 0, activa: true },
+  { id: 'auto_danza_lun', nombre: 'Danza Ruahj — Lunes en la mañana', titulo: '🌅 Recordatorio Danza Ruahj', mensaje: 'Buenos días. Verifica que las indicaciones de danza para miércoles y domingo ya estén listas en el dashboard.', url: '/danza', target_scope: 'danza_lider', frecuencia: 'semanal', dia_semana: 'Mon', hora: 8, minuto: 30, activa: true },
+  { id: 'auto_cuna_lun', nombre: 'Turnos Cuna Profética — Lunes AM', titulo: '🧒 Te toca turno en Cuna Profética', mensaje: 'Revisa el tema y los detalles de tu turno de esta semana en el dashboard de Cuna Profética.', url: '/admin', target_scope: 'cuna_turnos', frecuencia: 'semanal', dia_semana: 'Mon', hora: 8, minuto: 30, activa: true },
+  { id: 'auto_seg_lun', nombre: 'Turnos Seguridad — Lunes AM', titulo: '🛡️ Te toca turno de guardia en Seguridad', mensaje: 'Revisa tu turno de guardia asignado para las reuniones de esta semana.', url: '/admin', target_scope: 'seguridad_turnos', frecuencia: 'semanal', dia_semana: 'Mon', hora: 8, minuto: 30, activa: true },
+  { id: 'auto_ador_lun', nombre: 'Lista semanal Adoración y Danza y Corros', titulo: '🎵 Lista semanal de Adoración y Danza y Corros', mensaje: 'Ya está disponible la lista semanal. Recuerda revisar las listas, envíos y registrar tu ensayo.', url: '/adoracion', target_scope: 'adoracion_danza', frecuencia: 'semanal', dia_semana: 'Mon', hora: 9, minuto: 0, activa: true },
+  { id: 'auto_mes_25', nombre: 'Recordatorio mensual enviar lista (Día 25)', titulo: '📅 Recordatorio mensual: Enviar lista de alabanzas', mensaje: 'Se acerca el próximo mes. Recuerda armar y enviar la programación mensual de Adoración.', url: '/admin', target_scope: 'user_chris', frecuencia: 'mensual', dia_mes: 25, hora: 10, minuto: 0, activa: true },
+  { id: 'auto_mes_28', nombre: 'Recordatorio mensual enviar lista (Día 28)', titulo: '📅 Último recordatorio: Lista mensual de alabanzas', mensaje: 'Verifica que la programación mensual de Adoración del próximo mes ya esté lista y enviada.', url: '/admin', target_scope: 'user_chris', frecuencia: 'mensual', dia_mes: 28, hora: 19, minuto: 0, activa: true },
+  { id: 'auto_reun_mar', nombre: 'Reunión General — 1 día antes (Martes)', titulo: '🙏 Mañana tenemos Reunión General (Miércoles 8 PM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Tue', hora: 10, minuto: 0, activa: true },
+  { id: 'auto_reun_sab', nombre: 'Reunión General — 1 día antes (Sábado)', titulo: '🙏 Mañana tenemos Reunión General (Domingo 10 AM)', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sat', hora: 10, minuto: 0, activa: true },
+  { id: 'auto_reun_mie2h', nombre: 'Reunión General — 2 hrs antes (Miércoles)', titulo: '⏰ ¡En 2 horas tenemos reunión!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Wed', hora: 18, minuto: 0, activa: true },
+  { id: 'auto_reun_dom2h', nombre: 'Reunión General — 2 hrs antes (Domingo)', titulo: '⏰ ¡En 2 horas tenemos reunión!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sun', hora: 8, minuto: 0, activa: true }
 ];
 
 async function seedChurchModulesIfEmpty() {
@@ -136,6 +156,26 @@ async function seedChurchModulesIfEmpty() {
            ON CONFLICT (ministry_id, user_id) DO NOTHING`
         );
       }
+      // Renombrar ortografía oficial en ministerios existentes (non-destructive)
+      await pool.query("UPDATE ministries SET nombre = 'Danza Ruahj' WHERE slug = 'danza-ruaj' AND nombre <> 'Danza Ruahj'");
+      await pool.query("UPDATE ministries SET nombre = 'Corros IFDP' WHERE slug = 'coros-ifdp' AND nombre <> 'Corros IFDP'");
+      await pool.query("UPDATE ministries SET nombre = 'Pastor Christopher' WHERE slug = 'direccion' AND nombre = 'Dirección General'");
+      // Permisos de líderes conocidos (si ya existen en DB)
+      await pool.query("UPDATE users SET permiso_seguridad_lider = TRUE WHERE LOWER(nombre) LIKE '%jessica%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%' OR LOWER(nombre) LIKE '%danitza%'");
+      await pool.query("UPDATE users SET permiso_danza_lider = TRUE, sexo = 'F' WHERE LOWER(nombre) LIKE '%cynthia%' OR LOWER(nombre) LIKE '%cinthia%' OR LOWER(nombre) LIKE '%danitza%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%'");
+
+      // Seed Automations
+      const aCnt = await pool.query('SELECT COUNT(*) FROM notification_automations');
+      if (parseInt(aCnt.rows[0].count, 10) === 0) {
+        for (const a of DEFAULT_AUTOMATIONS) {
+          await pool.query(
+            `INSERT INTO notification_automations (id, nombre, titulo, mensaje, url, target_scope, frecuencia, dia_semana, dia_mes, hora, minuto, activa)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT (id) DO NOTHING`,
+            [a.id, a.nombre, a.titulo, a.mensaje, a.url, a.target_scope, a.frecuencia, a.dia_semana || null, a.dia_mes || null, a.hora, a.minuto, a.activa]
+          );
+        }
+      }
+
       // Ensure VAPID keys exist in DB
       await ensureVapidKeys();
       console.log('✅ Módulos Hermandad, Finanzas, Organigrama y Notificaciones listos.');
@@ -166,18 +206,43 @@ async function seedChurchModulesIfEmpty() {
   if (!db.users.find(u => (u.username || '').toLowerCase() === 'danitza')) {
     db.users.push({
       id: 'u_danitza_demo',
-      nombre: 'Danitza Valdebenito',
+      nombre: 'Danitza Valdenegro',
       username: 'danitza',
       email: 'danitza@ifdp.cl',
       password_hash: bcrypt.hashSync('123456', 10),
       role: 'danza',
-      nivel: 'Danza Ruaj',
+      nivel: 'Danza Ruahj',
       sexo: 'F',
       permiso_finanzas: true,
       permiso_danza_lider: true,
+      permiso_seguridad_lider: true,
       created_at: new Date().toISOString()
     });
   }
+  if (!db.users.find(u => (u.username || '').toLowerCase() === 'jessica')) {
+    db.users.push({
+      id: 'u_jessica_demo',
+      nombre: 'Jessica Arcaña',
+      username: 'jessica',
+      email: 'jessica@ifdp.cl',
+      password_hash: bcrypt.hashSync('123456', 10),
+      role: 'miembro',
+      nivel: '',
+      sexo: 'F',
+      permiso_seguridad_lider: true,
+      created_at: new Date().toISOString()
+    });
+  }
+  if (!db.notification_automations) db.notification_automations = [];
+  if (db.notification_automations.length === 0) {
+    DEFAULT_AUTOMATIONS.forEach(a => db.notification_automations.push({ ...a }));
+  }
+  // Renombrar si existía ortografía antigua en local_dev.json
+  db.ministries.forEach(m => {
+    if (m.slug === 'danza-ruaj') m.nombre = 'Danza Ruahj';
+    if (m.slug === 'coros-ifdp') m.nombre = 'Corros IFDP';
+    if (m.slug === 'direccion') m.nombre = 'Pastor Christopher';
+  });
   if (db.finance_projects.length === 0) {
     db.finance_projects.push({
       id: 'fp_aislacion',
@@ -272,20 +337,56 @@ async function createHermano(data) {
     permiso_adoracion_lider: Boolean(data.permisoAdoracionLider),
     permiso_cuna_lider: Boolean(data.permisoCunaLider),
     permiso_evangelismo_lider: Boolean(data.permisoEvangelismoLider),
+    permiso_seguridad_lider: Boolean(data.permisoSeguridadLider),
+    contacto_emergencia_nombre: (data.contactoEmergenciaNombre || '').trim(),
+    contacto_emergencia_telefono: (data.contactoEmergenciaTelefono || '').trim(),
     foto_url: data.fotoUrl || null
   };
   if (hasPostgres) {
     await pool.query(
-      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, foto_url)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
-      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.foto_url]
+      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
+      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.permiso_seguridad_lider, row.contacto_emergencia_nombre, row.contacto_emergencia_telefono, row.foto_url]
     );
   } else {
     const db = loadLocal();
     db.users.push({ ...row, created_at: new Date().toISOString() });
     saveLocal(db);
   }
+  if (Array.isArray(data.ministryIds)) {
+    await syncUserMinistries(row.id, data.ministryIds);
+  }
   return mapUser(row);
+}
+
+async function syncUserMinistries(userId, ministryIds = []) {
+  const cleanIds = Array.from(new Set((ministryIds || []).filter(Boolean)));
+  if (hasPostgres) {
+    const cur = (await pool.query('SELECT ministry_id FROM ministry_members WHERE user_id = $1', [userId])).rows.map(r => r.ministry_id);
+    for (const mid of cur) {
+      if (!cleanIds.includes(mid)) {
+        await pool.query('DELETE FROM ministry_members WHERE ministry_id = $1 AND user_id = $2', [mid, userId]);
+      }
+    }
+    for (const mid of cleanIds) {
+      if (!cur.includes(mid)) {
+        const id = 'mm_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        await pool.query(
+          'INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider) VALUES ($1,$2,$3,$4,FALSE) ON CONFLICT (ministry_id, user_id) DO NOTHING',
+          [id, mid, userId, 'Integrante']
+        );
+      }
+    }
+  } else {
+    const db = loadLocal();
+    db.ministry_members = db.ministry_members.filter(x => x.user_id !== userId || cleanIds.includes(x.ministry_id));
+    for (const mid of cleanIds) {
+      if (!db.ministry_members.find(x => x.user_id === userId && x.ministry_id === mid)) {
+        db.ministry_members.push({ id: 'mm_' + Date.now() + '_' + Math.floor(Math.random() * 10000), ministry_id: mid, user_id: userId, funcion: 'Integrante', es_lider: false });
+      }
+    }
+    saveLocal(db);
+  }
 }
 
 async function updateHermano(id, data, isSelfUpdate = false) {
@@ -301,13 +402,15 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     const sexo = data.sexo !== undefined ? (data.sexo === 'F' ? 'F' : 'M') : c.sexo;
     const telefono = data.telefono !== undefined ? data.telefono.trim() : c.telefono;
     const foto_url = data.fotoUrl !== undefined ? data.fotoUrl : c.foto_url;
+    const contacto_emergencia_nombre = data.contactoEmergenciaNombre !== undefined ? data.contactoEmergenciaNombre.trim() : (c.contacto_emergencia_nombre || '');
+    const contacto_emergencia_telefono = data.contactoEmergenciaTelefono !== undefined ? data.contactoEmergenciaTelefono.trim() : (c.contacto_emergencia_telefono || '');
 
     if (isSelfUpdate) {
       await pool.query(
-        `UPDATE users SET nombre=$1, email=$2, rut=$3, direccion=$4, edad=$5, sexo=$6, telefono=$7, foto_url=$8 WHERE id=$9`,
-        [nombre, email, rut, direccion, edad, sexo, telefono, foto_url, id]
+        `UPDATE users SET nombre=$1, email=$2, rut=$3, direccion=$4, edad=$5, sexo=$6, telefono=$7, foto_url=$8, contacto_emergencia_nombre=$9, contacto_emergencia_telefono=$10 WHERE id=$11`,
+        [nombre, email, rut, direccion, edad, sexo, telefono, foto_url, contacto_emergencia_nombre, contacto_emergencia_telefono, id]
       );
-      return mapUser({ ...c, nombre, email, rut, direccion, edad, sexo, telefono, foto_url });
+      return mapUser({ ...c, nombre, email, rut, direccion, edad, sexo, telefono, foto_url, contacto_emergencia_nombre, contacto_emergencia_telefono });
     }
 
     const username = data.username !== undefined ? data.username.trim() : c.username;
@@ -319,20 +422,22 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     const permiso_adoracion_lider = data.permisoAdoracionLider !== undefined ? Boolean(data.permisoAdoracionLider) : Boolean(c.permiso_adoracion_lider);
     const permiso_cuna_lider = data.permisoCunaLider !== undefined ? Boolean(data.permisoCunaLider) : Boolean(c.permiso_cuna_lider);
     const permiso_evangelismo_lider = data.permisoEvangelismoLider !== undefined ? Boolean(data.permisoEvangelismoLider) : Boolean(c.permiso_evangelismo_lider);
+    const permiso_seguridad_lider = data.permisoSeguridadLider !== undefined ? Boolean(data.permisoSeguridadLider) : Boolean(c.permiso_seguridad_lider);
 
     if (data.password && data.password.trim()) {
       const hash = bcrypt.hashSync(data.password, 10);
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17 WHERE id=$18`,
-        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20 WHERE id=$21`,
+        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, id]
       );
     } else {
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16 WHERE id=$17`,
-        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, contacto_emergencia_nombre=$18, contacto_emergencia_telefono=$19 WHERE id=$20`,
+        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, id]
       );
     }
-    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider });
+    if (Array.isArray(data.ministryIds)) await syncUserMinistries(id, data.ministryIds);
+    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono });
   }
 
   const db = loadLocal();
@@ -346,6 +451,8 @@ async function updateHermano(id, data, isSelfUpdate = false) {
   if (data.sexo !== undefined) u.sexo = data.sexo === 'F' ? 'F' : 'M';
   if (data.telefono !== undefined) u.telefono = data.telefono.trim();
   if (data.fotoUrl !== undefined) u.foto_url = data.fotoUrl;
+  if (data.contactoEmergenciaNombre !== undefined) u.contacto_emergencia_nombre = data.contactoEmergenciaNombre.trim();
+  if (data.contactoEmergenciaTelefono !== undefined) u.contacto_emergencia_telefono = data.contactoEmergenciaTelefono.trim();
   if (!isSelfUpdate) {
     if (data.username !== undefined) u.username = data.username.trim();
     if (data.role !== undefined) u.role = data.role;
@@ -356,9 +463,11 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     if (data.permisoAdoracionLider !== undefined) u.permiso_adoracion_lider = Boolean(data.permisoAdoracionLider);
     if (data.permisoCunaLider !== undefined) u.permiso_cuna_lider = Boolean(data.permisoCunaLider);
     if (data.permisoEvangelismoLider !== undefined) u.permiso_evangelismo_lider = Boolean(data.permisoEvangelismoLider);
+    if (data.permisoSeguridadLider !== undefined) u.permiso_seguridad_lider = Boolean(data.permisoSeguridadLider);
     if (data.password && data.password.trim()) u.password_hash = bcrypt.hashSync(data.password, 10);
   }
   saveLocal(db);
+  if (!isSelfUpdate && Array.isArray(data.ministryIds)) await syncUserMinistries(id, data.ministryIds);
   return mapUser(u);
 }
 
@@ -696,25 +805,66 @@ async function removeMinistryMember(ministryId, userId) {
   }
 }
 
+async function createMinistry(data) {
+  const id = 'min_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+  const slug = (data.slug || data.nombre || id).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || id;
+  const row = {
+    id,
+    nombre: (data.nombre || '').trim(),
+    slug: slug + '-' + Math.floor(Math.random() * 99),
+    color: data.color || '#0284C7',
+    descripcion: (data.descripcion || '').trim(),
+    director_user_id: data.directorUserId || null,
+    parent_id: data.parentId || 'min_dir',
+    pos_x: Math.round(Number(data.posX) || 320),
+    pos_y: Math.round(Number(data.posY) || 480)
+  };
+  if (hasPostgres) {
+    await pool.query(
+      'INSERT INTO ministries (id, nombre, slug, color, descripcion, director_user_id, parent_id, pos_x, pos_y) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+      [row.id, row.nombre, row.slug, row.color, row.descripcion, row.director_user_id, row.parent_id, row.pos_x, row.pos_y]
+    );
+  } else {
+    const db = loadLocal();
+    db.ministries.push({ ...row, created_at: new Date().toISOString() });
+    saveLocal(db);
+  }
+  return row;
+}
+
+async function deleteMinistry(id) {
+  if (id === 'min_dir') throw new Error('No se puede eliminar la autoridad principal.');
+  if (hasPostgres) await pool.query('DELETE FROM ministries WHERE id = $1', [id]);
+  else {
+    const db = loadLocal();
+    db.ministries = db.ministries.filter(m => m.id !== id);
+    db.ministry_members = db.ministry_members.filter(mm => mm.ministry_id !== id);
+    saveLocal(db);
+  }
+}
+
 async function getMinistryMessages(slugOrId) {
   let ministry = null;
   let rows = [];
+  let replies = [];
   let users = [];
   if (hasPostgres) {
     const mR = await pool.query('SELECT * FROM ministries WHERE id = $1 OR slug = $1 LIMIT 1', [slugOrId]);
     if (mR.rows.length === 0) return { ministry: null, messages: [] };
     ministry = mR.rows[0];
-    const [msgR, uR] = await Promise.all([
+    const [msgR, repR, uR] = await Promise.all([
       pool.query('SELECT * FROM ministry_messages WHERE ministry_id = $1 ORDER BY created_at DESC LIMIT 40', [ministry.id]),
+      pool.query('SELECT * FROM ministry_message_replies ORDER BY created_at ASC'),
       pool.query('SELECT id, nombre, role FROM users')
     ]);
-    rows = msgR.rows;
-    users = uR.rows;
+    rows = msgR.rows; replies = repR.rows; users = uR.rows;
   } else {
     const db = loadLocal();
+    if (!db.ministry_message_replies) db.ministry_message_replies = [];
     ministry = db.ministries.find(m => m.id === slugOrId || m.slug === slugOrId);
     if (!ministry) return { ministry: null, messages: [] };
     rows = db.ministry_messages.filter(x => x.ministry_id === ministry.id).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 40);
+    replies = db.ministry_message_replies;
     users = db.users;
   }
   const uMap = new Map(users.map(u => [u.id, u.nombre]));
@@ -725,9 +875,139 @@ async function getMinistryMessages(slugOrId) {
       senderId: r.sender_id,
       senderNombre: uMap.get(r.sender_id) || 'Líder',
       mensaje: r.mensaje,
-      createdAt: r.created_at
+      createdAt: r.created_at,
+      replies: replies.filter(rp => rp.message_id === r.id).map(rp => ({
+        id: rp.id,
+        senderId: rp.sender_id,
+        senderNombre: uMap.get(rp.sender_id) || 'Hermano',
+        mensaje: rp.mensaje,
+        createdAt: rp.created_at
+      }))
     }))
   };
+}
+
+async function addMinistryMessageReply(messageId, senderId, mensaje) {
+  const id = 'mrep_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const created_at = new Date().toISOString();
+  if (hasPostgres) {
+    await pool.query('INSERT INTO ministry_message_replies (id, message_id, sender_id, mensaje) VALUES ($1,$2,$3,$4)', [id, messageId, senderId, mensaje.trim()]);
+  } else {
+    const db = loadLocal();
+    if (!db.ministry_message_replies) db.ministry_message_replies = [];
+    db.ministry_message_replies.push({ id, message_id: messageId, sender_id: senderId, mensaje: mensaje.trim(), created_at });
+    saveLocal(db);
+  }
+  return { id, messageId, senderId, mensaje: mensaje.trim(), createdAt: created_at };
+}
+
+// ==========================================================================
+// CHATS PRIVADOS (LÍDER <-> HERMANO)
+// ==========================================================================
+async function getPrivateContactsForUser(user) {
+  let users = [];
+  if (hasPostgres) users = (await pool.query('SELECT id, nombre, role, sexo, foto_url FROM users ORDER BY nombre ASC')).rows;
+  else users = loadLocal().users.slice().sort((a, b) => a.nombre.localeCompare(b.nombre));
+  return users.filter(u => u.id !== user.id).map(u => ({
+    id: u.id, nombre: u.nombre, role: u.role, sexo: inferSexo(u.nombre, u.sexo), fotoUrl: u.foto_url || null
+  }));
+}
+
+async function getPrivateMessages(userA, userB) {
+  let rows = [];
+  let users = [];
+  if (hasPostgres) {
+    const [mR, uR] = await Promise.all([
+      pool.query(
+        'SELECT * FROM private_messages WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1) ORDER BY created_at ASC LIMIT 100',
+        [userA, userB]
+      ),
+      pool.query('SELECT id, nombre FROM users')
+    ]);
+    rows = mR.rows; users = uR.rows;
+  } else {
+    const db = loadLocal();
+    if (!db.private_messages) db.private_messages = [];
+    rows = db.private_messages.filter(m => (m.sender_id === userA && m.receiver_id === userB) || (m.sender_id === userB && m.receiver_id === userA))
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    users = db.users;
+  }
+  const uMap = new Map(users.map(u => [u.id, u.nombre]));
+  return rows.map(r => ({
+    id: r.id, senderId: r.sender_id, senderNombre: uMap.get(r.sender_id) || 'Usuario',
+    receiverId: r.receiver_id, receiverNombre: uMap.get(r.receiver_id) || 'Usuario',
+    mensaje: r.mensaje, createdAt: r.created_at
+  }));
+}
+
+async function sendPrivateMessage(senderId, receiverId, mensaje) {
+  const id = 'pm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const created_at = new Date().toISOString();
+  if (hasPostgres) {
+    await pool.query('INSERT INTO private_messages (id, sender_id, receiver_id, mensaje) VALUES ($1,$2,$3,$4)', [id, senderId, receiverId, mensaje.trim()]);
+  } else {
+    const db = loadLocal();
+    if (!db.private_messages) db.private_messages = [];
+    db.private_messages.push({ id, sender_id: senderId, receiver_id: receiverId, mensaje: mensaje.trim(), leido: false, created_at });
+    saveLocal(db);
+  }
+  return { id, senderId, receiverId, mensaje: mensaje.trim(), createdAt: created_at };
+}
+
+// ==========================================================================
+// AUTOMATIZACIONES EDITABLES / CREABLES
+// ==========================================================================
+async function listAutomations() {
+  if (hasPostgres) {
+    return (await pool.query('SELECT * FROM notification_automations ORDER BY hora ASC, minuto ASC, nombre ASC')).rows;
+  }
+  const db = loadLocal();
+  if (!db.notification_automations) db.notification_automations = [];
+  return db.notification_automations.slice().sort((a, b) => (a.hora * 60 + a.minuto) - (b.hora * 60 + b.minuto));
+}
+
+async function upsertAutomation(data) {
+  const id = data.id || ('auto_' + Date.now());
+  const row = {
+    id,
+    nombre: (data.nombre || data.titulo || 'Automatización').trim(),
+    titulo: (data.titulo || 'Iglesia Familias de Paz').trim(),
+    mensaje: (data.mensaje || '').trim(),
+    url: data.url || '/',
+    target_scope: data.targetScope || data.target_scope || 'all',
+    target_user_id: data.targetUserId || data.target_user_id || null,
+    frecuencia: data.frecuencia || 'semanal',
+    dia_semana: data.diaSemana || data.dia_semana || null,
+    dia_mes: data.diaMes || data.dia_mes ? parseInt(data.diaMes || data.dia_mes, 10) : null,
+    hora: Math.max(0, Math.min(23, parseInt(data.hora, 10) || 9)),
+    minuto: Math.max(0, Math.min(59, parseInt(data.minuto, 10) || 0)),
+    activa: data.activa !== false
+  };
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO notification_automations (id, nombre, titulo, mensaje, url, target_scope, target_user_id, frecuencia, dia_semana, dia_mes, hora, minuto, activa)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (id) DO UPDATE SET nombre=EXCLUDED.nombre, titulo=EXCLUDED.titulo, mensaje=EXCLUDED.mensaje, url=EXCLUDED.url, target_scope=EXCLUDED.target_scope, target_user_id=EXCLUDED.target_user_id, frecuencia=EXCLUDED.frecuencia, dia_semana=EXCLUDED.dia_semana, dia_mes=EXCLUDED.dia_mes, hora=EXCLUDED.hora, minuto=EXCLUDED.minuto, activa=EXCLUDED.activa`,
+      [row.id, row.nombre, row.titulo, row.mensaje, row.url, row.target_scope, row.target_user_id, row.frecuencia, row.dia_semana, row.dia_mes, row.hora, row.minuto, row.activa]
+    );
+  } else {
+    const db = loadLocal();
+    if (!db.notification_automations) db.notification_automations = [];
+    const ex = db.notification_automations.find(x => x.id === id);
+    if (ex) Object.assign(ex, row);
+    else db.notification_automations.push(row);
+    saveLocal(db);
+  }
+  return row;
+}
+
+async function deleteAutomation(id) {
+  if (hasPostgres) await pool.query('DELETE FROM notification_automations WHERE id = $1', [id]);
+  else {
+    const db = loadLocal();
+    db.notification_automations = (db.notification_automations || []).filter(x => x.id !== id);
+    saveLocal(db);
+  }
 }
 
 async function canSendToMinistry(user, slugOrId) {
@@ -828,7 +1108,7 @@ async function savePushSubscription(userId, sub) {
   }
 }
 
-async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, targetScope = 'all' }) {
+async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, targetScope = 'all', targetUserId = null }) {
   const webpush = await getWebPush();
   await ensureVapidKeys();
   if (dedupKey) {
@@ -843,26 +1123,40 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
 
   let subs = [];
   let users = [];
+  let minMembers = [];
   if (hasPostgres) {
     subs = (await pool.query('SELECT * FROM push_subscriptions')).rows;
     if (targetScope !== 'all') {
-      users = (await pool.query('SELECT id, role, email, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider FROM users')).rows;
+      users = (await pool.query('SELECT id, nombre, username, role, email, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider FROM users')).rows;
+      minMembers = (await pool.query('SELECT mm.user_id, m.slug FROM ministry_members mm JOIN ministries m ON m.id = mm.ministry_id')).rows;
     }
   } else {
     const db = loadLocal();
     subs = db.push_subscriptions;
     users = db.users;
+    const mMap = new Map((db.ministries || []).map(m => [m.id, m.slug]));
+    minMembers = (db.ministry_members || []).map(mm => ({ user_id: mm.user_id, slug: mMap.get(mm.ministry_id) || '' }));
   }
 
-  if (targetScope && targetScope !== 'all') {
+  if (targetScope === 'user' && targetUserId) {
+    subs = subs.filter(s => s.user_id === targetUserId);
+  } else if (targetScope && targetScope !== 'all') {
     const allowedUserIds = new Set();
+    const inSlug = (uid, slugs) => minMembers.some(mm => mm.user_id === uid && slugs.includes(mm.slug));
     for (const u of users) {
       const isAdmin = u.role === 'admin' || (u.email || '').toLowerCase() === 'chris.rodval@gmail.com';
+      const nom = (u.nombre || '').toLowerCase();
       if (targetScope === 'admin' && isAdmin) allowedUserIds.add(u.id);
-      else if (targetScope === 'danza_lider' && (isAdmin || u.permiso_danza_lider || u.role === 'danza')) allowedUserIds.add(u.id);
-      else if (targetScope === 'adoracion' && (isAdmin || u.permiso_adoracion_lider || u.role === 'adoracion')) allowedUserIds.add(u.id);
-      else if (targetScope === 'cuna_lider' && (isAdmin || u.permiso_cuna_lider)) allowedUserIds.add(u.id);
-      else if (targetScope === 'evangelismo_lider' && (isAdmin || u.permiso_evangelismo_lider)) allowedUserIds.add(u.id);
+      else if (targetScope === 'user_chris' && (u.username === 'Christopher Rodval' || (u.email || '').toLowerCase() === 'chris.rodval@gmail.com')) allowedUserIds.add(u.id);
+      else if (targetScope === 'danza_lider' && (u.permiso_danza_lider || nom.includes('danitza') || nom.includes('cynthia') || nom.includes('cinthia'))) allowedUserIds.add(u.id);
+      else if (targetScope === 'adoracion' && (isAdmin || u.permiso_adoracion_lider || u.role === 'adoracion' || inSlug(u.id, ['adoracion']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'adoracion_danza' && (isAdmin || u.permiso_adoracion_lider || u.permiso_danza_lider || u.role === 'adoracion' || u.role === 'danza' || inSlug(u.id, ['adoracion','danza-ruaj','coros-ifdp']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'cuna_lider' && (isAdmin || u.permiso_cuna_lider || inSlug(u.id, ['cuna-profetica']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'evangelismo_lider' && (isAdmin || u.permiso_evangelismo_lider || inSlug(u.id, ['evangelismo']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'seguridad_lider' && (isAdmin || u.permiso_seguridad_lider || inSlug(u.id, ['seguridad']))) allowedUserIds.add(u.id);
+    }
+    if (targetScope === 'user_chris' && allowedUserIds.size === 0) {
+      users.filter(u => u.role === 'admin').forEach(u => allowedUserIds.add(u.id));
     }
     subs = subs.filter(s => s.user_id && allowedUserIds.has(s.user_id));
   }
@@ -906,7 +1200,7 @@ async function getNotificationStats() {
   return { subscribers: db.push_subscriptions.length, logs: db.notification_logs.slice().reverse().slice(0, 20) };
 }
 
-// Programador automático en hora Chile (America/Santiago)
+// Programador automático en hora Chile (America/Santiago) guiado por notification_automations
 function startNotificationScheduler(listServicesFn, generateReportFn) {
   setInterval(async () => {
     try {
@@ -922,112 +1216,50 @@ function startNotificationScheduler(listServicesFn, generateReportFn) {
       const weekday = get('weekday'); // Mon, Tue, Wed, Thu, Fri, Sat, Sun
       const hh = Number(get('hour'));
       const mm = Number(get('minute'));
+      const isFirstMonday = weekday === 'Mon' && dayNum <= 7;
 
-      // 0a. Lunes 07:30 AM -> Reporte Pastoral Semanal (IA) + notificación al pastor
-      if (weekday === 'Mon' && hh === 7 && mm >= 30 && mm < 32 && generateReportFn) {
-        const dedup = `${dateKey}_weekly_report`;
-        const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
-        if (!already) {
-          await generateReportFn({ tipo: 'semanal' });
+      const autos = await listAutomations();
+      for (const a of autos) {
+        if (a.activa === false) continue;
+        const matchTime = hh === Number(a.hora) && mm >= Number(a.minuto) && mm < Number(a.minuto) + 2;
+        if (!matchTime) continue;
+
+        let matchDay = false;
+        if (a.frecuencia === 'semanal') matchDay = (a.dia_semana === weekday);
+        else if (a.frecuencia === 'mensual') matchDay = (Number(a.dia_mes) === dayNum);
+        else if (a.frecuencia === 'primer_lunes_mes') matchDay = isFirstMonday;
+        else if (a.frecuencia === 'diario') matchDay = true;
+        if (!matchDay) continue;
+
+        const dedup = `${dateKey}_${a.id}`;
+        if (a.id === 'auto_rep_sem' && generateReportFn) {
+          const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
+          if (!already) await generateReportFn({ tipo: 'semanal' }).catch(() => {});
+        }
+        if (a.id === 'auto_rep_mes' && generateReportFn) {
+          const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
+          if (!already) await generateReportFn({ tipo: 'mensual' }).catch(() => {});
+        }
+
+        const scope = a.target_scope || 'all';
+        if (scope === 'cuna_turnos' || scope === 'seguridad_turnos') {
           await sendBroadcastPush({
-            titulo: '📊 Reporte Pastoral Semanal listo (PDF)',
-            mensaje: 'Ya está disponible el análisis semanal con gráficos, alertas y sugerencias en /admin → Reportes IA.',
-            url: '/admin',
-            targetScope: 'admin',
+            titulo: a.titulo,
+            mensaje: a.mensaje,
+            url: a.url || '/admin',
+            targetScope: scope === 'cuna_turnos' ? 'cuna_lider' : 'seguridad_lider',
+            dedupKey: dedup
+          });
+        } else {
+          await sendBroadcastPush({
+            titulo: a.titulo,
+            mensaje: a.mensaje,
+            url: a.url || '/',
+            targetScope: scope,
+            targetUserId: a.target_user_id || null,
             dedupKey: dedup
           });
         }
-      }
-
-      // 0b. Día 1 de cada mes 08:00 AM -> Reporte Pastoral Mensual (IA) + notificación al pastor
-      if (dayNum === 1 && hh === 8 && mm < 2 && generateReportFn) {
-        const dedup = `${dateKey}_monthly_report`;
-        const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
-        if (!already) {
-          await generateReportFn({ tipo: 'mensual' });
-          await sendBroadcastPush({
-            titulo: '📑 Reporte Pastoral Mensual listo (PDF)',
-            mensaje: 'Ya puedes revisar y descargar el reporte mensual ejecutivo en /admin → Reportes IA.',
-            url: '/admin',
-            targetScope: 'admin',
-            dedupKey: dedup
-          });
-        }
-      }
-
-      // 1a. Domingo 21:00 PM -> Recordatorio a Danza Ruaj para cargar indicaciones
-      if (weekday === 'Sun' && hh === 21 && mm < 2) {
-        await sendBroadcastPush({
-          titulo: '💃 Danza Ruaj: Carga las indicaciones de la semana',
-          mensaje: 'Recuerda ingresar al dashboard de Danza Ruaj para definir Libre/Coreografía, notas y videos de esta semana.',
-          url: '/danza',
-          targetScope: 'danza_lider',
-          dedupKey: `${dateKey}_danza_sun_night`
-        });
-      }
-
-      // 1b. Lunes 08:30 AM -> Recordatorio matutino a Danza Ruaj
-      if (weekday === 'Mon' && hh === 8 && mm >= 30 && mm < 32) {
-        await sendBroadcastPush({
-          titulo: '🌅 Recordatorio Danza Ruaj',
-          mensaje: 'Buenos días. Verifica que las indicaciones de danza para miércoles y domingo ya estén listas en el dashboard.',
-          url: '/danza',
-          targetScope: 'danza_lider',
-          dedupKey: `${dateKey}_danza_mon_morning`
-        });
-      }
-
-      // 2. Lunes 09:00 AM -> Lista semanal de Adoración y Danza (Miércoles + Domingo)
-      if (weekday === 'Mon' && hh === 9 && mm < 2) {
-        const services = await listServicesFn();
-        const upcoming = services.filter(s => s.fecha >= dateKey).sort((a, b) => a.fecha.localeCompare(b.fecha));
-        const mie = upcoming.find(s => s.tipoReunion === 'miercoles');
-        const dom = upcoming.find(s => s.tipoReunion === 'domingo');
-        const summary = [
-          mie ? `Miércoles (${mie.fecha}): ${(mie.items || []).length} alabanzas` : null,
-          dom ? `Domingo (${dom.fecha}): ${(dom.items || []).length} alabanzas` : null
-        ].filter(Boolean).join(' · ') || 'Revisa las listas y envíos actualizados en la app.';
-        await sendBroadcastPush({
-          titulo: '🎵 Lista semanal de Adoración y Danza Ruaj',
-          mensaje: `${summary}. Recuerda revisar las listas y confirmar tu ensayo.`,
-          url: '/adoracion',
-          targetScope: 'all',
-          dedupKey: `${dateKey}_monday_list`
-        });
-      }
-
-      // 2b. Recordatorio mensual a Christopher/Admin para armar la lista mensual de alabanzas (día 25 y día 28)
-      if ((dayNum === 25 && hh === 10 && mm < 2) || (dayNum === 28 && hh === 19 && mm < 2)) {
-        await sendBroadcastPush({
-          titulo: '📅 Recordatorio mensual: Enviar lista de alabanzas',
-          mensaje: 'Se acerca el próximo mes. Recuerda armar y publicar la programación mensual de Adoración en el Dashboard General.',
-          url: '/admin',
-          targetScope: 'admin',
-          dedupKey: `${dateKey}_monthly_worship_list_reminder`
-        });
-      }
-
-      // 3. Un día antes de la reunión (Martes 10:00 AM y Sábado 10:00 AM)
-      const reminderText = 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.';
-      if ((weekday === 'Tue' || weekday === 'Sat') && hh === 10 && mm < 2) {
-        await sendBroadcastPush({
-          titulo: '🙏 Mañana nos vemos en Iglesia Familias de Paz',
-          mensaje: reminderText,
-          url: '/',
-          targetScope: 'all',
-          dedupKey: `${dateKey}_1day_reminder`
-        });
-      }
-
-      // 4. Dos horas antes de la reunión (Miércoles 18:00 y Domingo 08:00)
-      if (((weekday === 'Wed' && hh === 18) || (weekday === 'Sun' && hh === 8)) && mm < 2) {
-        await sendBroadcastPush({
-          titulo: '⏰ ¡En 2 horas tenemos reunión!',
-          mensaje: reminderText,
-          url: '/',
-          targetScope: 'all',
-          dedupKey: `${dateKey}_2hr_reminder`
-        });
       }
     } catch (e) {
       console.warn('Scheduler notice:', e.message);
@@ -1043,6 +1275,7 @@ module.exports = {
   createHermano,
   updateHermano,
   deleteHermano,
+  syncUserMinistries,
   getWeeklyRehearsals,
   logRehearsal,
   getFinanceOverview,
@@ -1051,13 +1284,22 @@ module.exports = {
   createFinanceProject,
   deleteFinanceProject,
   getOrgChart,
+  createMinistry,
+  deleteMinistry,
   setMinistryDirector,
   updateMinistryPosition,
   addMinistryMember,
   removeMinistryMember,
   getMinistryMessages,
+  addMinistryMessageReply,
   canSendToMinistry,
   postMinistryMessage,
+  getPrivateContactsForUser,
+  getPrivateMessages,
+  sendPrivateMessage,
+  listAutomations,
+  upsertAutomation,
+  deleteAutomation,
   ensureVapidKeys,
   getPublicVapidKey,
   savePushSubscription,

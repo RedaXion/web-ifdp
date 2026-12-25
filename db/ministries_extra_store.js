@@ -155,6 +155,7 @@ async function seedExtraModulesIfEmpty() {
          VALUES ('min_evangelismo', 'Evangelismo', 'evangelismo', '#0D9488', 'Alcance, salidas misioneras y seguimiento de nuevos creyentes.', 'min_dir', 40, 365)
          ON CONFLICT (id) DO NOTHING`
       );
+      await generateDemoPastoralReport(null).catch(() => {});
       console.log('✅ Módulos Cuna Profética, Evangelismo y Reportes IA listos.');
     } catch (e) {
       console.warn('⚠️ Aviso inicializando módulos extra:', e.message);
@@ -218,15 +219,20 @@ async function listCunaOverview() {
   const mappedSessions = sessions.map(s => {
     const records = att.filter(a => a.session_id === s.id).map(a => ({
       childId: a.child_id,
-      status: a.status
+      status: a.status,
+      conducta: a.conducta || 'bien',
+      observacion: a.observacion || ''
     }));
     const presentes = records.filter(r => r.status === 'presente').length;
+    let mIds = [];
+    try { mIds = s.maestros_user_ids ? JSON.parse(s.maestros_user_ids) : []; } catch (_) {}
     return {
       id: s.id,
       serviceId: s.service_id || null,
       fecha: normDate(s.fecha),
       titulo: s.titulo || '',
       maestros: s.maestros || '',
+      maestrosUserIds: Array.isArray(mIds) ? mIds : [],
       leccion: s.leccion || '',
       notas: s.notas || '',
       presentes,
@@ -332,19 +338,21 @@ async function deleteCunaChild(id) {
 
 async function createCunaSession(data) {
   const id = 'cs_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const mIds = Array.isArray(data.maestrosUserIds) ? data.maestrosUserIds.filter(Boolean) : [];
   const row = {
     id,
     service_id: data.serviceId || null,
     fecha: data.fecha || new Date().toISOString().slice(0, 10),
     titulo: (data.titulo || 'Cuna Profética').trim(),
     maestros: (data.maestros || '').trim(),
+    maestros_user_ids: JSON.stringify(mIds),
     leccion: (data.leccion || '').trim(),
     notas: (data.notas || '').trim()
   };
   if (hasPostgres) {
     await pool.query(
-      `INSERT INTO cuna_sessions (id, service_id, fecha, titulo, maestros, leccion, notas) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [row.id, row.service_id, row.fecha, row.titulo, row.maestros, row.leccion, row.notas]
+      `INSERT INTO cuna_sessions (id, service_id, fecha, titulo, maestros, maestros_user_ids, leccion, notas) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [row.id, row.service_id, row.fecha, row.titulo, row.maestros, row.maestros_user_ids, row.leccion, row.notas]
     );
   } else {
     const db = loadLocal();
@@ -365,14 +373,15 @@ async function deleteCunaSession(id) {
 }
 
 async function saveCunaAttendance(sessionId, entries) {
-  // entries: [{ childId, status: 'presente' | 'ausente' }]
+  // entries: [{ childId, status: 'presente' | 'ausente', conducta: 'bien'|'regular'|'mal', observacion }]
+  const safeCond = c => ['bien', 'regular', 'mal'].includes(c) ? c : 'bien';
   if (hasPostgres) {
     await pool.query('DELETE FROM cuna_attendance WHERE session_id = $1', [sessionId]);
     for (const e of (entries || [])) {
       const id = 'ca_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
       await pool.query(
-        'INSERT INTO cuna_attendance (id, session_id, child_id, status) VALUES ($1,$2,$3,$4)',
-        [id, sessionId, e.childId, e.status === 'ausente' ? 'ausente' : 'presente']
+        'INSERT INTO cuna_attendance (id, session_id, child_id, status, conducta, observacion) VALUES ($1,$2,$3,$4,$5,$6)',
+        [id, sessionId, e.childId, e.status === 'ausente' ? 'ausente' : 'presente', safeCond(e.conducta), (e.observacion || '').trim()]
       );
     }
   } else {
@@ -384,6 +393,8 @@ async function saveCunaAttendance(sessionId, entries) {
         session_id: sessionId,
         child_id: e.childId,
         status: e.status === 'ausente' ? 'ausente' : 'presente',
+        conducta: safeCond(e.conducta),
+        observacion: (e.observacion || '').trim(),
         created_at: new Date().toISOString()
       });
     }
@@ -666,7 +677,7 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
     ? Math.round(meetingSeries.reduce((s, x) => s + x.asistentes, 0) / meetingSeries.length)
     : 0;
 
-  // 4. Danza Ruaj: reuniones futuras sin indicaciones
+  // 4. Danza Ruahj: reuniones futuras sin indicaciones
   const today = new Date().toISOString().slice(0, 10);
   const upcomingNoDanza = services.filter(s => normDate(s.fecha) >= today).filter(s => {
     const items = serviceItems.filter(i => i.service_id === s.id);
@@ -703,7 +714,7 @@ async function collectChurchSnapshot({ tipo, periodoInicio, periodoFin }) {
   if (upcomingNoDanza > 0) {
     alertasBase.push({
       nivel: 'media',
-      area: 'Danza Ruaj',
+      area: 'Danza Ruahj',
       mensaje: `${upcomingNoDanza} reunión(es) próxima(s) aún no tienen indicaciones de danza cargadas en el dashboard.`
     });
   }
@@ -786,8 +797,8 @@ function buildDeterministicAnalysis(snap) {
       ? 'Recordar al equipo de Adoración registrar al menos 1 ensayo semanal antes del domingo.'
       : 'Destacar el compromiso del equipo de Adoración en el tablero de ensayos.',
     snap.danza.proximasSinIndicaciones > 0
-      ? 'Coordinar con líderes de Danza Ruaj para cargar indicaciones y links de coreografía los lunes por la mañana.'
-      : 'Mantener al día la programación de Danza Ruaj con una semana de anticipación.',
+      ? 'Coordinar con líderes de Danza Ruahj para cargar indicaciones y links de coreografía los lunes por la mañana.'
+      : 'Mantener al día la programación de Danza Ruahj con una semana de anticipación.',
     snap.evangelismo.sinSeguimiento > 0
       ? `Asignar responsables para contactar a los ${snap.evangelismo.sinSeguimiento} nuevos contactos de Evangelismo en las próximas 48 horas.`
       : 'Continuar conectando los contactos de Evangelismo con el próximo ciclo de Escuela de Discipulado.'
@@ -925,6 +936,93 @@ async function generatePastoralReport({ tipo = 'semanal', periodoInicio, periodo
   } else {
     const db = loadLocal();
     db.pastoral_reports.push(row);
+    saveLocal(db);
+  }
+    return mapReportRow(row);
+  }
+
+async function generateDemoPastoralReport(createdBy = null) {
+  const id = 'rep_demo_2026';
+  const snapshot = {
+    tipo: 'mensual',
+    periodoInicio: '2026-11-24',
+    periodoFin: '2026-12-24',
+    hermandadTotal: 84,
+    hermanosNuevos: 9,
+    discipulado: { totalAlumnos: 32, promedioAsistenciaPct: 86, promedioNota: 6.1, alertasCount: 3 },
+    adoracion: { totalEquipo: 14, ensayosRegistrados: 11, sinEnsayoCount: 3, sinEnsayoNombres: ['Luis Morales', 'Sofía Herrera', 'Tomás Vega'] },
+    danza: { proximasSinIndicaciones: 1 },
+    reuniones: {
+      promedioAsistencia: 138,
+      series: [
+        { fecha: '2026-12-06', tipo: 'domingo', asistentes: 132 },
+        { fecha: '2026-12-09', tipo: 'miercoles', asistentes: 96 },
+        { fecha: '2026-12-13', tipo: 'domingo', asistentes: 145 },
+        { fecha: '2026-12-16', tipo: 'miercoles', asistentes: 108 },
+        { fecha: '2026-12-20', tipo: 'domingo', asistentes: 162 },
+        { fecha: '2026-12-23', tipo: 'miercoles', asistentes: 119 }
+      ]
+    },
+    finanzas: {
+      ingresos: 4850000,
+      egresos: 2140000,
+      saldo: 2710000,
+      diezmos: 3120000,
+      ofrendas: 980000,
+      cafeteria: 340000,
+      especiales: 410000,
+      proyectos: [{ nombre: 'Aislación Térmica', recaudado: 2650000, meta: 5000000, pct: 53 }]
+    },
+    cuna: { totalNinos: 19, totalSesiones: 8, promedioAsistencia: 15, conAlergias: 2 },
+    evangelismo: { totalSalidas: 4, totalContactos: 28, decisionesFe: 11, sinSeguimiento: 5, enDiscipulado: 6, tasaIntegracion: 54 }
+  };
+  const row = {
+    id,
+    tipo: 'mensual',
+    periodo_inicio: '2026-11-24',
+    periodo_fin: '2026-12-24',
+    titulo: 'DEMO · Reporte Pastoral Mensual (Datos de Prueba)',
+    ai_provider: 'demo-ia',
+    ai_used: true,
+    resumen_ejecutivo:
+      'Este reporte de demostración refleja un crecimiento sostenido en Iglesia Familias de Paz durante el último mes (+14% en asistencia dominical, alcanzando un máximo de 162 asistentes presenciales). ' +
+      'Se incorporaron 9 hermanos nuevos a la Hermandad, y la Escuela de Discipulado mantiene un sólido promedio de 6.1 con 86% de asistencia. ' +
+      'En Finanzas, los ingresos ($4.850.000) cubren holgadamente los egresos ($2.140.000), dejando un superávit de $2.710.000 y llevando el proyecto Aislación Térmica al 53% de su meta. ' +
+      'Evangelismo registró 11 decisiones de fe en 4 salidas, mientras Cuna Profética atendió un promedio de 15 niños por sesión.',
+    alertas_criticas: JSON.stringify([
+      { nivel: 'alta', area: 'Discipulado', mensaje: 'Ejemplo Alerta: Carlos Muñoz (Nivel 1: Corderitos) acumula 3 inasistencias consecutivas (50% de asistencia).' },
+      { nivel: 'alta', area: 'Discipulado', mensaje: 'Ejemplo Alerta: Daniela Soto (Nivel 2: Teknión) tiene 1 evaluación pendiente sin nota registrada.' },
+      { nivel: 'media', area: 'Adoración', mensaje: '3 integrantes aún no registran ensayo esta semana: Luis Morales, Sofía Herrera, Tomás Vega.' },
+      { nivel: 'media', area: 'Danza Ruahj', mensaje: '1 reunión próxima del miércoles aún no tiene definido Color Semanal ni indicaciones de coreografía.' },
+      { nivel: 'media', area: 'Evangelismo', mensaje: 'Hay 5 contactos nuevos con decisión de fe pendientes de primer seguimiento telefónico.' }
+    ]),
+    sugerencias: JSON.stringify([
+      'Realizar visita o llamada pastoral esta semana a Carlos Muñoz y acompañar a Daniela Soto antes de la próxima clase.',
+      'Activar la campaña de seguimiento 48 hrs para los 5 nuevos contactos de Evangelismo e invitarlos a Nivel 1.',
+      'Destacar en el ensayo del jueves el avance de Adoración y motivar a los 3 integrantes pendientes.',
+      'Mantener el impulso de ofrendas especiales: al ritmo actual, Aislación Térmica alcanzaría el 100% en ~8 semanas.'
+    ]),
+    proyecciones: JSON.stringify([
+      'Asistencia proyectada enero 2027: ~175 personas los domingos y ~130 los miércoles (+8% tendencia).',
+      'Proyección financiera próximo mes: ingresos estimados $5.090.000 con saldo proyectado de ~$2.900.000.',
+      'Proyecto "Aislación Térmica": 53% alcanzado ($2.650.000 / $5.000.000), cierre estimado en marzo 2027.'
+    ]),
+    snapshot_json: JSON.stringify(snapshot),
+    created_by: createdBy,
+    created_at: new Date().toISOString()
+  };
+
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO pastoral_reports (id, tipo, periodo_inicio, periodo_fin, titulo, ai_provider, ai_used, resumen_ejecutivo, alertas_criticas, sugerencias, proyecciones, snapshot_json, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (id) DO UPDATE SET titulo=EXCLUDED.titulo, snapshot_json=EXCLUDED.snapshot_json, resumen_ejecutivo=EXCLUDED.resumen_ejecutivo, alertas_criticas=EXCLUDED.alertas_criticas, sugerencias=EXCLUDED.sugerencias, proyecciones=EXCLUDED.proyecciones, created_at=CURRENT_TIMESTAMP`,
+      [row.id, row.tipo, row.periodo_inicio, row.periodo_fin, row.titulo, row.ai_provider, row.ai_used, row.resumen_ejecutivo, row.alertas_criticas, row.sugerencias, row.proyecciones, row.snapshot_json, row.created_by]
+    );
+  } else {
+    const db = loadLocal();
+    db.pastoral_reports = (db.pastoral_reports || []).filter(x => x.id !== id);
+    db.pastoral_reports.unshift(row);
     saveLocal(db);
   }
   return mapReportRow(row);
@@ -1148,6 +1246,7 @@ module.exports = {
   updateEvangelismContact,
   deleteEvangelismContact,
   generatePastoralReport,
+  generateDemoPastoralReport,
   listPastoralReports,
   getPastoralReportById,
   deletePastoralReport,

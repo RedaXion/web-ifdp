@@ -451,12 +451,29 @@
                   <small>${new Date(m.createdAt).toLocaleString('es-CL')}</small>
                 </div>
                 <p style="font-size:0.9rem; white-space:pre-wrap;">${esc(m.mensaje)}</p>
+                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(0,0,0,0.12);">
+                  ${(m.replies || []).map(rp => `<div style="font-size:0.82rem; background:rgba(255,255,255,0.7); padding:6px 10px; border-radius:8px; margin-bottom:5px;"><strong>${esc(rp.senderNombre)}:</strong> ${esc(rp.mensaje)}</div>`).join('')}
+                  <div style="display:flex; gap:6px; margin-top:6px;">
+                    <input id="repA_${m.id}" placeholder="Comentar en este aviso..." style="flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:999px; font-size:0.8rem;">
+                    <button type="button" class="btn btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="replyAdoracionMsg('${m.id}')">Responder</button>
+                  </div>
+                </div>
               </div>
             `).join('')
           : `<p style="color:var(--muted); padding:14px 0;">Aún no hay avisos publicados por los líderes.</p>`;
       } catch {
         box.innerHTML = '<p style="color:var(--red);">Error al cargar avisos.</p>';
       }
+    }
+
+    async function replyAdoracionMsg(msgId) {
+      const inp = document.getElementById('repA_' + msgId);
+      const mensaje = (inp?.value || '').trim();
+      if (!mensaje) return;
+      const res = await fetch(`/api/ministries/messages/${msgId}/replies`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ mensaje })
+      });
+      if (res.ok) loadAdoracionChat();
     }
 
     async function sendAdoracionMessage() {
@@ -519,12 +536,15 @@
       const adoracion = (sv.items || []).filter(it => it.tipo === 'adoracion');
       const headCls = sv.tipoReunion === 'miercoles' ? 'miercoles' : 'domingo';
       const label = sv.tipoReunion === 'domingo' ? 'Reunión General Domingo' : (sv.tipoReunion === 'miercoles' ? 'Reunión General Miércoles' : (sv.titulo || 'Reunión Especial'));
+      const cStyle = sv.colorHex ? `style="background:linear-gradient(135deg, #0F172A 0%, ${esc(sv.colorHex)} 100%);"` : '';
+      const colorBadge = sv.colorSemanal ? `<span style="display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.4); color:#FFF; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800; margin-top:6px;"><span style="width:10px; height:10px; border-radius:50%; background:${esc(sv.colorHex || '#F59E0B')}; border:1px solid #FFF;"></span> Color semanal: ${esc(sv.colorSemanal)}</span>` : '';
       return `
-        <article class="service-card">
-          <div class="service-head ${headCls}">
+        <article class="service-card" ${sv.colorHex ? `style="border-top:5px solid ${esc(sv.colorHex)};"` : ''}>
+          <div class="service-head ${headCls}" ${cStyle}>
             <div>
               <div class="service-date">${esc(formatFecha(sv.fecha))}</div>
               <div class="service-title">${esc(sv.titulo || label)}</div>
+              ${colorBadge}
             </div>
             <div class="service-meta-row">
               <div class="meta-chip"><strong>Turno Voces</strong>${esc(sv.turnoVoces || 'Por confirmar')}</div>

@@ -58,6 +58,7 @@
     .hub-tab.active.tab-cuna { background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFFFFF; }
     .hub-tab.active.tab-evang { background: linear-gradient(135deg, #0D9488, #0F766E); color: #FFFFFF; }
     .hub-tab.active.tab-rep { background: linear-gradient(135deg, #1E293B, #4338CA); color: #FFFFFF; }
+    .hub-tab.active.tab-seg { background: linear-gradient(135deg, #334155, #0F172A); color: #FFFFFF; }
 
     /* Estilos nuevos módulos */
     .fin-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:20px; }
@@ -216,12 +217,13 @@
         <button class="hub-tab active" id="hubTabGeneral" onclick="switchAdminModule('general')"><i class="ri-dashboard-line"></i> Resumen</button>
         <button class="hub-tab" id="hubTabDiscipulado" onclick="switchAdminModule('discipulado')"><i class="ri-graduation-cap-line"></i> Discipulado</button>
         <button class="hub-tab tab-worship" id="hubTabAdoracion" onclick="switchAdminModule('adoracion')"><i class="ri-music-2-line"></i> Adoración</button>
-        <button class="hub-tab tab-dance" id="hubTabDanza" onclick="switchAdminModule('danza')"><i class="ri-sparkling-2-line"></i> Danza Ruaj</button>
+        <button class="hub-tab tab-dance" id="hubTabDanza" onclick="switchAdminModule('danza')"><i class="ri-sparkling-2-line"></i> Danza Ruahj</button>
         <button class="hub-tab tab-finance" id="hubTabFinanzas" onclick="switchAdminModule('finanzas')"><i class="ri-money-dollar-circle-line"></i> Finanzas</button>
         <button class="hub-tab tab-hermandad" id="hubTabHermandad" onclick="switchAdminModule('hermandad')"><i class="ri-contacts-book-2-line"></i> Hermandad</button>
         <button class="hub-tab tab-org" id="hubTabOrganigrama" onclick="switchAdminModule('organigrama')"><i class="ri-node-tree"></i> Organigrama</button>
         <button class="hub-tab tab-cuna" id="hubTabCuna" onclick="switchAdminModule('cuna')"><i class="ri-seedling-line"></i> Cuna Profética</button>
         <button class="hub-tab tab-evang" id="hubTabEvangelismo" onclick="switchAdminModule('evangelismo')"><i class="ri-compass-3-line"></i> Evangelismo</button>
+        <button class="hub-tab tab-seg" id="hubTabSeguridad" onclick="switchAdminModule('seguridad')"><i class="ri-shield-user-line"></i> Seguridad</button>
         <button class="hub-tab tab-rep" id="hubTabReportes" onclick="switchAdminModule('reportes')"><i class="ri-file-pdf-2-line"></i> Reportes IA</button>
         <button class="hub-tab tab-notif" id="hubTabNotificaciones" onclick="switchAdminModule('notificaciones')"><i class="ri-notification-3-line"></i> Notificaciones</button>
       </nav>
@@ -286,11 +288,11 @@
           <div class="hub-module-card" id="hubCardDanza" onclick="switchAdminModule('danza')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#BE185D,#7E22CE);"><i class="ri-sparkling-2-fill"></i></div>
-              <h3 style="margin:14px 0 6px 0;">Danza Ruaj · Coros IFDP</h3>
+              <h3 style="margin:14px 0 6px 0;">Danza Ruahj · Corros IFDP</h3>
               <p style="font-size:0.88rem; color:var(--text-secondary);">Asigna turnos, vestuario, modalidad Libre/Coreografía y links de video independientes sincronizados con Adoración.</p>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="color:#BE185D; font-weight:800; font-size:0.88rem;">Abrir Danza Ruaj <i class="ri-arrow-right-line"></i></span>
+              <span style="color:#BE185D; font-weight:800; font-size:0.88rem;">Abrir Danza Ruahj <i class="ri-arrow-right-line"></i></span>
               <a href="/danza" target="_blank" onclick="event.stopPropagation()" style="font-size:0.78rem; color:#64748B; font-weight:700;">Ver portal ↗</a>
             </div>
           </div>
@@ -355,7 +357,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
             <div>
               <h3 style="margin:0;"><i class="ri-bar-chart-grouped-line" style="color:#0284C7;"></i> Asistencia Presencial por Reunión</h3>
-              <p style="font-size:0.84rem; color:var(--text-secondary); margin:4px 0 0 0;">Conectada a las mismas fechas de Domingo y Miércoles usadas en Adoración y Danza Ruaj.</p>
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin:4px 0 0 0;">Conectada a las mismas fechas de Domingo y Miércoles usadas en Adoración y Danza Ruahj.</p>
             </div>
             <select id="attChartFilter" onchange="renderAttendanceChart()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-weight:700;">
               <option value="">Todas las reuniones</option>
@@ -511,7 +513,7 @@
       <section id="moduleDanza" style="display:none;">
         <div class="admin-hero-bar">
           <div>
-            <span class="section-badge" style="background:#FCE7F3; color:#BE185D;"><i class="ri-sparkling-2-line"></i> Dashboard Danza Ruaj · Coros IFDP</span>
+            <span class="section-badge" style="background:#FCE7F3; color:#BE185D;"><i class="ri-sparkling-2-line"></i> Dashboard Danza Ruahj · Corros IFDP</span>
             <h2>Turnos, Modalidad y Videos de Coreografía</h2>
             <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px;">Las listas se sincronizan con Adoración. Aquí defines si es <strong>Libre / Coreografía</strong> y un <strong>link de YouTube propio</strong> sin sobrescribir Adoración.</p>
           </div>
@@ -591,18 +593,24 @@
         </div>
       </section>
 
-      <!-- ========== MÓDULO 7: ORGANIGRAMA VISUAL (ESTILO N8N) ========== -->
+      <!-- ========== MÓDULO 7: ORGANIGRAMA VISUAL (ESTILO N8N + ZOOM + CREAR) ========== -->
       <section id="moduleOrganigrama" style="display:none;">
         <div class="admin-hero-bar">
           <div>
             <span class="section-badge" style="background:#EDE9FE; color:#6D28D9;"><i class="ri-node-tree"></i> Vista Interactiva tipo N8N</span>
             <h2>Organigrama de Ministerios y Líderes</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Arrastra los nodos para reorganizar y haz clic en cualquier ministerio para designar Director, equipo y enviar avisos.</p>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Autoridad máxima: <strong>Pastor Christopher</strong>. Arrastra nodos, haz zoom y pincha cualquier área para ver hermanos y enviar mensajes.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button type="button" onclick="orgZoom(-0.15)" class="btn btn-outline" title="Alejar"><i class="ri-zoom-out-line"></i></button>
+            <button type="button" onclick="orgZoom(0, true)" class="btn btn-outline" id="orgZoomLabel">100%</button>
+            <button type="button" onclick="orgZoom(0.15)" class="btn btn-outline" title="Acercar"><i class="ri-zoom-in-line"></i></button>
+            <button type="button" onclick="openCreateMinistryModal()" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED;"><i class="ri-add-line"></i> + Crear Ministerio</button>
           </div>
         </div>
         <div class="org-layout">
           <div class="org-canvas-wrap">
-            <div class="org-stage" id="orgStage">
+            <div class="org-stage" id="orgStage" style="transform-origin:top left;">
               <svg class="org-svg" id="orgSvg"></svg>
               <div id="orgNodesLayer"></div>
             </div>
@@ -611,6 +619,18 @@
             <p style="color:#64748B; text-align:center; padding:32px 12px;">Selecciona un nodo del organigrama para gestionar su director, hermanos y canal de avisos.</p>
           </aside>
         </div>
+      </section>
+
+      <!-- ========== MÓDULO SEGURIDAD (Turnos de guardia conectados a reuniones) ========== -->
+      <section id="moduleSeguridad" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#E2E8F0; color:#0F172A;"><i class="ri-shield-user-line"></i> Área de Seguridad</span>
+            <h2>Turnos de Guardia por Reunión y Mes</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Conectado a las mismas reuniones creadas en <strong>Adoración</strong>. Los hermanos asignados reciben aviso el lunes en la mañana.</p>
+          </div>
+        </div>
+        <div id="adminSeguridadServicesList"></div>
       </section>
 
       <!-- ========== MÓDULO 8: CUNA PROFÉTICA ========== -->
@@ -679,9 +699,10 @@
           <div>
             <span class="section-badge" style="background:#E0E7FF; color:#3730A3;"><i class="ri-sparkling-line"></i> Inteligencia Pastoral</span>
             <h2>Reportes Semanales y Mensuales (PDF + IA)</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Analiza Discipulado, Finanzas, Adoración, Danza Ruaj, Cuna Profética y Evangelismo con gráficos, alertas críticas, proyecciones y sugerencias.</p>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Analiza Discipulado, Finanzas, Adoración, Danza Ruahj, Cuna Profética y Evangelismo con gráficos, alertas críticas, proyecciones y sugerencias.</p>
           </div>
           <div class="admin-action-btns">
+            <button onclick="generateDemoReportNow()" class="btn btn-outline" style="border-color:#EA580C; color:#EA580C;"><i class="ri-sparkling-2-line"></i> Generar Demo (Prueba)</button>
             <button onclick="generateReportNow('semanal')" id="btnGenWeekly" class="btn btn-outline" style="border-color:#4338CA; color:#4338CA;"><i class="ri-calendar-event-line"></i> Generar Semanal</button>
             <button onclick="generateReportNow('mensual')" id="btnGenMonthly" class="btn btn-primary" style="background:#4338CA; border-color:#4338CA;"><i class="ri-file-pdf-2-line"></i> Generar Mensual</button>
           </div>
@@ -728,33 +749,38 @@
         </div>
         <div class="admin-grid">
           <div class="admin-card">
-            <h3 style="margin-bottom:10px;"><i class="ri-timer-flash-line" style="color:#EA580C;"></i> Automatizaciones Activas (Hora Chile)</h3>
-            <ul style="list-style:none; display:flex; flex-direction:column; gap:9px; font-size:0.85rem; color:#334155;">
-              <li style="background:#FCE7F3; padding:9px 12px; border-radius:10px;"><strong>Domingo 21:00 y Lunes 08:30 (Danza Ruaj):</strong> Recordatorio para cargar indicaciones de danza en el dashboard.</li>
-              <li style="background:#FEF3C7; padding:9px 12px; border-radius:10px;"><strong>Lunes 09:00 AM (Todos):</strong> Lista semanal de Adoración/Danza y aviso de revisar listas y envíos.</li>
-              <li style="background:#EDE9FE; padding:9px 12px; border-radius:10px;"><strong>Día 25 (10:00) y 28 (19:00) de cada mes (Admin):</strong> Recordatorio mensual para enviar la lista de alabanzas.</li>
-              <li style="background:#E0E7FF; padding:9px 12px; border-radius:10px;"><strong>Lunes 07:30 y Día 1 (08:00) (Pastor):</strong> Generación automática de Reportes IA (Semanal y Mensual) + aviso PDF.</li>
-              <li style="background:#E0F2FE; padding:9px 12px; border-radius:10px;"><strong>Martes y Sábado 10:00 AM (1 día antes):</strong> "Yo me alegré con los que me decían: A la casa de Jehová iremos..."</li>
-              <li style="background:#DCFCE7; padding:9px 12px; border-radius:10px;"><strong>Miércoles 18:00 y Domingo 08:00 (2 hrs antes):</strong> Recordatorio de reunión presencial y YouTube.</li>
-            </ul>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+              <h3 style="margin:0;"><i class="ri-timer-flash-line" style="color:#EA580C;"></i> Automatizaciones Activas</h3>
+              <button type="button" onclick="openAutomationModal()" class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem; background:#EA580C; border-color:#EA580C;"><i class="ri-add-line"></i> + Crear</button>
+            </div>
+            <p style="font-size:0.78rem; color:#64748B; margin-bottom:10px;">Pincha cualquier automatización para ver su contenido, editarla o pausarla.</p>
+            <div id="automationsList" style="display:flex; flex-direction:column; gap:8px; max-height:370px; overflow-y:auto;"></div>
             <div style="margin-top:14px; background:#0F172A; color:#FFF; padding:14px 16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
               <span>Dispositivos suscritos</span>
               <strong id="notifSubCount" style="font-size:1.5rem; color:#34D399;">0</strong>
             </div>
           </div>
           <div class="admin-card">
-            <h3 style="margin-bottom:12px;"><i class="ri-send-plane-line" style="color:#0284C7;"></i> Enviar Aviso Manual / Prueba</h3>
+            <h3 style="margin-bottom:12px;"><i class="ri-send-plane-line" style="color:#0284C7;"></i> Enviar Aviso Manual / Individual</h3>
             <form id="manualPushForm">
               <div class="form-group">
                 <label>Destinatario</label>
-                <select id="pushTargetScope">
+                <select id="pushTargetScope" onchange="document.getElementById('pushSingleUserWrap').style.display = this.value==='user' ? 'block' : 'none';">
                   <option value="all">Toda la congregación (Todos)</option>
+                  <option value="user">Una sola persona (Individual)</option>
                   <option value="admin">Solo Pastor / Admin</option>
-                  <option value="danza_lider">Danza Ruaj (Líderes y equipo)</option>
+                  <option value="user_chris">Solo Christopher Rodríguez Valdenegro</option>
+                  <option value="adoracion_danza">Adoración + Danza y Corros</option>
+                  <option value="danza_lider">Líderes Danza Ruahj (Danitza y Cynthia)</option>
                   <option value="adoracion">Área de Adoración</option>
                   <option value="cuna_lider">Cuna Profética</option>
+                  <option value="seguridad_lider">Seguridad</option>
                   <option value="evangelismo_lider">Evangelismo</option>
                 </select>
+              </div>
+              <div class="form-group" id="pushSingleUserWrap" style="display:none;">
+                <label>Seleccionar hermano</label>
+                <select id="pushTargetUserId"></select>
               </div>
               <div class="form-group">
                 <label>Título</label>
@@ -769,7 +795,7 @@
                 <select id="pushUrl">
                   <option value="/">Inicio (ifdp.cl)</option>
                   <option value="/adoracion">Área de Adoración</option>
-                  <option value="/danza">Danza y Coros</option>
+                  <option value="/danza">Danza y Corros</option>
                   <option value="/admin">Dashboard General</option>
                   <option value="/discipulado">Escuela de Discipulado</option>
                 </select>
@@ -800,7 +826,7 @@
             </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div class="form-group"><label>Apoderado</label><input id="ccApoderado" placeholder="Nombre mamá/papá"></div>
+            <div class="form-group"><label>Papá / Apoderado (desde Hermandad)</label><select id="ccApoderadoUserId" onchange="if(this.value) document.getElementById('ccApoderado').value = this.options[this.selectedIndex].text;"><option value="">-- Vincular hermano --</option></select><input id="ccApoderado" placeholder="O escribir nombre" style="margin-top:6px;"></div>
             <div class="form-group"><label>Teléfono Emergencia</label><input id="ccTelefono" placeholder="+56 9..."></div>
           </div>
           <div class="form-group"><label>Alergias / Cuidados especiales</label><input id="ccAlergias" placeholder="Ej: Ninguna / Alergia maní"></div>
@@ -814,7 +840,7 @@
     </div>
 
     <div id="cunaSessionModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
-      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:480px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto;">
         <h3 style="margin-bottom:12px;">Nueva Sesión de Cuna Profética</h3>
         <form id="cunaSessionForm">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -822,8 +848,11 @@
             <div class="form-group"><label>Reunión vinculada</label><select id="csServiceId"><option value="">-- Ninguna --</option></select></div>
           </div>
           <div class="form-group"><label>Título</label><input id="csTitulo" value="Cuna Profética" required></div>
-          <div class="form-group"><label>Tías / Maestros de turno</label><input id="csMaestros" placeholder="Ej: Hna. Marta, Hna. Sofía"></div>
-          <div class="form-group"><label>Lección Bíblica</label><input id="csLeccion" placeholder="Ej: El Buen Pastor"></div>
+          <div class="form-group"><label>Tema / Lección Bíblica</label><input id="csLeccion" placeholder="Ej: El Buen Pastor"></div>
+          <div class="form-group">
+            <label>Maestros / Tías de Turno (seleccionar desde Hermandad)</label>
+            <div id="csMaestrosChecks" style="max-height:140px; overflow-y:auto; border:1px solid var(--border-light); border-radius:10px; padding:8px; display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:0.82rem;"></div>
+          </div>
           <div class="form-group"><label>Notas</label><textarea id="csNotas" rows="2"></textarea></div>
           <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" onclick="document.getElementById('cunaSessionModal').style.display='none'" class="btn btn-outline">Cancelar</button>
@@ -1001,9 +1030,9 @@
       </div>
     </div>
 
-    <!-- MODAL CREAR/EDITAR HERMANO -->
+    <!-- MODAL CREAR/EDITAR HERMANO (MULTIPLES MINISTERIOS SUMATIVOS + CONTACTO EMERGENCIA) -->
     <div id="hermanoModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
-      <div style="background:white; padding:26px; border-radius:16px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto;">
+      <div style="background:white; padding:26px; border-radius:16px; width:100%; max-width:600px; max-height:92vh; overflow-y:auto;">
         <h3 id="hermModalTitle" style="margin-bottom:14px;">Nuevo Hermano</h3>
         <form id="hermanoForm">
           <input type="hidden" id="hmId">
@@ -1015,16 +1044,20 @@
             <div class="form-group"><label>RUT</label><input id="hmRut" placeholder="12.345.678-9"></div>
             <div class="form-group"><label>Teléfono</label><input id="hmTelefono" placeholder="+56 9..."></div>
           </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#FFF7ED; padding:10px; border-radius:10px; border:1px solid #FED7AA; margin-bottom:12px;">
+            <div class="form-group" style="margin:0;"><label style="color:#9A3412;">Contacto de Emergencia</label><input id="hmEmergNom" placeholder="Nombre familiar cercano"></div>
+            <div class="form-group" style="margin:0;"><label style="color:#9A3412;">Tel. Emergencia</label><input id="hmEmergTel" placeholder="+56 9..."></div>
+          </div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
             <div class="form-group"><label>Edad</label><input type="number" id="hmEdad"></div>
             <div class="form-group"><label>Sexo</label><select id="hmSexo"><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
-            <div class="form-group"><label>Rol</label>
+            <div class="form-group"><label>Rol Base (Acceso)</label>
               <select id="hmRole">
                 <option value="miembro">Miembro</option>
-                <option value="student">Discipulado (Alumno)</option>
+                <option value="student">Alumno Discipulado</option>
                 <option value="paidagogo">Paidagogo</option>
                 <option value="adoracion">Adoración</option>
-                <option value="danza">Danza y Coros</option>
+                <option value="danza">Danza y Corros</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -1042,19 +1075,107 @@
             </div>
           </div>
           <div class="form-group"><label>Contraseña (en blanco al editar = mantener)</label><input type="password" id="hmPassword" placeholder="123456"></div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.84rem;">
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmEsNuevo"> Hermano Nuevo</label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermDanza"> Líder Danza Ruaj</label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermAdor"> Líder Adoración</label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermCuna"> Líder Cuna Profética</label>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermEvang"> Líder Evangelismo</label>
+
+          <div class="form-group">
+            <label>Ministerios en los que participa (múltiples sumativos — conectado con el Organigrama):</label>
+            <div id="hmMinistriesChecks" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; background:#EFF6FF; padding:10px; border-radius:10px; border:1px solid #BFDBFE; font-size:0.82rem;"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.82rem;">
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmEsNuevo"> Hermano Nuevo</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermDanza"> Líder Danza Ruahj</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermAdor"> Líder Adoración</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermCuna"> Líder Cuna Profética</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermEvang"> Líder Evangelismo</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermSeg"> Líder Seguridad</label>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" onclick="document.getElementById('hermanoModal').style.display='none'" class="btn btn-outline">Cancelar</button>
             <button type="submit" class="btn btn-primary" style="background:#1D4ED8; border-color:#1D4ED8;">Guardar Hermano</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- MODAL CREAR MINISTERIO (ORGANIGRAMA) -->
+    <div id="createMinModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2250; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:440px;">
+        <h3 style="margin-bottom:12px;">Crear Nuevo Ministerio</h3>
+        <form id="createMinForm">
+          <div class="form-group"><label>Nombre</label><input id="cmNombre" placeholder="Ej: Matrimonios" required></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Color</label><input type="color" id="cmColor" value="#0284C7" style="height:40px; padding:2px;"></div>
+            <div class="form-group"><label>Depende de</label><select id="cmParentId"></select></div>
+          </div>
+          <div class="form-group"><label>Descripción</label><textarea id="cmDesc" rows="2"></textarea></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('createMinModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#7C3AED;">Crear Ministerio</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL VER/EDITAR AUTOMATIZACIÓN -->
+    <div id="automationModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2250; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto;">
+        <h3 id="autoModalTitle" style="margin-bottom:12px;">Automatización</h3>
+        <form id="automationForm">
+          <input type="hidden" id="auId">
+          <div class="form-group"><label>Nombre interno</label><input id="auNombre" required></div>
+          <div class="form-group"><label>Título de notificación</label><input id="auTitulo" required></div>
+          <div class="form-group"><label>Contenido / Mensaje</label><textarea id="auMensaje" rows="3" required></textarea></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Destinatario</label>
+              <select id="auTarget">
+                <option value="all">Todos los inscritos</option>
+                <option value="adoracion_danza">Adoración + Danza y Corros</option>
+                <option value="danza_lider">Líderes Danza Ruahj</option>
+                <option value="cuna_turnos">Turnos Cuna Profética</option>
+                <option value="seguridad_turnos">Turnos Seguridad</option>
+                <option value="user_chris">Christopher Rodríguez Valdenegro</option>
+                <option value="admin">Admin / Pastor</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Frecuencia</label>
+              <select id="auFreq">
+                <option value="semanal">Semanal</option>
+                <option value="primer_lunes_mes">Primer lunes del mes</option>
+                <option value="mensual">Día fijo del mes</option>
+                <option value="diario">Diario</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px;">
+            <div class="form-group"><label>Día sem.</label><select id="auDiaSem"><option value="Mon">Lun</option><option value="Tue">Mar</option><option value="Wed">Mié</option><option value="Thu">Jue</option><option value="Fri">Vie</option><option value="Sat">Sáb</option><option value="Sun">Dom</option></select></div>
+            <div class="form-group"><label>Día mes</label><input type="number" id="auDiaMes" min="1" max="31" placeholder="25"></div>
+            <div class="form-group"><label>Hora</label><input type="number" id="auHora" min="0" max="23" value="9"></div>
+            <div class="form-group"><label>Min.</label><input type="number" id="auMinuto" min="0" max="59" value="0"></div>
+          </div>
+          <div class="form-group"><label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="auActiva" checked style="width:auto;"> Activa</label></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;">
+            <button type="button" id="auDelBtn" onclick="deleteAutomationFromModal()" class="btn btn-outline" style="color:#DC2626; border-color:#FECACA; display:none;">Eliminar</button>
+            <div style="display:flex; gap:8px; margin-left:auto;">
+              <button type="button" onclick="document.getElementById('automationModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+              <button type="submit" class="btn btn-primary" style="background:#EA580C;">Guardar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL PREVISUALIZACIÓN PDF EN PANTALLA -->
+    <div id="pdfPreviewModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2600; padding:16px;">
+      <div style="background:#FFF; border-radius:16px; width:100%; max-width:960px; height:90vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:12px 18px; background:#0F172A; color:#FFF; display:flex; justify-content:space-between; align-items:center;">
+          <strong id="pdfPrevTitle">Vista previa PDF</strong>
+          <div style="display:flex; gap:8px;">
+            <a id="pdfPrevDownload" href="#" class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem; background:#F59E0B;">Descargar PDF</a>
+            <button type="button" onclick="document.getElementById('pdfPreviewModal').style.display='none'; document.getElementById('pdfPrevFrame').src='about:blank';" style="background:none; border:none; color:#FFF; font-size:1.5rem; cursor:pointer;">&times;</button>
+          </div>
+        </div>
+        <iframe id="pdfPrevFrame" style="flex:1; width:100%; border:none;"></iframe>
       </div>
     </div>
 
@@ -1608,7 +1729,7 @@
       if (!u) return false;
       const email = (u.email || '').toLowerCase();
       return u.role === 'admin' || u.isSuperAdmin || email === 'chris.rodval@gmail.com'
-        || Boolean(u.permisoFinanzas) || Boolean(u.permisoCunaLider) || Boolean(u.permisoEvangelismoLider);
+        || Boolean(u.permisoFinanzas) || Boolean(u.permisoCunaLider) || Boolean(u.permisoEvangelismoLider) || Boolean(u.permisoSeguridadLider);
     }
 
     async function checkAuth() {
@@ -1665,6 +1786,7 @@
       const canDanza = isFullAdmin || Boolean(user.permisoDanzaLider);
       const canCuna = isFullAdmin || Boolean(user.permisoCunaLider);
       const canEvang = isFullAdmin || Boolean(user.permisoEvangelismoLider);
+      const canSeg = isFullAdmin || Boolean(user.permisoSeguridadLider);
 
       const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? '' : 'none'; };
       show('hubTabDiscipulado', isFullAdmin);
@@ -1683,6 +1805,7 @@
       show('hubCardCuna', canCuna);
       show('hubTabEvangelismo', canEvang);
       show('hubCardEvangelismo', canEvang);
+      show('hubTabSeguridad', canSeg);
       show('hubTabReportes', isFullAdmin);
       show('hubCardReportes', isFullAdmin);
       show('hubTabNotificaciones', isFullAdmin);
@@ -1706,6 +1829,7 @@
       } else {
         await loadWorshipServicesForLimitedUser();
         if (user.permisoFinanzas) switchAdminModule('finanzas');
+        else if (user.permisoSeguridadLider) switchAdminModule('seguridad');
         else if (user.permisoCunaLider) switchAdminModule('cuna');
         else if (user.permisoEvangelismoLider) switchAdminModule('evangelismo');
         else if (user.permisoDanzaLider) switchAdminModule('danza');
@@ -2504,6 +2628,7 @@
         organigrama: ['moduleOrganigrama', 'hubTabOrganigrama'],
         cuna: ['moduleCuna', 'hubTabCuna'],
         evangelismo: ['moduleEvangelismo', 'hubTabEvangelismo'],
+        seguridad: ['moduleSeguridad', 'hubTabSeguridad'],
         reportes: ['moduleReportes', 'hubTabReportes'],
         notificaciones: ['moduleNotificaciones', 'hubTabNotificaciones']
       };
@@ -2523,6 +2648,7 @@
       if (mod === 'organigrama' && isFullAdmin) loadOrgChart();
       if (mod === 'cuna') loadCuna();
       if (mod === 'evangelismo') loadEvangelism();
+      if (mod === 'seguridad') loadSeguridad();
       if (mod === 'reportes' && isFullAdmin) loadReportsModule();
       if (mod === 'notificaciones' && isFullAdmin) loadNotifications();
     }
@@ -2664,10 +2790,10 @@
         return;
       }
       box.innerHTML = list.map(sv => `
-        <div class="w-sv-card">
-          <div class="w-sv-head ${sv.tipoReunion === 'miercoles' ? 'mie' : ''}">
+        <div class="w-sv-card" ${sv.colorHex ? `style="border-top:5px solid ${escW(sv.colorHex)};"` : ''}>
+          <div class="w-sv-head ${sv.tipoReunion === 'miercoles' ? 'mie' : ''}" ${sv.colorHex ? `style="background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);"` : ''}>
             <div>
-              <div style="font-size:0.75rem; color:#FCD34D; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))}</div>
+              <div style="font-size:0.75rem; color:#FCD34D; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))} ${sv.colorSemanal ? `· Color semanal: ${escW(sv.colorSemanal)}` : ''}</div>
               <div style="font-size:1.12rem; font-weight:800;">${escW(sv.titulo)}</div>
               <div style="font-size:0.8rem; color:#CBD5E1; margin-top:3px;">
                 <strong>Voces:</strong> ${escW(sv.turnoVoces || 'Por confirmar')} &nbsp;·&nbsp;
@@ -2914,10 +3040,17 @@
             <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:7px 14px; font-size:0.8rem;" onclick="saveDanzaService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno Danza</button>
           </div>
           <div style="padding:16px 18px;">
-            <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:14px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:12px; margin-bottom:14px;">
               <div>
-                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruaj</label>
-                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Ej: Cynthia, Danitza, Pastora Jocelyn" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="color" id="danzaColorHex_${sv.id}" value="${escW(sv.colorHex || '#BE185D')}" style="width:40px; height:36px; border:none; border-radius:8px; cursor:pointer;">
+                  <input type="text" id="danzaColorNom_${sv.id}" value="${escW(sv.colorSemanal || '')}" placeholder="Ej: Dorado / Morado" style="flex:1; padding:8px 10px; border:1px solid var(--border-light); border-radius:8px;">
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruahj</label>
+                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Ej: Cynthia Valdenegro, Danitza Valdenegro" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
               </div>
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
@@ -2958,13 +3091,15 @@
     async function saveDanzaService(serviceId) {
       const turnoDanza = document.getElementById(`danzaTurno_${serviceId}`).value;
       const notasDanza = document.getElementById(`danzaNotas_${serviceId}`).value;
+      const colorSemanal = document.getElementById(`danzaColorNom_${serviceId}`)?.value.trim() || '';
+      const colorHex = document.getElementById(`danzaColorHex_${serviceId}`)?.value || '';
       const res = await fetch(`/api/danza/services/${serviceId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ turnoDanza, notasDanza })
+        body: JSON.stringify({ turnoDanza, notasDanza, colorSemanal, colorHex })
       });
-      if (res.ok) alert('Datos de Danza Ruaj guardados correctamente.');
+      if (res.ok) { alert('Color semanal y datos de Danza Ruahj guardados.'); if (isFullAdmin) loadWorshipAdmin(); }
       else alert('Error al guardar datos de Danza.');
     }
 
@@ -2978,7 +3113,7 @@
         credentials: 'include',
         body: JSON.stringify({ modoDanza, notaDanza, youtubeDanzaUrl })
       });
-      if (res.ok) alert('Alabanza de Danza Ruaj actualizada.');
+      if (res.ok) alert('Alabanza de Danza Ruahj actualizada.');
       else alert('Error al guardar indicación.');
     }
 
@@ -3178,6 +3313,7 @@
               </div>
             </div>
             <div style="font-size:0.76rem; color:#475569;">${escW(m.direccion || 'Sin dirección')}</div>
+            ${(m.contactoEmergenciaNombre || m.contactoEmergenciaTelefono) ? `<div style="font-size:0.72rem; color:#9A3412; background:#FFF7ED; padding:4px 8px; border-radius:6px;"><strong>Emergencia:</strong> ${escW(m.contactoEmergenciaNombre)} ${escW(m.contactoEmergenciaTelefono)}</div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
               ${m.nivel ? `<span class="min-badge" style="background:#0284C7;"><i class="ri-graduation-cap-line"></i> ${escW(m.nivel)}</span>` : ''}
               ${minBadges || '<span style="font-size:0.74rem; color:#94A3B8;">Sin ministerio asignado</span>'}
@@ -3192,17 +3328,32 @@
       }).join('') || '<p style="color:var(--text-secondary);">No hay hermanos que coincidan.</p>';
     }
 
-    function openHermanoModal(id) {
+    async function openHermanoModal(id) {
       document.getElementById('hermanoForm').reset();
-      if (id) {
-        const m = hermandadList.find(x => x.id === id);
-        if (!m) return;
+      if (!orgMinistries.length && isFullAdmin) {
+        try {
+          const r = await fetch('/api/admin/orgchart', { credentials: 'include' });
+          if (r.ok) { const d = await r.json(); orgMinistries = d.ministries || []; orgMembersPool = d.members || []; }
+        } catch (_) {}
+      }
+      const m = id ? hermandadList.find(x => x.id === id) : null;
+      const assignedIds = new Set(m ? (m.ministerios || []).map(x => x.ministryId) : []);
+      document.getElementById('hmMinistriesChecks').innerHTML = orgMinistries.map(min => `
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" class="hm-min-cb" value="${min.id}" ${assignedIds.has(min.id) ? 'checked' : ''} style="width:auto;">
+          <span style="width:9px; height:9px; border-radius:50%; background:${escW(min.color || '#0F172A')};"></span> ${escW(min.nombre)}
+        </label>
+      `).join('') || '<span style="color:#64748B;">Sin ministerios cargados.</span>';
+
+      if (m) {
         document.getElementById('hermModalTitle').textContent = 'Editar Hermano';
         document.getElementById('hmId').value = m.id;
         document.getElementById('hmNombre').value = m.nombre || '';
         document.getElementById('hmUsername').value = m.username || '';
         document.getElementById('hmRut').value = m.rut || '';
         document.getElementById('hmTelefono').value = m.telefono || '';
+        document.getElementById('hmEmergNom').value = m.contactoEmergenciaNombre || '';
+        document.getElementById('hmEmergTel').value = m.contactoEmergenciaTelefono || '';
         document.getElementById('hmEdad').value = m.edad || '';
         document.getElementById('hmSexo').value = m.sexo === 'F' ? 'F' : 'M';
         document.getElementById('hmRole').value = m.role || 'miembro';
@@ -3215,6 +3366,7 @@
         document.getElementById('hmPermAdor').checked = Boolean(m.permisoAdoracionLider);
         document.getElementById('hmPermCuna').checked = Boolean(m.permisoCunaLider);
         document.getElementById('hmPermEvang').checked = Boolean(m.permisoEvangelismoLider);
+        document.getElementById('hmPermSeg').checked = Boolean(m.permisoSeguridadLider);
       } else {
         document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
         document.getElementById('hmId').value = '';
@@ -3225,11 +3377,14 @@
     document.getElementById('hermanoForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('hmId').value;
+      const ministryIds = Array.from(document.querySelectorAll('.hm-min-cb:checked')).map(cb => cb.value);
       const payload = {
         nombre: document.getElementById('hmNombre').value.trim(),
         username: document.getElementById('hmUsername').value.trim(),
         rut: document.getElementById('hmRut').value.trim(),
         telefono: document.getElementById('hmTelefono').value.trim(),
+        contactoEmergenciaNombre: document.getElementById('hmEmergNom').value.trim(),
+        contactoEmergenciaTelefono: document.getElementById('hmEmergTel').value.trim(),
         edad: document.getElementById('hmEdad').value ? Number(document.getElementById('hmEdad').value) : null,
         sexo: document.getElementById('hmSexo').value,
         role: document.getElementById('hmRole').value,
@@ -3242,7 +3397,9 @@
         permisoDanzaLider: document.getElementById('hmPermDanza').checked,
         permisoAdoracionLider: document.getElementById('hmPermAdor').checked,
         permisoCunaLider: document.getElementById('hmPermCuna').checked,
-        permisoEvangelismoLider: document.getElementById('hmPermEvang').checked
+        permisoEvangelismoLider: document.getElementById('hmPermEvang').checked,
+        permisoSeguridadLider: document.getElementById('hmPermSeg').checked,
+        ministryIds
       };
       const res = await fetch(id ? `/api/admin/hermandad/${id}` : '/api/admin/hermandad', {
         method: id ? 'PUT' : 'POST',
@@ -3276,6 +3433,42 @@
       if (!selectedMinId && orgMinistries.length) selectedMinId = orgMinistries[0].id;
       renderOrgCanvas();
       renderOrgInspector();
+    }
+
+    let orgZoomLevel = 1;
+    function orgZoom(delta, reset = false) {
+      orgZoomLevel = reset ? 1 : Math.max(0.5, Math.min(1.8, +(orgZoomLevel + delta).toFixed(2)));
+      const st = document.getElementById('orgStage');
+      if (st) st.style.transform = `scale(${orgZoomLevel})`;
+      const lbl = document.getElementById('orgZoomLabel');
+      if (lbl) lbl.textContent = Math.round(orgZoomLevel * 100) + '%';
+    }
+
+    function openCreateMinistryModal() {
+      document.getElementById('createMinForm').reset();
+      document.getElementById('cmParentId').innerHTML = orgMinistries.map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
+      document.getElementById('createMinModal').style.display = 'flex';
+    }
+
+    document.getElementById('createMinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/ministries', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          nombre: document.getElementById('cmNombre').value.trim(),
+          color: document.getElementById('cmColor').value,
+          parentId: document.getElementById('cmParentId').value,
+          descripcion: document.getElementById('cmDesc').value.trim()
+        })
+      });
+      if (res.ok) { document.getElementById('createMinModal').style.display = 'none'; loadOrgChart(); }
+    });
+
+    async function deleteOrgMinistry(id) {
+      if (!confirm('¿Eliminar este ministerio del organigrama?')) return;
+      const res = await fetch('/api/admin/ministries/' + id, { method: 'DELETE', credentials: 'include' });
+      if (res.ok) { selectedMinId = null; loadOrgChart(); }
+      else { const er = await res.json().catch(() => ({})); alert(er.error || 'No se pudo eliminar.'); }
     }
 
     function drawOrgConnectors() {
@@ -3359,9 +3552,9 @@
       const opts = '<option value="">-- Sin asignar --</option>' + orgMembersPool.map(u => `<option value="${u.id}" ${m.directorUserId === u.id ? 'selected' : ''}>${escW(u.nombre)}</option>`).join('');
       const addOpts = '<option value="">-- Elegir hermano --</option>' + orgMembersPool.map(u => `<option value="${u.id}">${escW(u.nombre)}</option>`).join('');
       box.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <span style="width:14px; height:14px; border-radius:4px; background:${escW(m.color)};"></span>
-          <h3 style="margin:0; font-size:1.1rem;">${escW(m.nombre)}</h3>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;"><span style="width:14px; height:14px; border-radius:4px; background:${escW(m.color)};"></span><h3 style="margin:0; font-size:1.05rem;">${escW(m.nombre)}</h3></div>
+          ${m.id !== 'min_dir' ? `<button class="w-icon-btn danger" onclick="deleteOrgMinistry('${m.id}')" title="Eliminar ministerio"><i class="ri-delete-bin-line"></i></button>` : ''}
         </div>
         <p style="font-size:0.8rem; color:#64748B; margin-bottom:12px;">${escW(m.descripcion || '')}</p>
         <div class="form-group">
@@ -3376,7 +3569,10 @@
           ${(m.members || []).map(mm => `
             <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.8rem;">
               <div><strong>${escW(mm.user.nombre)}</strong>${mm.esLider ? ' <span style="color:#D97706;">★</span>' : ''}<div style="font-size:0.72rem; color:#64748B;">${escW(mm.funcion || 'Integrante')}</div></div>
-              <button class="w-icon-btn danger" onclick="removeOrgMember('${m.id}','${mm.userId}')"><i class="ri-close-line"></i></button>
+              <div style="display:flex; gap:4px;">
+                <button class="w-icon-btn" title="Enviar mensaje privado" onclick="window.ifdpOpenProfileModal(currentAdminUser, null, 'chat', '${mm.userId}')"><i class="ri-chat-3-line"></i></button>
+                <button class="w-icon-btn danger" onclick="removeOrgMember('${m.id}','${mm.userId}')"><i class="ri-close-line"></i></button>
+              </div>
             </div>
           `).join('') || '<span style="font-size:0.78rem; color:#94A3B8;">Sin integrantes aún.</span>'}
         </div>
@@ -3445,23 +3641,91 @@
     }
 
     // =========================================================================
-    // NOTIFICACIONES PUSH (Panel Admin)
+    // ÁREA DE SEGURIDAD (Turnos de guardia por reunión)
     // =========================================================================
+    async function loadSeguridad() {
+      const box = document.getElementById('adminSeguridadServicesList');
+      if (!box) return;
+      const res = await fetch('/api/seguridad/overview', { credentials: 'include' });
+      if (!res.ok) { box.innerHTML = '<div class="admin-card">Acceso restringido al Área de Seguridad.</div>'; return; }
+      const d = await res.json();
+      const svs = d.services || [];
+      box.innerHTML = svs.length ? svs.map(sv => `
+        <div class="w-sv-card" ${sv.colorHex ? `style="border-top:5px solid ${escW(sv.colorHex)};"` : ''}>
+          <div class="w-sv-head" style="${sv.colorHex ? `background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);` : 'background:linear-gradient(135deg,#1E293B,#0F172A);'}">
+            <div>
+              <div style="font-size:0.75rem; color:#FCD34D; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))} ${sv.colorSemanal ? `· Color: ${escW(sv.colorSemanal)}` : ''}</div>
+              <div style="font-size:1.1rem; font-weight:800;">${escW(sv.titulo)}</div>
+            </div>
+            <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:6px 12px; font-size:0.78rem;" onclick="saveSeguridadService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno</button>
+          </div>
+          <div style="padding:14px 16px; display:grid; grid-template-columns:1fr 1.5fr; gap:12px;">
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Guardias de Turno</label>
+              <input id="segTurnos_${sv.id}" value="${escW(sv.seguridadTurnos || '')}" placeholder="Ej: Hno. Pedro, Hno. Carlos" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Indicaciones / Puestos de Guardia</label>
+              <input id="segNotas_${sv.id}" value="${escW(sv.seguridadNotas || '')}" placeholder="Ej: Puerta principal, estacionamiento, interior" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="admin-card">Aún no hay reuniones creadas en Adoración.</div>';
+    }
+
+    async function saveSeguridadService(id) {
+      const res = await fetch(`/api/seguridad/services/${id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          seguridadTurnos: document.getElementById('segTurnos_' + id).value.trim(),
+          seguridadNotas: document.getElementById('segNotas_' + id).value.trim()
+        })
+      });
+      if (res.ok) alert('Turnos de Seguridad guardados.');
+      else alert('Error al guardar turnos de Seguridad.');
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES PUSH & AUTOMATIZACIONES EDITABLES
+    // =========================================================================
+    let automationsCache = [];
+
     async function loadNotifications() {
-      const res = await fetch('/api/admin/notifications', { credentials: 'include' });
-      if (!res.ok) return;
-      const data = await res.json();
+      const [nRes, aRes, hRes] = await Promise.all([
+        fetch('/api/admin/notifications', { credentials: 'include' }),
+        fetch('/api/admin/automations', { credentials: 'include' }),
+        fetch('/api/admin/hermandad', { credentials: 'include' })
+      ]);
+      if (hRes.ok) {
+        const ms = (await hRes.json()).members || [];
+        document.getElementById('pushTargetUserId').innerHTML = ms.map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
+      }
+      if (aRes.ok) {
+        automationsCache = (await aRes.json()).automations || [];
+        document.getElementById('automationsList').innerHTML = automationsCache.map(a => `
+          <div onclick="openAutomationModal('${a.id}')" style="cursor:pointer; border:1px solid var(--border-light); border-left:4px solid ${a.activa!==false?'#16A34A':'#94A3B8'}; padding:9px 12px; border-radius:10px; background:${a.activa!==false?'#F8FAFC':'#F1F5F9'}; font-size:0.8rem;">
+            <div style="display:flex; justify-content:space-between; gap:6px;">
+              <strong>${escW(a.nombre)}</strong>
+              <span style="font-size:0.7rem; color:#475569; font-weight:700;">${String(a.hora).padStart(2,'0')}:${String(a.minuto||0).padStart(2,'0')}</span>
+            </div>
+            <div style="font-size:0.72rem; color:#64748B;">${escW(a.frecuencia)} ${a.dia_semana ? '· ' + a.dia_semana : ''} ${a.dia_mes ? '· Día ' + a.dia_mes : ''} · Dest: ${escW(a.target_scope)}</div>
+          </div>
+        `).join('') || '<p style="color:#64748B;">Sin automatizaciones.</p>';
+      }
+      if (!nRes.ok) return;
+      const data = await nRes.json();
       document.getElementById('notifSubCount').textContent = data.subscribers || 0;
       const logs = data.logs || [];
       document.getElementById('notifLogsTable').innerHTML = logs.length ? `
         <table class="w-table">
-          <thead><tr><th>Fecha</th><th>Título</th><th>Mensaje</th><th>Enviados</th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Título</th><th>Mensaje</th><th>Destino</th><th>Enviados</th></tr></thead>
           <tbody>
             ${logs.map(l => `
               <tr>
                 <td>${l.sent_at ? new Date(l.sent_at).toLocaleString('es-CL') : '—'}</td>
                 <td><strong>${escW(l.titulo)}</strong></td>
                 <td>${escW(l.mensaje)}</td>
+                <td>${escW(l.target_scope || 'all')}</td>
                 <td>${l.enviados || 0}</td>
               </tr>
             `).join('')}
@@ -3470,15 +3734,70 @@
       ` : '<p style="color:var(--text-secondary);">Aún no se han enviado notificaciones.</p>';
     }
 
+    function openAutomationModal(id) {
+      document.getElementById('automationForm').reset();
+      const a = id ? automationsCache.find(x => x.id === id) : null;
+      document.getElementById('auDelBtn').style.display = a ? 'inline-flex' : 'none';
+      if (a) {
+        document.getElementById('autoModalTitle').textContent = 'Ver / Editar Automatización';
+        document.getElementById('auId').value = a.id;
+        document.getElementById('auNombre').value = a.nombre || '';
+        document.getElementById('auTitulo').value = a.titulo || '';
+        document.getElementById('auMensaje').value = a.mensaje || '';
+        document.getElementById('auTarget').value = a.target_scope || 'all';
+        document.getElementById('auFreq').value = a.frecuencia || 'semanal';
+        if (a.dia_semana) document.getElementById('auDiaSem').value = a.dia_semana;
+        document.getElementById('auDiaMes').value = a.dia_mes || '';
+        document.getElementById('auHora').value = a.hora ?? 9;
+        document.getElementById('auMinuto').value = a.minuto ?? 0;
+        document.getElementById('auActiva').checked = a.activa !== false;
+      } else {
+        document.getElementById('autoModalTitle').textContent = 'Crear Automatización';
+        document.getElementById('auId').value = '';
+      }
+      document.getElementById('automationModal').style.display = 'flex';
+    }
+
+    document.getElementById('automationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('auId').value;
+      const payload = {
+        nombre: document.getElementById('auNombre').value.trim(),
+        titulo: document.getElementById('auTitulo').value.trim(),
+        mensaje: document.getElementById('auMensaje').value.trim(),
+        targetScope: document.getElementById('auTarget').value,
+        frecuencia: document.getElementById('auFreq').value,
+        diaSemana: document.getElementById('auDiaSem').value,
+        diaMes: document.getElementById('auDiaMes').value ? Number(document.getElementById('auDiaMes').value) : null,
+        hora: Number(document.getElementById('auHora').value || 9),
+        minuto: Number(document.getElementById('auMinuto').value || 0),
+        activa: document.getElementById('auActiva').checked
+      };
+      const res = await fetch(id ? `/api/admin/automations/${id}` : '/api/admin/automations', {
+        method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('automationModal').style.display = 'none'; loadNotifications(); }
+    });
+
+    async function deleteAutomationFromModal() {
+      const id = document.getElementById('auId').value;
+      if (!id || !confirm('¿Eliminar esta automatización?')) return;
+      await fetch('/api/admin/automations/' + id, { method: 'DELETE', credentials: 'include' });
+      document.getElementById('automationModal').style.display = 'none';
+      loadNotifications();
+    }
+
     document.getElementById('manualPushForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const targetScope = document.getElementById('pushTargetScope').value;
       const res = await fetch('/api/admin/notifications/send', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({
           titulo: document.getElementById('pushTitle').value.trim(),
           mensaje: document.getElementById('pushBody').value.trim(),
           url: document.getElementById('pushUrl').value,
-          targetScope: document.getElementById('pushTargetScope').value
+          targetScope,
+          targetUserId: targetScope === 'user' ? document.getElementById('pushTargetUserId').value : null
         })
       });
       if (res.ok) {
@@ -3544,6 +3863,7 @@
 
     function openCunaChildModal(id) {
       document.getElementById('cunaChildForm').reset();
+      document.getElementById('ccApoderadoUserId').innerHTML = '<option value="">-- Vincular hermano --</option>' + (cunaData.members || []).map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
       if (id) {
         const c = cunaData.children.find(x => x.id === id);
         if (!c) return;
@@ -3553,6 +3873,7 @@
         document.getElementById('ccEdad').value = c.edad ?? '';
         document.getElementById('ccGrupo').value = c.grupo;
         document.getElementById('ccApoderado').value = c.apoderadoNombre || '';
+        document.getElementById('ccApoderadoUserId').value = c.apoderadoUserId || '';
         document.getElementById('ccTelefono').value = c.telefonoEmergencia || '';
         document.getElementById('ccAlergias').value = c.alergias || '';
         document.getElementById('ccNotas').value = c.notas || '';
@@ -3571,6 +3892,7 @@
         edad: document.getElementById('ccEdad').value,
         grupo: document.getElementById('ccGrupo').value,
         apoderadoNombre: document.getElementById('ccApoderado').value.trim(),
+        apoderadoUserId: document.getElementById('ccApoderadoUserId').value || null,
         telefonoEmergencia: document.getElementById('ccTelefono').value.trim(),
         alergias: document.getElementById('ccAlergias').value.trim(),
         notas: document.getElementById('ccNotas').value.trim()
@@ -3591,16 +3913,21 @@
       document.getElementById('cunaSessionForm').reset();
       document.getElementById('csFecha').value = new Date().toISOString().slice(0, 10);
       document.getElementById('csServiceId').innerHTML = '<option value="">-- Ninguna --</option>' + (cunaData.services || []).map(s => `<option value="${s.id}">${escW(s.fecha)} · ${escW(s.titulo)}</option>`).join('');
+      document.getElementById('csMaestrosChecks').innerHTML = (cunaData.members || []).map(m => `
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="cs-m-cb" value="${m.id}" data-nom="${escW(m.nombre)}" style="width:auto;"> ${escW(m.nombre)}</label>
+      `).join('');
       document.getElementById('cunaSessionModal').style.display = 'flex';
     }
 
     document.getElementById('cunaSessionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const cbs = Array.from(document.querySelectorAll('.cs-m-cb:checked'));
       const payload = {
         fecha: document.getElementById('csFecha').value,
         serviceId: document.getElementById('csServiceId').value || null,
         titulo: document.getElementById('csTitulo').value.trim(),
-        maestros: document.getElementById('csMaestros').value.trim(),
+        maestrosUserIds: cbs.map(x => x.value),
+        maestros: cbs.map(x => x.getAttribute('data-nom')).join(', '),
         leccion: document.getElementById('csLeccion').value.trim(),
         notas: document.getElementById('csNotas').value.trim()
       };
@@ -3625,19 +3952,28 @@
       document.getElementById('cunaAttBody').innerHTML = active.length ? active.map(c => {
         const rec = (ss.attendance || []).find(a => a.childId === c.id);
         const checked = rec ? rec.status === 'presente' : false;
-        return `<label style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid #F1F5F9; cursor:pointer;">
-          <span><strong>${escW(c.nombre)}</strong> <small style="color:#64748B;">(${escW(c.grupo)})</small></span>
-          <input type="checkbox" class="cuna-att-cb" data-cid="${c.id}" ${checked ? 'checked' : ''} style="width:18px; height:18px;">
-        </label>`;
+        const cond = rec ? (rec.conducta || 'bien') : 'bien';
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #F1F5F9;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" class="cuna-att-cb" data-cid="${c.id}" ${checked ? 'checked' : ''} style="width:17px; height:17px;">
+            <span><strong>${escW(c.nombre)}</strong> <small style="color:#64748B;">(${escW(c.grupo)})</small></span>
+          </label>
+          <select class="cuna-cond-sel" data-cid="${c.id}" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border-light); font-size:0.78rem; font-weight:700;">
+            <option value="bien" ${cond==='bien'?'selected':''}>Se portó bien</option>
+            <option value="regular" ${cond==='regular'?'selected':''}>Regular</option>
+            <option value="mal" ${cond==='mal'?'selected':''}>Se portó mal</option>
+          </select>
+        </div>`;
       }).join('') : '<p style="color:var(--text-secondary);">Registra niños primero.</p>';
       document.getElementById('cunaAttModal').style.display = 'flex';
     }
 
     async function saveCunaAttModal() {
-      const entries = Array.from(document.querySelectorAll('.cuna-att-cb')).map(cb => ({
-        childId: cb.getAttribute('data-cid'),
-        status: cb.checked ? 'presente' : 'ausente'
-      }));
+      const entries = Array.from(document.querySelectorAll('.cuna-att-cb')).map(cb => {
+        const cid = cb.getAttribute('data-cid');
+        const condEl = document.querySelector(`.cuna-cond-sel[data-cid="${cid}"]`);
+        return { childId: cid, status: cb.checked ? 'presente' : 'ausente', conducta: condEl ? condEl.value : 'bien' };
+      });
       const res = await fetch(`/api/cuna/sessions/${currentCunaAttSessionId}/attendance`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ entries })
       });
@@ -3877,6 +4213,23 @@
       `).join('') : '<p style="color:var(--text-secondary);">Aún no hay reportes generados.</p>';
     }
 
+    async function generateDemoReportNow() {
+      const res = await fetch('/api/admin/reports/demo', { method: 'POST', credentials: 'include' });
+      if (res.ok) {
+        const d = await res.json();
+        selectedReportId = d.report.id;
+        await loadReportsModule();
+        openPdfPreview(d.report.id, d.report.titulo);
+      }
+    }
+
+    function openPdfPreview(id, title) {
+      document.getElementById('pdfPrevTitle').textContent = title || 'Reporte PDF';
+      document.getElementById('pdfPrevDownload').href = `/api/admin/reports/${id}/pdf`;
+      document.getElementById('pdfPrevFrame').src = `/api/admin/reports/${id}/pdf?inline=1`;
+      document.getElementById('pdfPreviewModal').style.display = 'flex';
+    }
+
     function renderReportDetail(id) {
       const r = reportsCache.find(x => x.id === id);
       const pane = document.getElementById('reportDetailPane');
@@ -3889,7 +4242,8 @@
             <h3 style="margin:0;">${escW(r.titulo)}</h3>
             <div style="font-size:0.78rem; color:#64748B;">${r.aiUsed ? `Generado con IA (${escW(r.aiProvider.toUpperCase())})` : 'Analítica inteligente local'} · ${new Date(r.createdAt).toLocaleString('es-CL')}</div>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="openPdfPreview('${r.id}', '${escW(r.titulo)}')" class="btn btn-outline" style="border-color:#4338CA; color:#4338CA; padding:8px 13px; font-size:0.82rem;"><i class="ri-eye-line"></i> Ver PDF</button>
             <a href="/api/admin/reports/${r.id}/pdf" class="btn btn-primary" style="background:#4338CA; padding:8px 14px; font-size:0.82rem;"><i class="ri-download-2-line"></i> Descargar PDF</a>
             <button onclick="deleteReport('${r.id}')" class="w-icon-btn danger"><i class="ri-delete-bin-line"></i></button>
           </div>

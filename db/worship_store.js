@@ -78,6 +78,10 @@ function mapService(r, items = []) {
     notasDanza: r.notas_danza !== undefined ? r.notas_danza : (r.notasDanza || ''),
     asistentesPresenciales: (r.asistentes_presenciales !== undefined && r.asistentes_presenciales !== null) ? Number(r.asistentes_presenciales) : ((r.asistentesPresenciales !== undefined && r.asistentesPresenciales !== null) ? Number(r.asistentesPresenciales) : null),
     notasAsistencia: r.notas_asistencia !== undefined ? (r.notas_asistencia || '') : (r.notasAsistencia || ''),
+    colorSemanal: r.color_semanal !== undefined ? (r.color_semanal || '') : (r.colorSemanal || ''),
+    colorHex: r.color_hex !== undefined ? (r.color_hex || '') : (r.colorHex || ''),
+    seguridadTurnos: r.seguridad_turnos !== undefined ? (r.seguridad_turnos || '') : (r.seguridadTurnos || ''),
+    seguridadNotas: r.seguridad_notas !== undefined ? (r.seguridad_notas || '') : (r.seguridadNotas || ''),
     items: items.slice().sort((a, b) => a.orden - b.orden)
   };
 }
@@ -349,11 +353,15 @@ async function updateService(id, data) {
       turno_danza: data.turnoDanza !== undefined ? data.turnoDanza : (c.turno_danza || ''),
       notas_danza: data.notasDanza !== undefined ? data.notasDanza : (c.notas_danza || ''),
       asistentes_presenciales: data.asistentesPresenciales !== undefined ? (data.asistentesPresenciales === '' || data.asistentesPresenciales === null ? null : parseInt(data.asistentesPresenciales, 10)) : c.asistentes_presenciales,
-      notas_asistencia: data.notasAsistencia !== undefined ? data.notasAsistencia : (c.notas_asistencia || '')
+      notas_asistencia: data.notasAsistencia !== undefined ? data.notasAsistencia : (c.notas_asistencia || ''),
+      color_semanal: data.colorSemanal !== undefined ? data.colorSemanal : (c.color_semanal || ''),
+      color_hex: data.colorHex !== undefined ? data.colorHex : (c.color_hex || ''),
+      seguridad_turnos: data.seguridadTurnos !== undefined ? data.seguridadTurnos : (c.seguridad_turnos || ''),
+      seguridad_notas: data.seguridadNotas !== undefined ? data.seguridadNotas : (c.seguridad_notas || '')
     };
     await pool.query(
-      `UPDATE worship_services SET fecha=$1, tipo_reunion=$2, titulo=$3, turno_voces=$4, turno_palabra_adoracion=$5, turno_danza=$6, notas_danza=$7, asistentes_presenciales=$8, notas_asistencia=$9 WHERE id=$10`,
-      [row.fecha, row.tipo_reunion, row.titulo, row.turno_voces, row.turno_palabra_adoracion, row.turno_danza, row.notas_danza, row.asistentes_presenciales, row.notas_asistencia, id]
+      `UPDATE worship_services SET fecha=$1, tipo_reunion=$2, titulo=$3, turno_voces=$4, turno_palabra_adoracion=$5, turno_danza=$6, notas_danza=$7, asistentes_presenciales=$8, notas_asistencia=$9, color_semanal=$10, color_hex=$11, seguridad_turnos=$12, seguridad_notas=$13 WHERE id=$14`,
+      [row.fecha, row.tipo_reunion, row.titulo, row.turno_voces, row.turno_palabra_adoracion, row.turno_danza, row.notas_danza, row.asistentes_presenciales, row.notas_asistencia, row.color_semanal, row.color_hex, row.seguridad_turnos, row.seguridad_notas, id]
     );
     return mapService({ id, ...row }, []);
   }
@@ -369,6 +377,10 @@ async function updateService(id, data) {
   if (data.notasDanza !== undefined) sv.notas_danza = data.notasDanza;
   if (data.asistentesPresenciales !== undefined) sv.asistentes_presenciales = (data.asistentesPresenciales === '' || data.asistentesPresenciales === null) ? null : parseInt(data.asistentesPresenciales, 10);
   if (data.notasAsistencia !== undefined) sv.notas_asistencia = data.notasAsistencia;
+  if (data.colorSemanal !== undefined) sv.color_semanal = data.colorSemanal;
+  if (data.colorHex !== undefined) sv.color_hex = data.colorHex;
+  if (data.seguridadTurnos !== undefined) sv.seguridad_turnos = data.seguridadTurnos;
+  if (data.seguridadNotas !== undefined) sv.seguridad_notas = data.seguridadNotas;
   saveLocal(db);
   return mapService(sv, []);
 }

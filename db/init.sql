@@ -359,3 +359,43 @@ CREATE TABLE IF NOT EXISTS bible_progress (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ==========================================================================
+-- COMENTARIOS ESTILO GOOGLE CLASSROOM EN AVISOS & CHATS PRIVADOS
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS ministry_message_replies (
+    id VARCHAR(60) PRIMARY KEY,
+    message_id VARCHAR(60) REFERENCES ministry_messages(id) ON DELETE CASCADE,
+    sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    mensaje TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS private_messages (
+    id VARCHAR(60) PRIMARY KEY,
+    sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    receiver_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    mensaje TEXT NOT NULL,
+    leido BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- AUTOMATIZACIONES DE NOTIFICACIONES (EDITABLES / CREABLES)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS notification_automations (
+    id VARCHAR(60) PRIMARY KEY,
+    nombre VARCHAR(180) NOT NULL,
+    titulo VARCHAR(200) NOT NULL,
+    mensaje TEXT NOT NULL,
+    url VARCHAR(120) DEFAULT '/',
+    target_scope VARCHAR(50) DEFAULT 'all',
+    target_user_id VARCHAR(50),
+    frecuencia VARCHAR(30) DEFAULT 'semanal',
+    dia_semana VARCHAR(20),
+    dia_mes INTEGER,
+    hora INTEGER DEFAULT 9,
+    minuto INTEGER DEFAULT 0,
+    activa BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

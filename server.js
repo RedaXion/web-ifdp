@@ -325,7 +325,7 @@ app.put('/api/me/profile', async (req, res) => {
   if (!req.session.user) {
     return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
   }
-  const { nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl } = req.body;
+  const { nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl, contactoEmergenciaNombre, contactoEmergenciaTelefono } = req.body;
   if (fotoUrl && typeof fotoUrl === 'string' && !fotoUrl.startsWith('data:image/')) {
     return res.status(400).json({ error: 'Formato de imagen inválido.' });
   }
@@ -334,7 +334,7 @@ app.put('/api/me/profile', async (req, res) => {
   }
   try {
     const updated = await churchStore.updateHermano(req.session.user.id, {
-      nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl
+      nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl, contactoEmergenciaNombre, contactoEmergenciaTelefono
     }, true);
     if (!updated) return res.status(404).json({ error: 'Usuario no encontrado' });
     const isSuper = Boolean(updated.email && updated.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
@@ -411,6 +411,18 @@ function authEvangelismoLeader(req, res, next) {
     return next();
   }
   return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Ministerio de Evangelismo.' });
+}
+
+function authSeguridadLeader(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoSeguridadLider) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Área de Seguridad.' });
 }
 
 // --------------------------------------------------------------------------
@@ -1292,15 +1304,49 @@ app.put('/api/admin/worship/services/:id/attendance', authRole(['admin']), async
 // --------------------------------------------------------------------------
 app.put('/api/danza/services/:id', authDanzaLeader, async (req, res) => {
   try {
-    const service = await worshipStore.updateService(req.params.id, {
+    const patch = {
       turnoDanza: req.body.turnoDanza,
       notasDanza: req.body.notasDanza
+    };
+    if (req.body.colorSemanal !== undefined) patch.colorSemanal = req.body.colorSemanal;
+    if (req.body.colorHex !== undefined) patch.colorHex = req.body.colorHex;
+    const service = await worshipStore.updateService(req.params.id, patch);
+    if (!service) return res.status(404).json({ error: 'Reunión no encontrada' });
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar datos de Danza Ruahj' });
+  }
+});
+
+// Área de Seguridad (turnos de guardia por reunión, conectado a las mismas reuniones de Adoración)
+app.get('/api/seguridad/overview', authSeguridadLeader, async (req, res) => {
+  try {
+    const [services, members] = await Promise.all([
+      worshipStore.listServices(),
+      churchStore.listHermandad()
+    ]);
+    res.json({
+      services,
+      members: members.map(m => ({ id: m.id, nombre: m.nombre, telefono: m.telefono, contactoEmergenciaNombre: m.contactoEmergenciaNombre, contactoEmergenciaTelefono: m.contactoEmergenciaTelefono, ministerios: m.ministerios }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Área de Seguridad' });
+  }
+});
+
+app.put('/api/seguridad/services/:id', authSeguridadLeader, async (req, res) => {
+  try {
+    const service = await worshipStore.updateService(req.params.id, {
+      seguridadTurnos: req.body.seguridadTurnos,
+      seguridadNotas: req.body.seguridadNotas
     });
     if (!service) return res.status(404).json({ error: 'Reunión no encontrada' });
     res.json({ success: true, service });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Error al actualizar datos de Danza Ruaj' });
+    res.status(500).json({ error: 'Error al guardar turnos de Seguridad' });
   }
 });
 
@@ -1489,6 +1535,26 @@ app.get('/api/admin/orgchart', authRole(['admin']), async (req, res) => {
   }
 });
 
+app.post('/api/admin/ministries', authRole(['admin']), async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) return res.status(400).json({ error: 'El nombre del ministerio es obligatorio' });
+  try {
+    const ministry = await churchStore.createMinistry(req.body);
+    res.json({ success: true, ministry });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear ministerio' });
+  }
+});
+
+app.delete('/api/admin/ministries/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.deleteMinistry(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'Error al eliminar ministerio' });
+  }
+});
+
 app.put('/api/admin/ministries/:id/director', authRole(['admin']), async (req, res) => {
   try {
     await churchStore.setMinistryDirector(req.params.id, req.body.directorUserId || null);
@@ -1561,6 +1627,89 @@ app.post('/api/ministries/:slugOrId/messages', authRole(ANY_MEMBER_ROLES), async
   }
 });
 
+// Respuestas en hilo estilo Google Classroom (hermanos comentan en un aviso)
+app.post('/api/ministries/messages/:messageId/replies', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  const mensaje = (req.body.mensaje || '').trim();
+  if (!mensaje) return res.status(400).json({ error: 'El comentario no puede estar vacío' });
+  try {
+    const rep = await churchStore.addMinistryMessageReply(req.params.messageId, req.session.user.id, mensaje);
+    res.json({ success: true, reply: { ...rep, senderNombre: req.session.user.nombre } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al publicar comentario' });
+  }
+});
+
+// Chats privados (Líder <-> Hermano)
+app.get('/api/private/contacts', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    res.json({ contacts: await churchStore.getPrivateContactsForUser(req.session.user) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar contactos' });
+  }
+});
+
+app.get('/api/private/messages/:otherUserId', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    res.json({ messages: await churchStore.getPrivateMessages(req.session.user.id, req.params.otherUserId) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar mensajes privados' });
+  }
+});
+
+app.post('/api/private/messages/:otherUserId', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  const mensaje = (req.body.mensaje || '').trim();
+  if (!mensaje) return res.status(400).json({ error: 'Mensaje vacío' });
+  try {
+    const msg = await churchStore.sendPrivateMessage(req.session.user.id, req.params.otherUserId, mensaje);
+    res.json({ success: true, message: { ...msg, senderNombre: req.session.user.nombre } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al enviar mensaje privado' });
+  }
+});
+
+// Automatizaciones editables y creables
+app.get('/api/admin/automations', authRole(['admin']), async (req, res) => {
+  try {
+    res.json({ automations: await churchStore.listAutomations() });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al listar automatizaciones' });
+  }
+});
+
+app.post('/api/admin/automations', authRole(['admin']), async (req, res) => {
+  if (!req.body.mensaje) return res.status(400).json({ error: 'El mensaje es obligatorio' });
+  try {
+    res.json({ success: true, automation: await churchStore.upsertAutomation(req.body) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear automatización' });
+  }
+});
+
+app.put('/api/admin/automations/:id', authRole(['admin']), async (req, res) => {
+  try {
+    res.json({ success: true, automation: await churchStore.upsertAutomation({ ...req.body, id: req.params.id }) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar automatización' });
+  }
+});
+
+app.delete('/api/admin/automations/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.deleteAutomation(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar automatización' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - NOTIFICACIONES PUSH (WEB PUSH GRATIS)
 // --------------------------------------------------------------------------
@@ -1597,9 +1746,10 @@ app.post('/api/admin/notifications/send', authRole(['admin']), async (req, res) 
   const mensaje = (req.body.mensaje || '').trim();
   const url = req.body.url || '/';
   const targetScope = req.body.targetScope || 'all';
+  const targetUserId = req.body.targetUserId || null;
   if (!mensaje) return res.status(400).json({ error: 'El mensaje es obligatorio' });
   try {
-    const result = await churchStore.sendBroadcastPush({ titulo, mensaje, url, dedupKey: null, targetScope });
+    const result = await churchStore.sendBroadcastPush({ titulo, mensaje, url, dedupKey: null, targetScope, targetUserId });
     res.json({ success: true, ...result });
   } catch (err) {
     console.error(err);
@@ -1803,14 +1953,25 @@ app.post('/api/admin/reports/generate', authRole(['admin']), async (req, res) =>
   }
 });
 
+app.post('/api/admin/reports/demo', authRole(['admin']), async (req, res) => {
+  try {
+    const report = await extraStore.generateDemoPastoralReport(req.session.user.id);
+    res.json({ success: true, report });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al generar reporte de prueba' });
+  }
+});
+
 app.get('/api/admin/reports/:id/pdf', authRole(['admin']), async (req, res) => {
   try {
     const report = await extraStore.getPastoralReportById(req.params.id);
     if (!report) return res.status(404).json({ error: 'Reporte no encontrado' });
     const pdfBuf = await extraStore.buildReportPdfBuffer(report);
     const filename = `reporte-ifdp-${report.tipo}-${report.periodoFin || 'actual'}.pdf`;
+    const disp = req.query.inline === '1' ? 'inline' : 'attachment';
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', `${disp}; filename="${filename}"`);
     res.send(pdfBuf);
   } catch (err) {
     console.error(err);

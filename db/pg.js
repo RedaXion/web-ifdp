@@ -549,6 +549,48 @@ async function initDB() {
       await pool.query('ALTER TABLE notification_logs ADD COLUMN IF NOT EXISTS target_scope VARCHAR(40) DEFAULT \'all\'');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_cuna_lider BOOLEAN DEFAULT FALSE');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_evangelismo_lider BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_seguridad_lider BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS contacto_emergencia_nombre VARCHAR(180)');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS contacto_emergencia_telefono VARCHAR(60)');
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS color_semanal VARCHAR(60)');
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS color_hex VARCHAR(20)');
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS seguridad_turnos TEXT');
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS seguridad_notas TEXT');
+      await pool.query('ALTER TABLE cuna_sessions ADD COLUMN IF NOT EXISTS maestros_user_ids TEXT');
+      await pool.query('ALTER TABLE cuna_attendance ADD COLUMN IF NOT EXISTS conducta VARCHAR(30) DEFAULT \'bien\'');
+      await pool.query('ALTER TABLE cuna_attendance ADD COLUMN IF NOT EXISTS observacion TEXT');
+
+      await pool.query(`CREATE TABLE IF NOT EXISTS ministry_message_replies (
+        id VARCHAR(60) PRIMARY KEY,
+        message_id VARCHAR(60) REFERENCES ministry_messages(id) ON DELETE CASCADE,
+        sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        mensaje TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS private_messages (
+        id VARCHAR(60) PRIMARY KEY,
+        sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        receiver_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        mensaje TEXT NOT NULL,
+        leido BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS notification_automations (
+        id VARCHAR(60) PRIMARY KEY,
+        nombre VARCHAR(180) NOT NULL,
+        titulo VARCHAR(200) NOT NULL,
+        mensaje TEXT NOT NULL,
+        url VARCHAR(120) DEFAULT '/',
+        target_scope VARCHAR(50) DEFAULT 'all',
+        target_user_id VARCHAR(50),
+        frecuencia VARCHAR(30) DEFAULT 'semanal',
+        dia_semana VARCHAR(20),
+        dia_mes INTEGER,
+        hora INTEGER DEFAULT 9,
+        minuto INTEGER DEFAULT 0,
+        activa BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
 
       // Cuna Profética
       await pool.query(`CREATE TABLE IF NOT EXISTS cuna_children (
