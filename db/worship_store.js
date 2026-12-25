@@ -54,7 +54,9 @@ function mapItem(r) {
     youtubeUrl: r.youtube_url !== undefined ? r.youtube_url : (r.youtubeUrl || ''),
     secuencia: Boolean(r.secuencia),
     duracion: r.duracion || '',
-    notaDanza: r.nota_danza !== undefined ? r.nota_danza : (r.notaDanza || '')
+    notaDanza: r.nota_danza !== undefined ? r.nota_danza : (r.notaDanza || ''),
+    modoDanza: r.modo_danza !== undefined ? (r.modo_danza || 'libre') : (r.modoDanza || 'libre'),
+    youtubeDanzaUrl: r.youtube_danza_url !== undefined ? (r.youtube_danza_url || '') : (r.youtubeDanzaUrl || '')
   };
 }
 
@@ -74,6 +76,8 @@ function mapService(r, items = []) {
     turnoPalabraAdoracion: r.turno_palabra_adoracion !== undefined ? r.turno_palabra_adoracion : (r.turnoPalabraAdoracion || ''),
     turnoDanza: r.turno_danza !== undefined ? r.turno_danza : (r.turnoDanza || ''),
     notasDanza: r.notas_danza !== undefined ? r.notas_danza : (r.notasDanza || ''),
+    asistentesPresenciales: (r.asistentes_presenciales !== undefined && r.asistentes_presenciales !== null) ? Number(r.asistentes_presenciales) : ((r.asistentesPresenciales !== undefined && r.asistentesPresenciales !== null) ? Number(r.asistentesPresenciales) : null),
+    notasAsistencia: r.notas_asistencia !== undefined ? (r.notas_asistencia || '') : (r.notasAsistencia || ''),
     items: items.slice().sort((a, b) => a.orden - b.orden)
   };
 }
@@ -343,11 +347,13 @@ async function updateService(id, data) {
       turno_voces: data.turnoVoces !== undefined ? data.turnoVoces : (c.turno_voces || ''),
       turno_palabra_adoracion: data.turnoPalabraAdoracion !== undefined ? data.turnoPalabraAdoracion : (c.turno_palabra_adoracion || ''),
       turno_danza: data.turnoDanza !== undefined ? data.turnoDanza : (c.turno_danza || ''),
-      notas_danza: data.notasDanza !== undefined ? data.notasDanza : (c.notas_danza || '')
+      notas_danza: data.notasDanza !== undefined ? data.notasDanza : (c.notas_danza || ''),
+      asistentes_presenciales: data.asistentesPresenciales !== undefined ? (data.asistentesPresenciales === '' || data.asistentesPresenciales === null ? null : parseInt(data.asistentesPresenciales, 10)) : c.asistentes_presenciales,
+      notas_asistencia: data.notasAsistencia !== undefined ? data.notasAsistencia : (c.notas_asistencia || '')
     };
     await pool.query(
-      `UPDATE worship_services SET fecha=$1, tipo_reunion=$2, titulo=$3, turno_voces=$4, turno_palabra_adoracion=$5, turno_danza=$6, notas_danza=$7 WHERE id=$8`,
-      [row.fecha, row.tipo_reunion, row.titulo, row.turno_voces, row.turno_palabra_adoracion, row.turno_danza, row.notas_danza, id]
+      `UPDATE worship_services SET fecha=$1, tipo_reunion=$2, titulo=$3, turno_voces=$4, turno_palabra_adoracion=$5, turno_danza=$6, notas_danza=$7, asistentes_presenciales=$8, notas_asistencia=$9 WHERE id=$10`,
+      [row.fecha, row.tipo_reunion, row.titulo, row.turno_voces, row.turno_palabra_adoracion, row.turno_danza, row.notas_danza, row.asistentes_presenciales, row.notas_asistencia, id]
     );
     return mapService({ id, ...row }, []);
   }
@@ -361,6 +367,8 @@ async function updateService(id, data) {
   if (data.turnoPalabraAdoracion !== undefined) sv.turno_palabra_adoracion = data.turnoPalabraAdoracion;
   if (data.turnoDanza !== undefined) sv.turno_danza = data.turnoDanza;
   if (data.notasDanza !== undefined) sv.notas_danza = data.notasDanza;
+  if (data.asistentesPresenciales !== undefined) sv.asistentes_presenciales = (data.asistentesPresenciales === '' || data.asistentesPresenciales === null) ? null : parseInt(data.asistentesPresenciales, 10);
+  if (data.notasAsistencia !== undefined) sv.notas_asistencia = data.notasAsistencia;
   saveLocal(db);
   return mapService(sv, []);
 }
@@ -441,11 +449,13 @@ async function updateServiceItem(itemId, data) {
       youtube_url: data.youtubeUrl !== undefined ? data.youtubeUrl.trim() : (c.youtube_url || ''),
       secuencia: data.secuencia !== undefined ? (data.secuencia === true || data.secuencia === 'true' || data.secuencia === 'Si' || data.secuencia === 'Sí') : Boolean(c.secuencia),
       duracion: data.duracion !== undefined ? data.duracion.trim() : (c.duracion || ''),
-      nota_danza: data.notaDanza !== undefined ? data.notaDanza.trim() : (c.nota_danza || '')
+      nota_danza: data.notaDanza !== undefined ? data.notaDanza.trim() : (c.nota_danza || ''),
+      modo_danza: data.modoDanza !== undefined ? (data.modoDanza === 'coreografia' ? 'coreografia' : 'libre') : (c.modo_danza || 'libre'),
+      youtube_danza_url: data.youtubeDanzaUrl !== undefined ? data.youtubeDanzaUrl.trim() : (c.youtube_danza_url || '')
     };
     await pool.query(
-      `UPDATE worship_service_items SET orden=$1, nombre=$2, tipo=$3, nota=$4, bpm=$5, voz_principal=$6, youtube_url=$7, secuencia=$8, duracion=$9, nota_danza=$10 WHERE id=$11`,
-      [row.orden, row.nombre, row.tipo, row.nota, row.bpm, row.voz_principal, row.youtube_url, row.secuencia, row.duracion, row.nota_danza, itemId]
+      `UPDATE worship_service_items SET orden=$1, nombre=$2, tipo=$3, nota=$4, bpm=$5, voz_principal=$6, youtube_url=$7, secuencia=$8, duracion=$9, nota_danza=$10, modo_danza=$11, youtube_danza_url=$12 WHERE id=$13`,
+      [row.orden, row.nombre, row.tipo, row.nota, row.bpm, row.voz_principal, row.youtube_url, row.secuencia, row.duracion, row.nota_danza, row.modo_danza, row.youtube_danza_url, itemId]
     );
     return mapItem({ id: itemId, service_id: c.service_id, song_id: c.song_id, ...row });
   }
@@ -462,6 +472,8 @@ async function updateServiceItem(itemId, data) {
   if (data.secuencia !== undefined) it.secuencia = (data.secuencia === true || data.secuencia === 'true' || data.secuencia === 'Si' || data.secuencia === 'Sí');
   if (data.duracion !== undefined) it.duracion = data.duracion.trim();
   if (data.notaDanza !== undefined) it.nota_danza = data.notaDanza.trim();
+  if (data.modoDanza !== undefined) it.modo_danza = data.modoDanza === 'coreografia' ? 'coreografia' : 'libre';
+  if (data.youtubeDanzaUrl !== undefined) it.youtube_danza_url = data.youtubeDanzaUrl.trim();
   saveLocal(db);
   return mapItem(it);
 }

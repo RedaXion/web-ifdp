@@ -3,37 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Área de Danza | Iglesia Familias de Paz</title>
+  <title>Danza y Coros | Iglesia Familias de Paz</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/logos-2027/apple-touch-icon.png">
-  <meta name="theme-color" content="#4A044E">
+  <meta name="theme-color" content="#0F172A">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="/js/ifdp-shared.js"></script>
   <style>
+    /* BASE (idéntica a /adoracion para el inicio de sesión) */
     :root {
-      --bg: #FAF6FB;
+      --bg: #F6F7FB;
       --surface: #FFFFFF;
-      --navy: #1F1235;
-      --plum: #7E22CE;
-      --rose: #BE185D;
-      --rose-soft: #FCE7F3;
+      --navy: #0F172A;
+      --accent: #EA580C;
+      --accent-2: #F59E0B;
+      --accent-soft: #FEF3C7;
+      --accent-ink: #B45309;
+      --hero-grad: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #78350F 100%);
+      --head-grad-dom: linear-gradient(135deg, #0F172A 0%, #78350F 100%);
+      --head-grad-mie: linear-gradient(135deg, #1E293B 0%, #0C4A6E 100%);
+      --btn-grad: linear-gradient(135deg, #F59E0B, #EA580C);
       --gold: #F59E0B;
       --gold-deep: #B45309;
       --gold-soft: #FEF3C7;
-      --ink: #1E1B4B;
+      --ink: #0F172A;
       --muted: #64748B;
-      --border: #EADCF0;
+      --border: #E2E8F0;
       --radius-lg: 20px;
-      --shadow-sm: 0 2px 10px rgba(74, 4, 78, 0.05);
-      --shadow-md: 0 12px 32px rgba(74, 4, 78, 0.10);
-      --shadow-lg: 0 24px 54px rgba(74, 4, 78, 0.16);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 24px 54px rgba(15, 23, 42, 0.16);
     }
+    /* BIFURCACIÓN POST-LOGIN: FEMENINO -> DANZA RUAJ (ROSADO/CIRUELA) */
+    body.theme-ruaj {
+      --bg: #FAF6FB;
+      --navy: #1F1235;
+      --accent: #BE185D;
+      --accent-2: #7E22CE;
+      --accent-soft: #FCE7F3;
+      --accent-ink: #BE185D;
+      --hero-grad: linear-gradient(135deg, #3B0764 0%, #831843 60%, #9D174D 100%);
+      --head-grad-dom: linear-gradient(135deg, #581C87 0%, #9D174D 100%);
+      --head-grad-mie: linear-gradient(135deg, #312E81 0%, #7E22CE 100%);
+      --btn-grad: linear-gradient(135deg, #BE185D, #7E22CE);
+      --border: #EADCF0;
+    }
+    /* BIFURCACIÓN POST-LOGIN: MASCULINO -> COROS IFDP (AZUL) */
+    body.theme-coros {
+      --bg: #F0F7FF;
+      --navy: #0B1936;
+      --accent: #0284C7;
+      --accent-2: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --accent-ink: #1D4ED8;
+      --hero-grad: linear-gradient(135deg, #0B1936 0%, #1E3A8A 60%, #0284C7 100%);
+      --head-grad-dom: linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%);
+      --head-grad-mie: linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%);
+      --btn-grad: linear-gradient(135deg, #0284C7, #1D4ED8);
+      --border: #CFE0F5;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { overflow-x: hidden; max-width: 100%; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg); color: var(--ink); min-height: 100vh;
+      background: var(--bg); color: var(--ink); min-height: 100vh; transition: background 0.25s ease;
     }
 
     .topbar {
@@ -48,61 +84,62 @@
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
     .brand img { height: 50px; width: auto; object-fit: contain; flex-shrink: 0; }
     .brand-title { font-weight: 800; font-size: 1.12rem; display: block; line-height: 1.15; }
-    .brand-sub { font-size: 0.78rem; color: var(--rose); font-weight: 700; display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-sub { font-size: 0.78rem; color: var(--accent-ink); font-weight: 700; display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 16px; border-radius: 999px; font-family: inherit;
-      font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: 999px; font-family: inherit;
+      font-weight: 700; font-size: 0.83rem; cursor: pointer; text-decoration: none;
       border: 1.5px solid transparent; transition: all 0.18s ease; white-space: nowrap;
     }
-    .btn-rose { background: linear-gradient(135deg, #BE185D, #7E22CE); color: #FFF; box-shadow: 0 6px 18px rgba(190, 24, 93, 0.28); }
-    .btn-rose:hover { transform: translateY(-1px); }
+    .btn-accent { background: var(--btn-grad); color: #FFF; box-shadow: 0 6px 18px rgba(15,23,42,0.18); }
+    .btn-accent:hover { transform: translateY(-1px); }
     .btn-ghost { background: #FFF; color: var(--navy); border-color: var(--border); }
-    .btn-ghost:hover { border-color: var(--rose); }
-    .btn-yt { background: #EF4444; color: #FFF; padding: 6px 12px; font-size: 0.78rem; }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-yt { background: #EF4444; color: #FFF; padding: 5px 11px; font-size: 0.76rem; }
+    .btn-choreo { background: var(--accent); color: #FFF; padding: 5px 11px; font-size: 0.76rem; }
 
     .container { width: 94%; max-width: 1480px; margin: 0 auto; padding: 28px 14px 64px 14px; }
 
+    /* LOGIN IDÉNTICO A /ADORACION */
     .login-shell {
       max-width: 430px; margin: 48px auto; background: #FFF; border-radius: 24px;
-      padding: 38px 32px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); text-align: center;
+      padding: 38px 32px; box-shadow: var(--shadow-lg); border: 1px solid #E2E8F0; text-align: center;
     }
     .login-logo { height: 84px; width: auto; margin: 0 auto 14px auto; display: block; object-fit: contain; }
-    .login-shell h1 { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .login-shell h1 { font-size: 1.5rem; font-weight: 800; color: #0F172A; margin-bottom: 6px; }
     .login-shell p { font-size: 0.88rem; color: var(--muted); margin-bottom: 22px; }
     .field { text-align: left; margin-bottom: 14px; position: relative; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: #0F172A; }
     .field input {
-      width: 100%; padding: 12px 15px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: #FDF4FF; font-family: inherit; font-size: 0.96rem;
+      width: 100%; padding: 12px 15px; border-radius: 12px; border: 1.5px solid #E2E8F0;
+      background: #F8FAFC; font-family: inherit; font-size: 0.96rem;
     }
-    .field input:focus { outline: none; border-color: var(--rose); background: #FFF; }
+    .field input:focus { outline: none; border-color: #F59E0B; background: #FFF; }
     .eye-toggle { position: absolute; right: 14px; top: 37px; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
 
     .area-hero {
-      background: linear-gradient(135deg, #3B0764 0%, #831843 60%, #9D174D 100%);
-      color: #FFF; border-radius: 22px; padding: 28px 32px; margin-bottom: 22px;
+      background: var(--hero-grad); color: #FFF; border-radius: 22px; padding: 26px 30px; margin-bottom: 22px;
       display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
       box-shadow: var(--shadow-md);
     }
-    .area-hero h1 { font-size: 1.75rem; font-weight: 800; margin: 6px 0 4px 0; }
-    .area-hero p { color: #F5D0FE; font-size: 0.92rem; }
-    .pill-rose {
+    .area-hero h1 { font-size: 1.7rem; font-weight: 800; margin: 6px 0 4px 0; }
+    .area-hero p { color: rgba(255,255,255,0.88); font-size: 0.92rem; }
+    .pill-hero {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #FBCFE8; font-size: 0.76rem; font-weight: 700;
+      color: #FDE68A; font-size: 0.76rem; font-weight: 700;
     }
 
     .mode-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
-    .tabs { display: inline-flex; background: #FFF; border: 1px solid var(--border); padding: 5px; border-radius: 999px; gap: 4px; box-shadow: var(--shadow-sm); }
+    .tabs { display: inline-flex; background: #FFF; border: 1px solid var(--border); padding: 5px; border-radius: 999px; gap: 4px; box-shadow: var(--shadow-sm); flex-wrap: wrap; }
     .tab-btn {
-      padding: 9px 18px; border: none; background: transparent; border-radius: 999px;
-      font-family: inherit; font-weight: 700; font-size: 0.86rem; color: var(--muted); cursor: pointer;
+      padding: 9px 16px; border: none; background: transparent; border-radius: 999px;
+      font-family: inherit; font-weight: 700; font-size: 0.85rem; color: var(--muted); cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
     }
-    .tab-btn.active { background: linear-gradient(135deg, #BE185D, #7E22CE); color: #FFF; }
+    .tab-btn.active { background: var(--btn-grad); color: #FFF; }
     .month-picker {
       display: inline-flex; align-items: center; gap: 8px; background: #FFF;
       border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 0.86rem;
@@ -114,20 +151,20 @@
       overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow-sm);
     }
     .service-head {
-      background: linear-gradient(135deg, #581C87 0%, #9D174D 100%); color: #FFF; padding: 20px 24px;
+      background: var(--head-grad-dom); color: #FFF; padding: 20px 24px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
-    .service-head.miercoles { background: linear-gradient(135deg, #312E81 0%, #7E22CE 100%); }
+    .service-head.miercoles { background: var(--head-grad-mie); }
     .service-date { font-size: 0.82rem; color: #FDE68A; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-    .service-title { font-size: 1.32rem; font-weight: 800; margin-top: 2px; }
+    .service-title { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
     .meta-chip {
       background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 6px 12px; border-radius: 10px; font-size: 0.82rem;
     }
     .meta-chip strong { color: #FDE68A; display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
     .dance-note-box {
-      margin: 16px 22px 0 22px; background: #FDF2F8; border: 1px solid #FBCFE8;
-      border-radius: 12px; padding: 12px 16px; font-size: 0.88rem; color: #831843;
+      margin: 16px 22px 0 22px; background: var(--accent-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 16px; font-size: 0.88rem; color: var(--navy);
     }
 
     .group-label {
@@ -136,13 +173,25 @@
       margin: 18px 22px 10px 22px;
     }
     .group-jubilo { background: var(--gold-soft); color: var(--gold-deep); }
-    .group-adoracion { background: var(--rose-soft); color: var(--rose); }
+    .group-adoracion { background: var(--accent-soft); color: var(--accent-ink); }
+
+    .modo-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800; text-transform:uppercase; }
+    .modo-libre { background:#DCFCE7; color:#166534; }
+    .modo-coreografia { background:var(--accent-soft); color:var(--accent-ink); border:1px solid var(--border); }
 
     .table-wrap { width: 100%; overflow-x: auto; padding: 0 22px 20px 22px; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; }
-    th, td { padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 800; background: #FAF5FF; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 800; background: #F8FAFC; }
     tr:last-child td { border-bottom: none; }
+
+    .edit-input, .edit-select {
+      padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      font-family: inherit; font-size: 0.84rem; background: #FFF;
+    }
+    .chat-box { background:#FFF; border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow-sm); }
+    .chat-msg { padding:12px 14px; border-radius:12px; background:var(--accent-soft); margin-bottom:10px; border-left:4px solid var(--accent); }
+    .chat-msg small { color:var(--muted); font-size:0.74rem; }
     .empty-state {
       text-align: center; padding: 48px 20px; background: #FFF; border-radius: var(--radius-lg);
       border: 1px dashed var(--border); color: var(--muted);
@@ -152,15 +201,14 @@
       .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; }
       .brand { justify-content: center; }
       .brand img { height: 42px; }
-      .nav-actions { justify-content: space-between; border-top: 1px solid var(--border); padding-top: 8px; width: 100%; }
-      .area-hero { padding: 22px 18px; }
-      .area-hero h1 { font-size: 1.4rem; }
-      .service-head { padding: 16px 16px; }
+      .nav-actions { justify-content: center; border-top: 1px solid var(--border); padding-top: 8px; width: 100%; }
+      .area-hero { padding: 20px 18px; }
+      .area-hero h1 { font-size: 1.38rem; }
+      .service-head { padding: 16px; }
       .table-wrap { padding: 0 12px 16px 12px; }
       .group-label { margin: 14px 12px 8px 12px; }
       .dance-note-box { margin: 12px 12px 0 12px; }
       .login-shell { margin: 24px auto; padding: 28px 20px; }
-      #welcomeName { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
     }
   </style>
 </head>
@@ -170,29 +218,32 @@
       <a href="/" class="brand">
         <img src="/images/logos-2027/logo-icono-color.png" alt="Iglesia Familias de Paz">
         <div>
-          <span class="brand-title">Área de Danza</span>
-          <span class="brand-sub">Iglesia Familias de Paz · Listas &amp; Turnos</span>
+          <span class="brand-title" id="brandAreaTitle">Danza y Coros</span>
+          <span class="brand-sub" id="brandAreaSub">Iglesia Familias de Paz · Danza Ruaj &amp; Coros IFDP</span>
         </div>
       </a>
       <div class="nav-actions">
-        <a href="/" class="btn btn-ghost" style="padding:8px 14px; font-size:0.82rem;"><i class="ri-arrow-left-line"></i> Inicio</a>
-        <div id="userHeaderActions" style="display:none; align-items:center; gap:8px;">
-          <span id="welcomeName" style="font-weight:700; font-size:0.86rem; color:var(--navy);"></span>
-          <button onclick="logout()" class="btn btn-ghost" style="padding:8px 14px; font-size:0.82rem;"><i class="ri-logout-box-r-line"></i> Salir</button>
+        <a href="/" class="btn btn-ghost"><i class="ri-arrow-left-line"></i> Inicio</a>
+        <div id="userHeaderActions" style="display:none; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" id="pushBtn" onclick="window.ifdpEnablePush(this)" class="btn btn-ghost" title="Activar notificaciones"><i class="ri-notification-3-line"></i> Alertas</button>
+          <button type="button" onclick="openMyProfile()" class="btn btn-ghost"><i class="ri-user-settings-line"></i> Mi Perfil</button>
+          <span id="welcomeName" style="font-weight:700; font-size:0.84rem; color:var(--navy);"></span>
+          <button onclick="logout()" class="btn btn-ghost"><i class="ri-logout-box-r-line"></i> Salir</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- LOGIN: EXACTAMENTE LOS MISMOS COLORES QUE /ADORACION -->
     <div id="loginView" class="login-shell">
       <img src="/images/logos-2027/logo-icono-color.png" alt="Iglesia Familias de Paz" class="login-logo">
-      <h1>Área de Danza</h1>
-      <p>Ingresa con tu usuario para revisar las alabanzas semanales, la programación mensual y las indicaciones de vestuario.</p>
+      <h1>Danza y Coros</h1>
+      <p>Ingresa con tu usuario para acceder a <strong>Danza Ruaj</strong> o <strong>Coros IFDP</strong> según tu perfil.</p>
       <form id="loginForm">
         <div class="field">
           <label>Usuario, Nombre o Email</label>
-          <input type="text" id="loginUsername" placeholder="Ej: María González" autocomplete="username" required>
+          <input type="text" id="loginUsername" placeholder="Ej: Danitza Valdebenito" autocomplete="username" required>
         </div>
         <div class="field">
           <label>Contraseña</label>
@@ -200,41 +251,62 @@
           <i class="ri-eye-line eye-toggle" onclick="const p=document.getElementById('loginPassword'); p.type=p.type==='password'?'text':'password'; this.classList.toggle('ri-eye-off-line'); this.classList.toggle('ri-eye-line');"></i>
         </div>
         <div id="loginError" style="color:#DC2626; font-size:0.84rem; font-weight:600; margin-bottom:12px; display:none;"></div>
-        <button type="submit" class="btn btn-rose" style="width:100%; padding:12px;">Entrar a Danza <i class="ri-arrow-right-line"></i></button>
+        <button type="submit" class="btn" style="width:100%; padding:12px; background:linear-gradient(135deg,#F59E0B,#EA580C); color:#FFF; box-shadow:0 6px 18px rgba(245,158,11,0.28);">Ingresar a Danza y Coros <i class="ri-arrow-right-line"></i></button>
       </form>
     </div>
 
     <div id="appView" style="display:none;">
       <section class="area-hero">
         <div>
-          <span class="pill-rose"><i class="ri-sparkling-2-fill"></i> Ministerio de Danza Profética</span>
-          <h1>Programación de Alabanzas y Danza</h1>
-          <p>Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, la agenda mensual, los turnos e indicaciones de vestuario o implementos.</p>
+          <span class="pill-hero" id="heroPill"><i class="ri-sparkling-2-fill"></i> Danza Ruaj</span>
+          <h1 id="heroTitle">Programación de Alabanzas y Danza Ruaj</h1>
+          <p id="heroSubtitle">Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo (libre o coreografía), los videos y avisos de tus líderes.</p>
         </div>
-        <div id="adminJumpBox" style="display:none;">
-          <a href="/admin" class="btn btn-ghost" style="background:rgba(255,255,255,0.16); color:#FFF; border-color:rgba(255,255,255,0.4);"><i class="ri-dashboard-line"></i> Gestionar en Dashboard</a>
-        </div>
+        <div id="heroRightActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
       </section>
 
       <div class="mode-bar">
         <div class="tabs">
           <button class="tab-btn active" id="tabSemanal" onclick="setMode('semanal')"><i class="ri-calendar-event-line"></i> Semanal</button>
           <button class="tab-btn" id="tabMensual" onclick="setMode('mensual')"><i class="ri-calendar-2-line"></i> Mensual</button>
+          <button class="tab-btn" id="tabChat" onclick="setMode('chat')"><i class="ri-megaphone-line"></i> Avisos de Líderes</button>
+          <button class="tab-btn" id="tabGestion" style="display:none;" onclick="setMode('gestion')"><i class="ri-edit-box-line"></i> Gestión Danza Ruaj</button>
         </div>
         <div class="month-picker" id="monthPickerBox" style="display:none;">
-          <i class="ri-calendar-line" style="color:var(--rose);"></i>
+          <i class="ri-calendar-line" style="color:var(--accent);"></i>
           <input type="month" id="monthInput" onchange="renderView()">
         </div>
       </div>
 
       <div id="semanalPanel"></div>
       <div id="mensualPanel" style="display:none;"></div>
+      <div id="chatPanel" style="display:none;">
+        <div class="chat-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy);" id="chatTitle">Avisos de Líderes</h3>
+              <p style="font-size:0.82rem; color:var(--muted);">Canal oficial de dirección: solo los líderes autorizados pueden publicar mensajes.</p>
+            </div>
+          </div>
+          <div id="chatComposeWrap" style="display:none; margin-bottom:18px; background:var(--bg); padding:14px; border-radius:14px; border:1px solid var(--border);">
+            <textarea id="chatMsgInput" rows="2" placeholder="Escribe un aviso o indicación para todo el equipo..." style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:inherit; margin-bottom:8px;"></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" onclick="sendChatMessage()" class="btn btn-accent"><i class="ri-send-plane-fill"></i> Enviar Aviso</button>
+            </div>
+          </div>
+          <div id="chatMessagesList"><p style="color:var(--muted);">Cargando avisos...</p></div>
+        </div>
+      </div>
+      <div id="gestionPanel" style="display:none;"></div>
     </div>
   </main>
 
   <script>
+    let currentUser = null;
     let allServices = [];
     let currentMode = 'semanal';
+    let ministrySlug = 'danza-ruaj';
+    let canManageDance = false;
 
     function esc(s) {
       return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -246,6 +318,34 @@
       return new Date(y, m - 1, d).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
+    function applyGenderTheme(user) {
+      const isMale = user.sexo === 'M';
+      document.body.classList.toggle('theme-coros', isMale);
+      document.body.classList.toggle('theme-ruaj', !isMale);
+
+      if (isMale) {
+        ministrySlug = 'coros-ifdp';
+        document.title = 'Coros IFDP | Iglesia Familias de Paz';
+        document.getElementById('brandAreaTitle').textContent = 'Coros IFDP';
+        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Coros';
+        document.getElementById('heroPill').innerHTML = '<i class="ri-team-fill"></i> Coros IFDP';
+        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Coros IFDP';
+        document.getElementById('heroSubtitle').innerHTML = 'Revisa las listas de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo de cada canción y los avisos de liderazgo.';
+        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Coros IFDP';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1E3A8A');
+      } else {
+        ministrySlug = 'danza-ruaj';
+        document.title = 'Danza Ruaj | Iglesia Familias de Paz';
+        document.getElementById('brandAreaTitle').textContent = 'Danza Ruaj';
+        document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Coros';
+        document.getElementById('heroPill').innerHTML = '<i class="ri-sparkling-2-fill"></i> Danza Ruaj';
+        document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Danza Ruaj';
+        document.getElementById('heroSubtitle').innerHTML = 'Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, si es <strong>Libre</strong> o con <strong>Coreografía</strong>, y tus links de práctica.';
+        document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Danza Ruaj';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#831843');
+      }
+    }
+
     function setDefaultMonth() {
       const now = new Date();
       document.getElementById('monthInput').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -253,12 +353,16 @@
 
     function setMode(mode) {
       currentMode = mode;
-      document.getElementById('tabSemanal').classList.toggle('active', mode === 'semanal');
-      document.getElementById('tabMensual').classList.toggle('active', mode === 'mensual');
-      document.getElementById('semanalPanel').style.display = mode === 'semanal' ? 'block' : 'none';
-      document.getElementById('mensualPanel').style.display = mode === 'mensual' ? 'block' : 'none';
+      ['Semanal','Mensual','Chat','Gestion'].forEach(k => {
+        const btn = document.getElementById('tab' + k);
+        const panel = document.getElementById(k.toLowerCase() + 'Panel');
+        if (btn) btn.classList.toggle('active', mode === k.toLowerCase());
+        if (panel) panel.style.display = mode === k.toLowerCase() ? 'block' : 'none';
+      });
       document.getElementById('monthPickerBox').style.display = mode === 'mensual' ? 'inline-flex' : 'none';
-      renderView();
+      if (mode === 'chat') loadChat();
+      else if (mode === 'gestion') renderGestionPanel();
+      else renderView();
     }
 
     function buildSongsTable(items) {
@@ -267,19 +371,27 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>#</th><th>Alabanza</th><th>Tempo</th><th>Duración</th><th>Indicaciones Danza</th><th>YouTube</th></tr>
+              <tr><th>#</th><th>Alabanza</th><th>Modalidad</th><th>Duración</th><th>Indicaciones</th><th>Videos</th></tr>
             </thead>
             <tbody>
-              ${items.map((it, i) => `
+              ${items.map((it, i) => {
+                const isCoreo = it.modoDanza === 'coreografia';
+                const hasDanzaYt = Boolean(it.youtubeDanzaUrl && it.youtubeDanzaUrl.trim());
+                return `
                 <tr>
                   <td style="font-weight:700; color:var(--muted); width:36px;">${i + 1}</td>
-                  <td><strong>${esc(it.nombre)}</strong></td>
-                  <td>${it.bpm ? esc(it.bpm) + ' bpm' : '—'}</td>
+                  <td><strong>${esc(it.nombre)}</strong>${it.bpm ? `<div style="font-size:0.74rem; color:var(--muted);">${esc(it.bpm)} bpm</div>` : ''}</td>
+                  <td><span class="modo-badge ${isCoreo ? 'modo-coreografia' : 'modo-libre'}">${isCoreo ? 'Coreografía' : 'Libre'}</span></td>
                   <td>${esc(it.duracion || '—')}</td>
-                  <td style="color:#831843; font-weight:600;">${esc(it.notaDanza || 'Libre / por definir')}</td>
-                  <td>${it.youtubeUrl ? `<a class="btn btn-yt" href="${esc(it.youtubeUrl)}" target="_blank" rel="noopener"><i class="ri-youtube-fill"></i> Escuchar</a>` : '—'}</td>
-                </tr>
-              `).join('')}
+                  <td style="color:var(--navy); font-weight:600;">${esc(it.notaDanza || (isCoreo ? 'Ver video de coreografía' : 'Adoración libre'))}</td>
+                  <td style="white-space:nowrap;">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      ${hasDanzaYt ? `<a class="btn btn-choreo" href="${esc(it.youtubeDanzaUrl)}" target="_blank" rel="noopener"><i class="ri-video-fill"></i> Coreografía</a>` : ''}
+                      ${it.youtubeUrl ? `<a class="btn btn-yt" href="${esc(it.youtubeUrl)}" target="_blank" rel="noopener"><i class="ri-youtube-fill"></i> ${hasDanzaYt ? 'Audio' : 'Escuchar'}</a>` : (!hasDanzaYt ? '—' : '')}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -297,7 +409,7 @@
               <div class="service-date">${esc(formatFecha(sv.fecha))}</div>
               <div class="service-title">${esc(sv.titulo || (sv.tipoReunion === 'miercoles' ? 'Reunión General Miércoles' : 'Reunión General Domingo'))}</div>
             </div>
-            <div class="meta-chip"><strong>Turno Danza</strong>${esc(sv.turnoDanza || 'Por confirmar')}</div>
+            <div class="meta-chip"><strong>Turno</strong>${esc(sv.turnoDanza || 'Por confirmar')}</div>
           </div>
           ${sv.notasDanza ? `<div class="dance-note-box"><strong><i class="ri-t-shirt-line"></i> Vestuario / Implementos / Indicaciones:</strong> ${esc(sv.notasDanza)}</div>` : ''}
           ${jubilo.length ? `<span class="group-label group-jubilo"><i class="ri-flashlight-fill"></i> Júbilo (Rápidas) · ${jubilo.length}</span>${buildSongsTable(jubilo)}` : ''}
@@ -318,7 +430,7 @@
         document.getElementById('semanalPanel').innerHTML = chosen.length
           ? chosen.map(renderCard).join('')
           : `<div class="empty-state"><i class="ri-sparkling-2-line" style="font-size:2rem;"></i><p style="margin-top:8px;">Aún no hay programación semanal cargada.</p></div>`;
-      } else {
+      } else if (currentMode === 'mensual') {
         const month = document.getElementById('monthInput').value;
         const filtered = allServices.filter(s => !month || s.fecha.startsWith(month)).sort((a, b) => a.fecha.localeCompare(b.fecha));
         document.getElementById('mensualPanel').innerHTML = filtered.length
@@ -327,22 +439,187 @@
       }
     }
 
+    // ---- PANEL DE GESTIÓN EXCLUSIVO LÍDERES DANZA RUAJ ----
+    function renderGestionPanel() {
+      const box = document.getElementById('gestionPanel');
+      if (!canManageDance) { box.innerHTML = ''; return; }
+      if (!allServices.length) {
+        box.innerHTML = `<div class="empty-state">No hay fechas de reunión creadas todavía.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div style="background:var(--accent-soft); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:0.86rem; color:var(--navy);">
+          <strong><i class="ri-shield-check-line"></i> Panel de Líder Danza Ruaj:</strong> Tus cambios de <em>modalidad (Libre / Coreografía)</em>, <em>indicación</em> y <em>link de coreografía</em> se guardan aparte y <strong>no sobrescriben</strong> los links de YouTube del Área de Adoración.
+        </div>
+        ${allServices.map(sv => `
+          <article class="service-card">
+            <div class="service-head ${sv.tipoReunion === 'miercoles' ? 'miercoles' : ''}">
+              <div>
+                <div class="service-date">${esc(formatFecha(sv.fecha))}</div>
+                <div class="service-title">${esc(sv.titulo)}</div>
+              </div>
+              <button type="button" class="btn btn-ghost" style="background:rgba(255,255,255,0.18); color:#FFF; border-color:rgba(255,255,255,0.4);" onclick="saveLeaderService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno y Vestuario</button>
+            </div>
+            <div style="padding:16px 20px;">
+              <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:16px;">
+                <div>
+                  <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno de Danza</label>
+                  <input class="edit-input" style="width:100%;" id="lgTurno_${sv.id}" value="${esc(sv.turnoDanza || '')}" placeholder="Ej: Cynthia, Danitza, Pastora Jocelyn">
+                </div>
+                <div>
+                  <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
+                  <input class="edit-input" style="width:100%;" id="lgNotas_${sv.id}" value="${esc(sv.notasDanza || '')}" placeholder="Ej: Vestuario blanco, mantos dorados">
+                </div>
+              </div>
+              <div class="table-wrap" style="padding:0;">
+                <table>
+                  <thead>
+                    <tr><th>Alabanza</th><th>Modalidad</th><th>Indicación Danza</th><th>Link YouTube Coreografía (independiente)</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    ${(sv.items || []).map(it => `
+                      <tr>
+                        <td><strong>${esc(it.nombre)}</strong><div style="font-size:0.72rem; color:var(--muted);">${it.tipo === 'adoracion' ? 'Adoración' : 'Júbilo'} · ${esc(it.duracion || '—')}</div></td>
+                        <td>
+                          <select class="edit-select" id="lgModo_${it.id}">
+                            <option value="libre" ${it.modoDanza !== 'coreografia' ? 'selected' : ''}>Libre</option>
+                            <option value="coreografia" ${it.modoDanza === 'coreografia' ? 'selected' : ''}>Coreografía</option>
+                          </select>
+                        </td>
+                        <td><input class="edit-input" style="width:100%; min-width:150px;" id="lgNote_${it.id}" value="${esc(it.notaDanza || '')}" placeholder="Ej: Panderos / manto"></td>
+                        <td><input class="edit-input" style="width:100%; min-width:200px;" id="lgYt_${it.id}" value="${esc(it.youtubeDanzaUrl || '')}" placeholder="https://youtu.be/... (opcional)"></td>
+                        <td><button type="button" class="btn btn-accent" style="padding:7px 12px;" onclick="saveLeaderItem('${it.id}')"><i class="ri-check-line"></i> Guardar</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      `;
+    }
+
+    async function saveLeaderService(svId) {
+      const turnoDanza = document.getElementById('lgTurno_' + svId).value;
+      const notasDanza = document.getElementById('lgNotas_' + svId).value;
+      const res = await fetch(`/api/danza/services/${svId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ turnoDanza, notasDanza })
+      });
+      if (res.ok) {
+        await loadData();
+        alert('Turno y vestuario guardados.');
+      } else {
+        const e = await res.json().catch(() => ({}));
+        alert(e.error || 'No tienes permiso para editar.');
+      }
+    }
+
+    async function saveLeaderItem(itemId) {
+      const modoDanza = document.getElementById('lgModo_' + itemId).value;
+      const notaDanza = document.getElementById('lgNote_' + itemId).value;
+      const youtubeDanzaUrl = document.getElementById('lgYt_' + itemId).value.trim();
+      const res = await fetch(`/api/danza/items/${itemId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ modoDanza, notaDanza, youtubeDanzaUrl })
+      });
+      if (res.ok) {
+        await loadData();
+        alert('Alabanza actualizada para Danza Ruaj (sin tocar el link de Adoración).');
+      } else {
+        const e = await res.json().catch(() => ({}));
+        alert(e.error || 'No se pudo guardar.');
+      }
+    }
+
+    // ---- CHAT DE LÍDERES -> HERMANOS ----
+    async function loadChat() {
+      const box = document.getElementById('chatMessagesList');
+      try {
+        const res = await fetch(`/api/ministries/${ministrySlug}/messages`, { credentials: 'include' });
+        const data = await res.json();
+        document.getElementById('chatComposeWrap').style.display = data.canSend ? 'block' : 'none';
+        const msgs = data.messages || [];
+        box.innerHTML = msgs.length
+          ? msgs.map(m => `
+              <div class="chat-msg">
+                <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <strong><i class="ri-user-star-line"></i> ${esc(m.senderNombre)}</strong>
+                  <small>${new Date(m.createdAt).toLocaleString('es-CL')}</small>
+                </div>
+                <p style="font-size:0.9rem; white-space:pre-wrap;">${esc(m.mensaje)}</p>
+              </div>
+            `).join('')
+          : `<p style="color:var(--muted); padding:14px 0;">Aún no hay avisos publicados por los líderes.</p>`;
+      } catch {
+        box.innerHTML = '<p style="color:#DC2626;">Error al cargar avisos.</p>';
+      }
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatMsgInput');
+      const mensaje = input.value.trim();
+      if (!mensaje) return;
+      const res = await fetch(`/api/ministries/${ministrySlug}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ mensaje })
+      });
+      if (res.ok) { input.value = ''; loadChat(); }
+      else {
+        const e = await res.json().catch(() => ({}));
+        alert(e.error || 'Solo los líderes pueden enviar mensajes.');
+      }
+    }
+
     async function loadData() {
       const res = await fetch('/api/worship/programacion', { credentials: 'include' });
       if (res.ok) allServices = (await res.json()).services || [];
-      renderView();
+      if (currentMode === 'gestion') renderGestionPanel();
+      else renderView();
+    }
+
+    function openMyProfile() {
+      if (!currentUser) return;
+      window.ifdpOpenProfileModal(currentUser, (updated) => {
+        currentUser = updated;
+        document.getElementById('welcomeName').textContent = updated.nombre;
+        applyGenderTheme(updated);
+      });
     }
 
     function showApp(user) {
+      currentUser = user;
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userHeaderActions').style.display = 'flex';
       document.getElementById('welcomeName').textContent = user.nombre;
-      if (user.role === 'admin' || user.isSuperAdmin) {
-        document.getElementById('adminJumpBox').style.display = 'block';
+
+      applyGenderTheme(user);
+
+      canManageDance = Boolean(user.permisoDanzaLider || user.role === 'admin' || user.isSuperAdmin);
+      document.getElementById('tabGestion').style.display = canManageDance ? 'inline-flex' : 'none';
+
+      const rightBox = document.getElementById('heroRightActions');
+      rightBox.innerHTML = '';
+      if (user.role === 'admin' || user.isSuperAdmin || user.permisoFinanzas) {
+        rightBox.innerHTML += `<a href="/admin" class="btn btn-ghost" style="background:rgba(255,255,255,0.16); color:#FFF; border-color:rgba(255,255,255,0.4);"><i class="ri-dashboard-line"></i> Dashboard General</a>`;
       }
+
+      window.ifdpCheckPushButton(document.getElementById('pushBtn'));
       setDefaultMonth();
-      loadData();
+      loadData().then(() => {
+        // Líderes de danza (no admin) aterrizan directamente en el panel de gestión de Danza Ruaj
+        if (user.permisoDanzaLider && user.role !== 'admin' && !user.isSuperAdmin) {
+          setMode('gestion');
+        }
+      });
     }
 
     async function checkAuth() {

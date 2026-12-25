@@ -115,6 +115,8 @@ CREATE TABLE IF NOT EXISTS worship_services (
     turno_palabra_adoracion TEXT,
     turno_danza TEXT,
     notas_danza TEXT,
+    asistentes_presenciales INTEGER,
+    notas_asistencia TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -132,6 +134,113 @@ CREATE TABLE IF NOT EXISTS worship_service_items (
     secuencia BOOLEAN DEFAULT FALSE,
     duracion VARCHAR(20),
     nota_danza TEXT,
+    modo_danza VARCHAR(20) DEFAULT 'libre',
+    youtube_danza_url TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ==========================================================================
+-- ENSAYOS DE ADORACIÓN
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS worship_rehearsals (
+    id VARCHAR(50) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    semana_inicio DATE NOT NULL,
+    fecha DATE NOT NULL,
+    nota TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- FINANZAS (Acceso estricto: Admin + usuarios con permiso_finanzas)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS finance_projects (
+    id VARCHAR(50) PRIMARY KEY,
+    nombre VARCHAR(180) NOT NULL,
+    descripcion TEXT,
+    meta_monto INTEGER DEFAULT 0,
+    estado VARCHAR(20) DEFAULT 'activo',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS finance_transactions (
+    id VARCHAR(50) PRIMARY KEY,
+    fecha DATE NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    categoria VARCHAR(40) NOT NULL,
+    ambito VARCHAR(20) DEFAULT 'reunion',
+    service_id VARCHAR(50) REFERENCES worship_services(id) ON DELETE SET NULL,
+    evento_nombre VARCHAR(180),
+    project_id VARCHAR(50) REFERENCES finance_projects(id) ON DELETE SET NULL,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    monto INTEGER NOT NULL,
+    descripcion TEXT,
+    created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- ORGANIGRAMA VISUAL DE MINISTERIOS & CHAT LÍDERES -> HERMANOS
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS ministries (
+    id VARCHAR(50) PRIMARY KEY,
+    nombre VARCHAR(140) NOT NULL,
+    slug VARCHAR(60) UNIQUE,
+    color VARCHAR(30) DEFAULT '#0F172A',
+    descripcion TEXT,
+    director_user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    parent_id VARCHAR(50),
+    pos_x INTEGER DEFAULT 0,
+    pos_y INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ministry_members (
+    id VARCHAR(50) PRIMARY KEY,
+    ministry_id VARCHAR(50) REFERENCES ministries(id) ON DELETE CASCADE,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    funcion VARCHAR(140),
+    es_lider BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(ministry_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS ministry_messages (
+    id VARCHAR(50) PRIMARY KEY,
+    ministry_id VARCHAR(50) REFERENCES ministries(id) ON DELETE CASCADE,
+    sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+    mensaje TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- NOTIFICACIONES PUSH WEB (GRATIS)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS notifications_config (
+    key VARCHAR(60) PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id VARCHAR(60) PRIMARY KEY,
+    user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    endpoint TEXT UNIQUE NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notification_logs (
+    id VARCHAR(80) PRIMARY KEY,
+    dedup_key VARCHAR(120) UNIQUE,
+    titulo VARCHAR(200),
+    mensaje TEXT,
+    enviados INTEGER DEFAULT 0,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Nuevo usuario Admin: Christopher Rodval / 100501
+INSERT INTO users (id, nombre, username, email, password_hash, role, nivel)
+VALUES ('u_admin_chris', 'Christopher Rodríguez Valdenegro', 'Christopher Rodval', 'chris.rodval@gmail.com', '$2a$10$2DXYvFZJroFsUFLBWpqy8e9IH4b54Mhu3esyo0zaEJslKYbBq1Vni', 'admin', 'Admin')
+ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, nombre = EXCLUDED.nombre, role = 'admin', email = EXCLUDED.email;
 

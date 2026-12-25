@@ -11,6 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/js/ifdp-shared.js"></script>
   <style>
     html, body { overflow-x: hidden; max-width: 100%; }
     .portal-body { background-color: var(--bg-main); min-height: 100vh; }
@@ -49,6 +51,46 @@
     .hub-tab.active { background: #0F172A; color: #FFFFFF; }
     .hub-tab.active.tab-worship { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFFFFF; }
     .hub-tab.active.tab-dance { background: linear-gradient(135deg, #BE185D, #7E22CE); color: #FFFFFF; }
+    .hub-tab.active.tab-finance { background: linear-gradient(135deg, #16A34A, #047857); color: #FFFFFF; }
+    .hub-tab.active.tab-hermandad { background: linear-gradient(135deg, #0284C7, #1D4ED8); color: #FFFFFF; }
+    .hub-tab.active.tab-org { background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #FFFFFF; }
+    .hub-tab.active.tab-notif { background: linear-gradient(135deg, #D97706, #B45309); color: #FFFFFF; }
+
+    /* Estilos nuevos módulos */
+    .fin-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:20px; }
+    .fin-kpi { background:#FFF; border:1px solid var(--border-light); border-radius:16px; padding:16px 18px; box-shadow:var(--shadow-sm); }
+    .fin-kpi .lbl { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.04em; color:#64748B; font-weight:800; }
+    .fin-kpi .val { font-size:1.45rem; font-weight:800; margin-top:4px; color:#0F172A; }
+    .proj-bar { width:100%; height:10px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin:8px 0 4px 0; }
+    .proj-bar > span { display:block; height:100%; background:linear-gradient(90deg, #16A34A, #059669); border-radius:999px; }
+
+    .herm-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:14px; margin-top:14px; }
+    .herm-card { background:#FFF; border:1px solid var(--border-light); border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; gap:10px; }
+    .min-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; color:#FFF; }
+    .perm-badge { display:inline-block; padding:2px 8px; border-radius:6px; font-size:0.68rem; font-weight:800; text-transform:uppercase; background:#F1F5F9; color:#334155; }
+
+    /* Organigrama visual estilo N8N */
+    .org-layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+    .org-canvas-wrap {
+      position:relative; width:100%; height:640px; overflow:auto; border-radius:18px;
+      background-color:#0F172A;
+      background-image:radial-gradient(rgba(148,163,184,0.22) 1.2px, transparent 1.2px);
+      background-size:24px 24px;
+      border:1px solid #334155; box-shadow:var(--shadow-md);
+    }
+    .org-stage { position:relative; width:1140px; height:640px; }
+    .org-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .org-node {
+      position:absolute; width:215px; background:#FFFFFF; border-radius:14px;
+      border:2px solid #E2E8F0; box-shadow:0 10px 26px rgba(0,0,0,0.28);
+      cursor:grab; user-select:none; overflow:hidden; transition:box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .org-node:active { cursor:grabbing; }
+    .org-node.selected { border-color:#F59E0B; box-shadow:0 0 0 4px rgba(245,158,11,0.35), 0 14px 32px rgba(0,0,0,0.38); }
+    .org-node-head { padding:8px 12px; color:#FFF; font-weight:800; font-size:0.84rem; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .org-node-body { padding:9px 12px; font-size:0.76rem; color:#334155; }
+    .org-inspector { background:#FFF; border:1px solid var(--border-light); border-radius:18px; padding:18px; box-shadow:var(--shadow-sm); max-height:640px; overflow-y:auto; }
+    @media (max-width: 1100px) { .org-layout { grid-template-columns:1fr; } .org-inspector { max-height:none; } }
 
     .hub-cards {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px;
@@ -130,9 +172,11 @@
           <span class="logo-subtitle" style="color: var(--accent-orange);">Control Total · Iglesia Familias de Paz</span>
         </div>
       </a>
-      <div id="userHeaderActions" style="display: none;">
-        <span id="welcomeUserName" style="font-weight: 600; margin-right: 15px; color:white;"></span>
-        <button onclick="logout()" class="btn btn-outline" style="padding: 8px 18px; font-size: 0.85rem; color:white; border-color:rgba(255,255,255,0.3);"><i class="ri-logout-box-r-line"></i> Salir</button>
+      <div id="userHeaderActions" style="display: none; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="pushBtn" onclick="window.ifdpEnablePush(this)" class="btn btn-outline" style="padding:7px 13px; font-size:0.8rem; color:white; border-color:rgba(255,255,255,0.3);"><i class="ri-notification-3-line"></i> Alertas</button>
+        <button type="button" onclick="openMyProfile()" class="btn btn-outline" style="padding:7px 13px; font-size:0.8rem; color:white; border-color:rgba(255,255,255,0.3);"><i class="ri-user-settings-line"></i> Perfil</button>
+        <span id="welcomeUserName" style="font-weight: 600; margin-right: 6px; color:white; font-size:0.86rem;"></span>
+        <button onclick="logout()" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem; color:white; border-color:rgba(255,255,255,0.3);"><i class="ri-logout-box-r-line"></i> Salir</button>
       </div>
     </div>
   </header>
@@ -166,10 +210,14 @@
     <div id="dashboardView" style="display: none;">
       <!-- Barra de Módulos del Dashboard General -->
       <nav class="hub-nav" aria-label="Módulos del Dashboard General">
-        <button class="hub-tab active" id="hubTabGeneral" onclick="switchAdminModule('general')"><i class="ri-dashboard-line"></i> Resumen General</button>
-        <button class="hub-tab" id="hubTabDiscipulado" onclick="switchAdminModule('discipulado')"><i class="ri-graduation-cap-line"></i> Escuela de Discipulado</button>
-        <button class="hub-tab tab-worship" id="hubTabAdoracion" onclick="switchAdminModule('adoracion')"><i class="ri-music-2-line"></i> Área de Adoración</button>
-        <button class="hub-tab tab-dance" id="hubTabDanza" onclick="switchAdminModule('danza')"><i class="ri-sparkling-2-line"></i> Área de Danza</button>
+        <button class="hub-tab active" id="hubTabGeneral" onclick="switchAdminModule('general')"><i class="ri-dashboard-line"></i> Resumen</button>
+        <button class="hub-tab" id="hubTabDiscipulado" onclick="switchAdminModule('discipulado')"><i class="ri-graduation-cap-line"></i> Discipulado</button>
+        <button class="hub-tab tab-worship" id="hubTabAdoracion" onclick="switchAdminModule('adoracion')"><i class="ri-music-2-line"></i> Adoración</button>
+        <button class="hub-tab tab-dance" id="hubTabDanza" onclick="switchAdminModule('danza')"><i class="ri-sparkling-2-line"></i> Danza Ruaj</button>
+        <button class="hub-tab tab-finance" id="hubTabFinanzas" onclick="switchAdminModule('finanzas')"><i class="ri-money-dollar-circle-line"></i> Finanzas</button>
+        <button class="hub-tab tab-hermandad" id="hubTabHermandad" onclick="switchAdminModule('hermandad')"><i class="ri-contacts-book-2-line"></i> Hermandad</button>
+        <button class="hub-tab tab-org" id="hubTabOrganigrama" onclick="switchAdminModule('organigrama')"><i class="ri-node-tree"></i> Organigrama</button>
+        <button class="hub-tab tab-notif" id="hubTabNotificaciones" onclick="switchAdminModule('notificaciones')"><i class="ri-notification-3-line"></i> Notificaciones</button>
       </nav>
 
       <!-- ========== MÓDULO 1: RESUMEN GENERAL DE LA IGLESIA ========== -->
@@ -208,7 +256,7 @@
         </div>
 
         <div class="hub-cards">
-          <div class="hub-module-card" onclick="switchAdminModule('discipulado')">
+          <div class="hub-module-card" id="hubCardDiscipulado" onclick="switchAdminModule('discipulado')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#0284C7,#0F172A);"><i class="ri-graduation-cap-fill"></i></div>
               <h3 style="margin:14px 0 6px 0;">Escuela de Discipulado</h3>
@@ -217,7 +265,7 @@
             <span style="color:#0284C7; font-weight:800; font-size:0.88rem;">Abrir Discipulado <i class="ri-arrow-right-line"></i></span>
           </div>
 
-          <div class="hub-module-card" onclick="switchAdminModule('adoracion')">
+          <div class="hub-module-card" id="hubCardAdoracion" onclick="switchAdminModule('adoracion')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#F59E0B,#EA580C);"><i class="ri-music-2-fill"></i></div>
               <h3 style="margin:14px 0 6px 0;">Área de Adoración</h3>
@@ -225,21 +273,67 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="color:#EA580C; font-weight:800; font-size:0.88rem;">Abrir Adoración <i class="ri-arrow-right-line"></i></span>
-              <a href="/adoracion" target="_blank" onclick="event.stopPropagation()" style="font-size:0.78rem; color:#64748B; font-weight:700;">Ver vista hermano ↗</a>
+              <a href="/adoracion" target="_blank" onclick="event.stopPropagation()" style="font-size:0.78rem; color:#64748B; font-weight:700;">Ver portal ↗</a>
             </div>
           </div>
 
-          <div class="hub-module-card" onclick="switchAdminModule('danza')">
+          <div class="hub-module-card" id="hubCardDanza" onclick="switchAdminModule('danza')">
             <div>
               <div class="hub-module-icon" style="background:linear-gradient(135deg,#BE185D,#7E22CE);"><i class="ri-sparkling-2-fill"></i></div>
-              <h3 style="margin:14px 0 6px 0;">Área de Danza</h3>
-              <p style="font-size:0.88rem; color:var(--text-secondary);">Asigna turnos de danza, vestuario, implementos e indicaciones por alabanza, sincronizado con las listas de la semana.</p>
+              <h3 style="margin:14px 0 6px 0;">Danza Ruaj · Coros IFDP</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Asigna turnos, vestuario, modalidad Libre/Coreografía y links de video independientes sincronizados con Adoración.</p>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="color:#BE185D; font-weight:800; font-size:0.88rem;">Abrir Danza <i class="ri-arrow-right-line"></i></span>
-              <a href="/danza" target="_blank" onclick="event.stopPropagation()" style="font-size:0.78rem; color:#64748B; font-weight:700;">Ver vista danza ↗</a>
+              <span style="color:#BE185D; font-weight:800; font-size:0.88rem;">Abrir Danza Ruaj <i class="ri-arrow-right-line"></i></span>
+              <a href="/danza" target="_blank" onclick="event.stopPropagation()" style="font-size:0.78rem; color:#64748B; font-weight:700;">Ver portal ↗</a>
             </div>
           </div>
+
+          <div class="hub-module-card" id="hubCardFinanzas" onclick="switchAdminModule('finanzas')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#16A34A,#047857);"><i class="ri-money-dollar-circle-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Finanzas y Proyectos</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Control seguro de diezmos, ofrendas, cafetería, egresos, promedios y seguimiento del proyecto Aislación Térmica.</p>
+            </div>
+            <span style="color:#16A34A; font-weight:800; font-size:0.88rem;">Abrir Finanzas <i class="ri-arrow-right-line"></i></span>
+          </div>
+
+          <div class="hub-module-card" id="hubCardHermandad" onclick="switchAdminModule('hermandad')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#0284C7,#1D4ED8);"><i class="ri-contacts-book-2-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Registro de Hermandad</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Base de datos centralizada con RUT, dirección, edad, sexo, foto, permisos y etiquetas vivas de ministerios.</p>
+            </div>
+            <span style="color:#1D4ED8; font-weight:800; font-size:0.88rem;">Abrir Hermandad <i class="ri-arrow-right-line"></i></span>
+          </div>
+
+          <div class="hub-module-card" id="hubCardOrganigrama" onclick="switchAdminModule('organigrama')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#7C3AED,#4F46E5);"><i class="ri-node-tree"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Organigrama de Ministerios</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Mapa visual estilo N8N para designar directores, hermanos, funciones y publicar avisos por ministerio.</p>
+            </div>
+            <span style="color:#7C3AED; font-weight:800; font-size:0.88rem;">Abrir Organigrama <i class="ri-arrow-right-line"></i></span>
+          </div>
+        </div>
+
+        <!-- Panel de Asistencia Presencial por Reunión + Gráfico Chart.js (Admin) -->
+        <div id="generalAttendanceSection" class="admin-card" style="margin-top:26px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0;"><i class="ri-bar-chart-grouped-line" style="color:#0284C7;"></i> Asistencia Presencial por Reunión</h3>
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin:4px 0 0 0;">Conectada a las mismas fechas de Domingo y Miércoles usadas en Adoración y Danza Ruaj.</p>
+            </div>
+            <select id="attChartFilter" onchange="renderAttendanceChart()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border-light); font-weight:700;">
+              <option value="">Todas las reuniones</option>
+              <option value="domingo">Solo Domingos</option>
+              <option value="miercoles">Solo Miércoles</option>
+            </select>
+          </div>
+          <div style="position:relative; height:260px; width:100%; margin-bottom:18px;">
+            <canvas id="meetingAttendanceChart"></canvas>
+          </div>
+          <div class="w-table-wrap" id="meetingAttendanceTable"></div>
         </div>
       </section>
 
@@ -380,13 +474,13 @@
         </div>
       </section>
 
-      <!-- ========== MÓDULO 4: ÁREA DE DANZA ========== -->
+      <!-- ========== MÓDULO 4: DANZA RUAJ / COROS IFDP ========== -->
       <section id="moduleDanza" style="display:none;">
         <div class="admin-hero-bar">
           <div>
-            <span class="section-badge" style="background:#FCE7F3; color:#BE185D;"><i class="ri-sparkling-2-line"></i> Dashboard de Danza</span>
-            <h2>Turnos, Vestuario e Indicaciones por Alabanza</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px;">Las listas de alabanzas se sincronizan automáticamente desde Adoración; aquí administras los turnos e indicaciones propias del Área de Danza.</p>
+            <span class="section-badge" style="background:#FCE7F3; color:#BE185D;"><i class="ri-sparkling-2-line"></i> Dashboard Danza Ruaj · Coros IFDP</span>
+            <h2>Turnos, Modalidad y Videos de Coreografía</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px;">Las listas se sincronizan con Adoración. Aquí defines si es <strong>Libre / Coreografía</strong> y un <strong>link de YouTube propio</strong> sin sobrescribir Adoración.</p>
           </div>
           <div class="admin-action-btns">
             <a href="/danza" target="_blank" class="btn btn-outline" style="border-color:#BE185D; color:#BE185D;"><i class="ri-external-link-line"></i> Ver Portal /danza</a>
@@ -395,6 +489,305 @@
         <div id="adminDanzaServicesList"></div>
       </section>
 
+      <!-- ========== MÓDULO 5: FINANZAS (ACCESO ESTRICTO) ========== -->
+      <section id="moduleFinanzas" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#DCFCE7; color:#166534;"><i class="ri-shield-keyhole-line"></i> Área Confidencial · Finanzas</span>
+            <h2>Dashboard de Finanzas y Proyectos</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Acceso exclusivo para Administración y Tesorería autorizada.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="openFinanceProjectModal()" class="btn btn-outline" style="border-color:#16A34A; color:#16A34A;"><i class="ri-folder-add-line"></i> + Nuevo Proyecto</button>
+            <button onclick="openFinanceTxModal()" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A;"><i class="ri-add-line"></i> + Registrar Movimiento</button>
+          </div>
+        </div>
+
+        <div class="fin-kpis" id="financeKpis"></div>
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <h3 style="margin-bottom:14px;"><i class="ri-flag-2-line" style="color:#16A34A;"></i> Seguimiento de Proyectos</h3>
+          <div id="financeProjectsList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:14px;"></div>
+        </div>
+
+        <div class="admin-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="margin:0;"><i class="ri-exchange-dollar-line" style="color:#16A34A;"></i> Movimientos e Historial de Diezmos</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="finFilterCat" onchange="renderFinanceTable()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.82rem;">
+                <option value="">Todas las categorías</option>
+                <option value="diezmo">Diezmos</option>
+                <option value="ofrenda">Ofrendas</option>
+                <option value="cafeteria">Cafetería</option>
+                <option value="ofrenda_especial">Ofrendas Especiales</option>
+                <option value="egreso_operacional">Egreso Operacional</option>
+                <option value="proyecto">Proyecto</option>
+                <option value="evento">Evento</option>
+              </select>
+              <select id="finFilterMember" onchange="renderFinanceTable()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.82rem;">
+                <option value="">Todos los hermanos</option>
+              </select>
+            </div>
+          </div>
+          <div class="w-table-wrap" id="financeTxTable"></div>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 6: REGISTRO DE HERMANDAD ========== -->
+      <section id="moduleHermandad" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#DBEAFE; color:#1D4ED8;"><i class="ri-contacts-book-2-line"></i> Base de Datos Centralizada</span>
+            <h2>Registro de Hermandad</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Un hermano registrado aquí se conecta con Escuela de Discipulado, Finanzas y los Ministerios del Organigrama.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="openHermanoModal()" class="btn btn-primary" style="background:#1D4ED8; border-color:#1D4ED8;"><i class="ri-user-add-line"></i> + Nuevo Hermano</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="text" id="hermSearch" placeholder="Buscar por nombre, RUT, usuario o ministerio..." oninput="renderHermandad()" style="flex:1; min-width:220px; padding:10px 14px; border-radius:10px; border:1.5px solid var(--border-light);">
+            <select id="hermFilterSexo" onchange="renderHermandad()" style="padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
+              <option value="">Todos</option>
+              <option value="F">Hermanas (F)</option>
+              <option value="M">Hermanos (M)</option>
+            </select>
+          </div>
+          <div id="hermandadGrid" class="herm-grid"></div>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 7: ORGANIGRAMA VISUAL (ESTILO N8N) ========== -->
+      <section id="moduleOrganigrama" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#EDE9FE; color:#6D28D9;"><i class="ri-node-tree"></i> Vista Interactiva tipo N8N</span>
+            <h2>Organigrama de Ministerios y Líderes</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Arrastra los nodos para reorganizar y haz clic en cualquier ministerio para designar Director, equipo y enviar avisos.</p>
+          </div>
+        </div>
+        <div class="org-layout">
+          <div class="org-canvas-wrap">
+            <div class="org-stage" id="orgStage">
+              <svg class="org-svg" id="orgSvg"></svg>
+              <div id="orgNodesLayer"></div>
+            </div>
+          </div>
+          <aside class="org-inspector" id="orgInspector">
+            <p style="color:#64748B; text-align:center; padding:32px 12px;">Selecciona un nodo del organigrama para gestionar su director, hermanos y canal de avisos.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 8: NOTIFICACIONES PUSH ========== -->
+      <section id="moduleNotificaciones" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#FEF3C7; color:#B45309;"><i class="ri-notification-3-line"></i> Web Push PWA Gratis</span>
+            <h2>Notificaciones Automáticas y Manuales</h2>
+          </div>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h3 style="margin-bottom:10px;"><i class="ri-timer-flash-line" style="color:#EA580C;"></i> Automatizaciones Activas (Hora Chile)</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:0.88rem; color:#334155;">
+              <li style="background:#FEF3C7; padding:10px 12px; border-radius:10px;"><strong>Lunes 09:00 AM:</strong> Lista semanal de Adoración y Danza Ruaj (Miércoles + Domingo).</li>
+              <li style="background:#E0F2FE; padding:10px 12px; border-radius:10px;"><strong>Martes y Sábado 10:00 AM (1 día antes):</strong> "Yo me alegré con los que me decían: A la casa de Jehová iremos..."</li>
+              <li style="background:#DCFCE7; padding:10px 12px; border-radius:10px;"><strong>Miércoles 18:00 y Domingo 08:00 (2 hrs antes):</strong> Recordatorio de reunión presencial y YouTube.</li>
+            </ul>
+            <div style="margin-top:16px; background:#0F172A; color:#FFF; padding:14px 16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+              <span>Dispositivos suscritos</span>
+              <strong id="notifSubCount" style="font-size:1.5rem; color:#34D399;">0</strong>
+            </div>
+          </div>
+          <div class="admin-card">
+            <h3 style="margin-bottom:12px;"><i class="ri-send-plane-line" style="color:#0284C7;"></i> Enviar Aviso Manual / Prueba</h3>
+            <form id="manualPushForm">
+              <div class="form-group">
+                <label>Título</label>
+                <input type="text" id="pushTitle" value="Iglesia Familias de Paz" required>
+              </div>
+              <div class="form-group">
+                <label>Mensaje</label>
+                <textarea id="pushBody" rows="3" required>Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.</textarea>
+              </div>
+              <div class="form-group">
+                <label>Abrir al tocar</label>
+                <select id="pushUrl">
+                  <option value="/">Inicio (ifdp.cl)</option>
+                  <option value="/adoracion">Área de Adoración</option>
+                  <option value="/danza">Danza y Coros</option>
+                  <option value="/discipulado">Escuela de Discipulado</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; background:#EA580C; border-color:#EA580C;"><i class="ri-broadcast-line"></i> Enviar Notificación Ahora</button>
+            </form>
+          </div>
+        </div>
+        <div class="admin-card" style="margin-top:20px;">
+          <h3 style="margin-bottom:10px;">Últimos envíos registrados</h3>
+          <div id="notifLogsTable" class="w-table-wrap"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- MODAL REGISTRAR MOVIMIENTO FINANCIERO -->
+    <div id="financeTxModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:26px; border-radius:16px; width:100%; max-width:540px; max-height:90vh; overflow-y:auto;">
+        <h3 style="margin-bottom:14px;">Registrar Movimiento Financiero</h3>
+        <form id="financeTxForm">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Fecha</label>
+              <input type="date" id="ftFecha" required>
+            </div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="ftTipo">
+                <option value="ingreso">Ingreso</option>
+                <option value="egreso">Egreso</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Categoría</label>
+              <select id="ftCategoria">
+                <option value="diezmo">Diezmo</option>
+                <option value="ofrenda">Ofrenda</option>
+                <option value="cafeteria">Cafetería</option>
+                <option value="ofrenda_especial">Ofrenda Especial</option>
+                <option value="proyecto">Aporte / Gasto Proyecto</option>
+                <option value="evento">Evento</option>
+                <option value="egreso_operacional">Egreso Operacional</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Ámbito</label>
+              <select id="ftAmbito">
+                <option value="reunion">Por Reunión</option>
+                <option value="semana">Por Semana</option>
+                <option value="evento">Por Evento</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Monto (CLP)</label>
+              <input type="number" id="ftMonto" min="1" placeholder="50000" required>
+            </div>
+            <div class="form-group">
+              <label>Reunión vinculada (opcional)</label>
+              <select id="ftServiceId"><option value="">-- Ninguna --</option></select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Hermano (para diezmo personal, opcional)</label>
+              <select id="ftUserId"><option value="">-- Anónimo / General --</option></select>
+            </div>
+            <div class="form-group">
+              <label>Proyecto vinculado (opcional)</label>
+              <select id="ftProjectId"><option value="">-- Ninguno --</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nombre de Evento (si aplica)</label>
+            <input type="text" id="ftEvento" placeholder="Ej: Congreso Juvenil 2027">
+          </div>
+          <div class="form-group">
+            <label>Descripción / Glosa</label>
+            <input type="text" id="ftDesc" placeholder="Detalle adicional">
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('financeTxModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A;">Guardar Movimiento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL CREAR PROYECTO FINANCIERO -->
+    <div id="financeProjectModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:26px; border-radius:16px; width:100%; max-width:460px;">
+        <h3 style="margin-bottom:14px;">Nuevo Proyecto Financiero</h3>
+        <form id="financeProjectForm">
+          <div class="form-group">
+            <label>Nombre del Proyecto</label>
+            <input type="text" id="fpNombre" placeholder="Ej: Renovación Sonido" required>
+          </div>
+          <div class="form-group">
+            <label>Meta (CLP)</label>
+            <input type="number" id="fpMeta" min="0" placeholder="2000000" required>
+          </div>
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea id="fpDesc" rows="2"></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('financeProjectModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A;">Crear Proyecto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL CREAR/EDITAR HERMANO -->
+    <div id="hermanoModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:26px; border-radius:16px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto;">
+        <h3 id="hermModalTitle" style="margin-bottom:14px;">Nuevo Hermano</h3>
+        <form id="hermanoForm">
+          <input type="hidden" id="hmId">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Nombre Completo</label><input id="hmNombre" required></div>
+            <div class="form-group"><label>Usuario (login)</label><input id="hmUsername" required></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>RUT</label><input id="hmRut" placeholder="12.345.678-9"></div>
+            <div class="form-group"><label>Teléfono</label><input id="hmTelefono" placeholder="+56 9..."></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Edad</label><input type="number" id="hmEdad"></div>
+            <div class="form-group"><label>Sexo</label><select id="hmSexo"><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+            <div class="form-group"><label>Rol</label>
+              <select id="hmRole">
+                <option value="miembro">Miembro</option>
+                <option value="student">Discipulado (Alumno)</option>
+                <option value="paidagogo">Paidagogo</option>
+                <option value="adoracion">Adoración</option>
+                <option value="danza">Danza y Coros</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Dirección</label><input id="hmDireccion"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Email</label><input type="email" id="hmEmail"></div>
+            <div class="form-group"><label>Nivel Discipulado</label>
+              <select id="hmNivel">
+                <option value="">Ninguno</option>
+                <option value="Nivel 1: Corderitos">Nivel 1: Corderitos</option>
+                <option value="Nivel 2: Tekníon">Nivel 2: Tekníon</option>
+                <option value="Nivel 3: Neaniskos">Nivel 3: Neaniskos</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label>Contraseña (en blanco al editar = mantener)</label><input type="password" id="hmPassword" placeholder="123456"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.84rem;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmEsNuevo"> Hermano Nuevo</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermDanza"> Líder Danza Ruaj</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermAdor"> Líder Adoración</label>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('hermanoModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#1D4ED8; border-color:#1D4ED8;">Guardar Hermano</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- MODAL CREAR/EDITAR ALABANZA -->
@@ -940,10 +1333,19 @@
   </main>
 
   <script>
+    let currentAdminUser = null;
+    let isFullAdmin = false;
+
+    function canEnterHub(u) {
+      if (!u) return false;
+      const email = (u.email || '').toLowerCase();
+      return u.role === 'admin' || u.isSuperAdmin || email === 'chris.rodval@gmail.com' || Boolean(u.permisoFinanzas);
+    }
+
     async function checkAuth() {
-      const res = await fetch('/api/me');
+      const res = await fetch('/api/me', { credentials: 'include' });
       const data = await res.json();
-      if (data.authenticated && (data.user.role === 'admin' || data.user.isSuperAdmin)) {
+      if (data.authenticated && canEnterHub(data.user)) {
         showDashboard(data.user);
       } else {
         document.getElementById('loginView').style.display = 'block';
@@ -955,6 +1357,8 @@
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim().replace(/\s+/g, ' ');
       const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
 
       try {
         const res = await fetch('/api/login', {
@@ -965,31 +1369,79 @@
         });
         const data = await res.json();
 
-        if (res.ok && (data.user.role === 'admin' || data.user.isSuperAdmin || (data.user.email || '').toLowerCase() === 'chris.rodval@gmail.com')) {
+        if (res.ok && canEnterHub(data.user)) {
           showDashboard(data.user);
         } else {
-          document.getElementById('loginError').textContent = data.error || 'Credenciales de administrador inválidas';
-          document.getElementById('loginError').style.display = 'block';
+          errBox.textContent = res.ok ? 'Tu cuenta no tiene permisos para acceder al Dashboard General.' : (data.error || 'Credenciales inválidas');
+          errBox.style.display = 'block';
         }
       } catch (e) {
-        if (username === 'admin' && password === 'admin123') {
-          showDashboard({ id: 'u_admin_1', nombre: 'Director Escuela Discipulado Christopher RodVal', role: 'admin' });
-        } else {
-          document.getElementById('loginError').textContent = 'Credenciales inválidas. Usa admin / admin123';
-          document.getElementById('loginError').style.display = 'block';
-        }
+        errBox.textContent = 'Error de conexión con el servidor.';
+        errBox.style.display = 'block';
       }
     });
 
+    function openMyProfile() {
+      if (!currentAdminUser) return;
+      window.ifdpOpenProfileModal(currentAdminUser, (updated) => {
+        currentAdminUser = updated;
+        document.getElementById('welcomeUserName').textContent = updated.nombre;
+      });
+    }
+
+    function applyHubPermissions(user) {
+      const email = (user.email || '').toLowerCase();
+      isFullAdmin = Boolean(user.role === 'admin' || user.isSuperAdmin || email === 'chris.rodval@gmail.com');
+      const canFin = isFullAdmin || Boolean(user.permisoFinanzas);
+      const canDanza = isFullAdmin || Boolean(user.permisoDanzaLider);
+
+      const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? '' : 'none'; };
+      show('hubTabDiscipulado', isFullAdmin);
+      show('hubCardDiscipulado', isFullAdmin);
+      show('hubTabAdoracion', isFullAdmin);
+      show('hubCardAdoracion', isFullAdmin);
+      show('hubTabDanza', canDanza);
+      show('hubCardDanza', canDanza);
+      show('hubTabFinanzas', canFin);
+      show('hubCardFinanzas', canFin);
+      show('hubTabHermandad', isFullAdmin);
+      show('hubCardHermandad', isFullAdmin);
+      show('hubTabOrganigrama', isFullAdmin);
+      show('hubCardOrganigrama', isFullAdmin);
+      show('hubTabNotificaciones', isFullAdmin);
+      show('generalAttendanceSection', isFullAdmin);
+    }
+
     async function showDashboard(user) {
+      currentAdminUser = user;
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('dashboardView').style.display = 'block';
       document.getElementById('userHeaderActions').style.display = 'flex';
       document.getElementById('welcomeUserName').textContent = user.nombre;
 
-      loadOverview();
-      loadStats();
-      loadWorshipAdmin();
+      applyHubPermissions(user);
+      window.ifdpCheckPushButton(document.getElementById('pushBtn'));
+
+      if (isFullAdmin) {
+        loadOverview();
+        loadStats();
+        loadWorshipAdmin();
+      } else {
+        // Usuario no-admin con permiso de finanzas (ej: Danitza)
+        await loadWorshipServicesForLimitedUser();
+        if (user.permisoFinanzas) switchAdminModule('finanzas');
+        else if (user.permisoDanzaLider) switchAdminModule('danza');
+      }
+    }
+
+    async function loadWorshipServicesForLimitedUser() {
+      try {
+        const res = await fetch('/api/worship/programacion', { credentials: 'include' });
+        if (res.ok) {
+          worshipServices = (await res.json()).services || [];
+          renderAdminDanzaServices();
+        }
+      } catch (_) {}
     }
 
     let adminData = { users: [], classes: [], evaluations: [], grades: [], attendance: [], noas: [], prayerRequests: [] };
@@ -1764,20 +2216,31 @@
     }
 
     function switchAdminModule(mod) {
-      document.getElementById('moduleGeneral').style.display = mod === 'general' ? 'block' : 'none';
-      document.getElementById('moduleDiscipulado').style.display = mod === 'discipulado' ? 'block' : 'none';
-      document.getElementById('moduleAdoracion').style.display = mod === 'adoracion' ? 'block' : 'none';
-      document.getElementById('moduleDanza').style.display = mod === 'danza' ? 'block' : 'none';
-      document.getElementById('hubTabGeneral').classList.toggle('active', mod === 'general');
-      document.getElementById('hubTabDiscipulado').classList.toggle('active', mod === 'discipulado');
-      document.getElementById('hubTabAdoracion').classList.toggle('active', mod === 'adoracion');
-      document.getElementById('hubTabDanza').classList.toggle('active', mod === 'danza');
+      const mods = {
+        general: ['moduleGeneral', 'hubTabGeneral'],
+        discipulado: ['moduleDiscipulado', 'hubTabDiscipulado'],
+        adoracion: ['moduleAdoracion', 'hubTabAdoracion'],
+        danza: ['moduleDanza', 'hubTabDanza'],
+        finanzas: ['moduleFinanzas', 'hubTabFinanzas'],
+        hermandad: ['moduleHermandad', 'hubTabHermandad'],
+        organigrama: ['moduleOrganigrama', 'hubTabOrganigrama'],
+        notificaciones: ['moduleNotificaciones', 'hubTabNotificaciones']
+      };
+      Object.entries(mods).forEach(([k, [secId, tabId]]) => {
+        const s = document.getElementById(secId);
+        const t = document.getElementById(tabId);
+        if (s) s.style.display = (k === mod) ? 'block' : 'none';
+        if (t) t.classList.toggle('active', k === mod);
+      });
       if (mod === 'adoracion' || mod === 'danza') {
-        loadWorshipAdmin();
+        if (isFullAdmin) loadWorshipAdmin();
+        else loadWorshipServicesForLimitedUser();
       }
-      if (mod === 'general') {
-        loadStats();
-      }
+      if (mod === 'general' && isFullAdmin) { loadStats(); loadWorshipAdmin(); }
+      if (mod === 'finanzas') loadFinance();
+      if (mod === 'hermandad' && isFullAdmin) loadHermandad();
+      if (mod === 'organigrama' && isFullAdmin) loadOrgChart();
+      if (mod === 'notificaciones' && isFullAdmin) loadNotifications();
     }
 
     function switchWorshipSubTab(sub) {
@@ -1789,6 +2252,7 @@
     }
 
     async function loadWorshipAdmin() {
+      if (!isFullAdmin) return;
       try {
         const [rs, rsv] = await Promise.all([
           fetch('/api/admin/worship/songs', { credentials: 'include' }),
@@ -1801,6 +2265,7 @@
         renderAdminSongs();
         renderAdminWorshipServices();
         renderAdminDanzaServices();
+        renderAttendanceChart();
       } catch (e) { console.error(e); }
     }
 
@@ -2074,12 +2539,85 @@
       loadWorshipAdmin();
     }
 
-    // ---- DASHBOARD DANZA ----
+    // ---- ASISTENCIA PRESENCIAL POR REUNIÓN + GRÁFICO CHART.JS ----
+    let attendanceChartInstance = null;
+
+    function renderAttendanceChart() {
+      const canvas = document.getElementById('meetingAttendanceChart');
+      const tableBox = document.getElementById('meetingAttendanceTable');
+      if (!canvas || !tableBox || !isFullAdmin) return;
+      const filterTipo = document.getElementById('attChartFilter')?.value || '';
+      const sorted = worshipServices
+        .filter(s => !filterTipo || s.tipoReunion === filterTipo)
+        .slice()
+        .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+      const labels = sorted.map(s => `${s.fecha} (${s.tipoReunion === 'miercoles' ? 'Mié' : 'Dom'})`);
+      const values = sorted.map(s => s.asistentesPresenciales !== null ? Number(s.asistentesPresenciales) : 0);
+      const colors = sorted.map(s => s.tipoReunion === 'miercoles' ? '#0284C7' : '#EA580C');
+
+      if (window.Chart) {
+        if (attendanceChartInstance) attendanceChartInstance.destroy();
+        attendanceChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: 'Asistentes Presenciales', data: values, backgroundColor: colors, borderRadius: 8 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+
+      tableBox.innerHTML = sorted.length ? `
+        <table class="w-table">
+          <thead><tr><th>Fecha</th><th>Reunión</th><th>Asistentes Presenciales</th><th>Notas</th><th></th></tr></thead>
+          <tbody>
+            ${sorted.slice().reverse().map(s => `
+              <tr>
+                <td><strong>${escW(s.fecha)}</strong></td>
+                <td>${escW(s.titulo || s.tipoReunion)}</td>
+                <td><input type="number" min="0" id="meetAtt_${s.id}" value="${s.asistentesPresenciales ?? ''}" placeholder="Ej: 120" style="width:95px; padding:6px 10px; border:1px solid var(--border-light); border-radius:8px; font-weight:700;"></td>
+                <td><input type="text" id="meetAttNote_${s.id}" value="${escW(s.notasAsistencia || '')}" placeholder="Opcional" style="width:100%; min-width:140px; padding:6px 10px; border:1px solid var(--border-light); border-radius:8px;"></td>
+                <td><button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem; background:#0284C7;" onclick="saveMeetingAttendance('${s.id}')"><i class="ri-save-line"></i> Guardar</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p style="color:var(--text-secondary);">No hay reuniones programadas aún.</p>';
+    }
+
+    async function saveMeetingAttendance(serviceId) {
+      const asistentesPresenciales = document.getElementById('meetAtt_' + serviceId).value;
+      const notasAsistencia = document.getElementById('meetAttNote_' + serviceId).value;
+      const res = await fetch(`/api/admin/worship/services/${serviceId}/attendance`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ asistentesPresenciales, notasAsistencia })
+      });
+      if (res.ok) {
+        const idx = worshipServices.findIndex(x => x.id === serviceId);
+        if (idx !== -1) {
+          worshipServices[idx].asistentesPresenciales = asistentesPresenciales === '' ? null : Number(asistentesPresenciales);
+          worshipServices[idx].notasAsistencia = notasAsistencia;
+        }
+        renderAttendanceChart();
+      } else {
+        alert('Error al guardar asistencia.');
+      }
+    }
+
+    // ---- DASHBOARD DANZA RUAJ (LIBRE / COREOGRAFÍA + YT INDEPENDIENTE) ----
     function renderAdminDanzaServices() {
       const box = document.getElementById('adminDanzaServicesList');
       if (!box) return;
       if (!worshipServices.length) {
-        box.innerHTML = '<div class="admin-card" style="text-align:center; color:var(--text-secondary);">Aún no hay reuniones programadas. Crea una fecha en el módulo de <strong>Área de Adoración</strong>.</div>';
+        box.innerHTML = '<div class="admin-card" style="text-align:center; color:var(--text-secondary);">Aún no hay reuniones programadas. Crea una fecha en el módulo de <strong>Adoración</strong>.</div>';
         return;
       }
       box.innerHTML = worshipServices.map(sv => `
@@ -2089,38 +2627,39 @@
               <div style="font-size:0.75rem; color:#FDE68A; font-weight:700; text-transform:uppercase;">${escW(formatFechaAdmin(sv.fecha))}</div>
               <div style="font-size:1.12rem; font-weight:800;">${escW(sv.titulo)}</div>
             </div>
-            <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:7px 14px; font-size:0.8rem;" onclick="saveDanzaService('${sv.id}')"><i class="ri-save-line"></i> Guardar Datos de Danza</button>
+            <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:7px 14px; font-size:0.8rem;" onclick="saveDanzaService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno Danza</button>
           </div>
           <div style="padding:16px 18px;">
             <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:14px;">
               <div>
-                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno de Danza</label>
-                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Ej: Ana, Sofía, Valentina" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruaj</label>
+                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Ej: Cynthia, Danitza, Pastora Jocelyn" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
               </div>
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
-                <input type="text" id="danzaNotas_${sv.id}" value="${escW(sv.notasDanza || '')}" placeholder="Ej: Vestido rojo con blanco, panderos y cintas" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
+                <input type="text" id="danzaNotas_${sv.id}" value="${escW(sv.notasDanza || '')}" placeholder="Ej: Vestido blanco, mantos dorados y panderos" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
               </div>
             </div>
             <div class="w-table-wrap">
               ${(sv.items && sv.items.length) ? `
                 <table class="w-table">
                   <thead>
-                    <tr><th>Tipo</th><th>Alabanza</th><th>BPM</th><th>Duración</th><th>Indicación Danza por Alabanza</th></tr>
+                    <tr><th>Tipo</th><th>Alabanza</th><th>Modalidad</th><th>Indicación Danza</th><th>Link YouTube Coreografía</th><th></th></tr>
                   </thead>
                   <tbody>
                     ${sv.items.map(it => `
                       <tr>
                         <td><span class="${it.tipo === 'adoracion' ? 'w-pill-a' : 'w-pill-j'}">${it.tipo === 'adoracion' ? 'Adoración' : 'Júbilo'}</span></td>
                         <td><strong>${escW(it.nombre)}</strong></td>
-                        <td>${it.bpm || '—'}</td>
-                        <td>${escW(it.duracion || '—')}</td>
                         <td>
-                          <div style="display:flex; gap:6px;">
-                            <input type="text" id="danzaItemNote_${it.id}" value="${escW(it.notaDanza || '')}" placeholder="Ej: Manto dorado / libre" style="flex:1; padding:6px 10px; border:1px solid var(--border-light); border-radius:6px; font-size:0.84rem;">
-                            <button class="w-icon-btn" onclick="saveDanzaItemNote('${it.id}')" title="Guardar nota"><i class="ri-check-line"></i></button>
-                          </div>
+                          <select id="danzaItemModo_${it.id}" style="padding:6px 8px; border:1px solid var(--border-light); border-radius:6px; font-weight:700;">
+                            <option value="libre" ${it.modoDanza !== 'coreografia' ? 'selected' : ''}>Libre</option>
+                            <option value="coreografia" ${it.modoDanza === 'coreografia' ? 'selected' : ''}>Coreografía</option>
+                          </select>
                         </td>
+                        <td><input type="text" id="danzaItemNote_${it.id}" value="${escW(it.notaDanza || '')}" placeholder="Ej: Manto dorado" style="width:100%; min-width:140px; padding:6px 9px; border:1px solid var(--border-light); border-radius:6px;"></td>
+                        <td><input type="text" id="danzaItemYt_${it.id}" value="${escW(it.youtubeDanzaUrl || '')}" placeholder="Link coreografía (no toca Adoración)" style="width:100%; min-width:185px; padding:6px 9px; border:1px solid var(--border-light); border-radius:6px;"></td>
+                        <td><button class="w-icon-btn" onclick="saveDanzaItemNote('${it.id}')" title="Guardar"><i class="ri-check-line"></i></button></td>
                       </tr>
                     `).join('')}
                   </tbody>
@@ -2135,28 +2674,533 @@
     async function saveDanzaService(serviceId) {
       const turnoDanza = document.getElementById(`danzaTurno_${serviceId}`).value;
       const notasDanza = document.getElementById(`danzaNotas_${serviceId}`).value;
-      const res = await fetch(`/api/admin/worship/services/${serviceId}`, {
+      const res = await fetch(`/api/danza/services/${serviceId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ turnoDanza, notasDanza })
       });
-      if (res.ok) alert('Datos de Danza guardados correctamente.');
+      if (res.ok) alert('Datos de Danza Ruaj guardados correctamente.');
       else alert('Error al guardar datos de Danza.');
     }
 
     async function saveDanzaItemNote(itemId) {
+      const modoDanza = document.getElementById(`danzaItemModo_${itemId}`).value;
       const notaDanza = document.getElementById(`danzaItemNote_${itemId}`).value;
-      const res = await fetch(`/api/admin/worship/items/${itemId}`, {
+      const youtubeDanzaUrl = document.getElementById(`danzaItemYt_${itemId}`).value.trim();
+      const res = await fetch(`/api/danza/items/${itemId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notaDanza })
+        credentials: 'include',
+        body: JSON.stringify({ modoDanza, notaDanza, youtubeDanzaUrl })
       });
-      if (!res.ok) alert('Error al guardar indicación.');
+      if (res.ok) alert('Alabanza de Danza Ruaj actualizada.');
+      else alert('Error al guardar indicación.');
     }
 
+    // =========================================================================
+    // FINANZAS (Estricto Admin / permisoFinanzas)
+    // =========================================================================
+    let financeData = { summary: {}, projects: [], transactions: [] };
+    let financeMembers = [];
+    let financeServices = [];
+
+    function fmtCLP(n) {
+      return '$' + Number(n || 0).toLocaleString('es-CL');
+    }
+
+    async function loadFinance() {
+      try {
+        const [fRes, mRes, sRes] = await Promise.all([
+          fetch('/api/finance/overview', { credentials: 'include' }),
+          fetch('/api/finance/members', { credentials: 'include' }),
+          fetch('/api/finance/services', { credentials: 'include' })
+        ]);
+        if (!fRes.ok) {
+          document.getElementById('financeKpis').innerHTML = '<div class="fin-kpi"><div class="val" style="color:#DC2626; font-size:1rem;">Acceso restringido</div></div>';
+          return;
+        }
+        financeData = await fRes.json();
+        financeMembers = mRes.ok ? ((await mRes.json()).members || []) : [];
+        financeServices = sRes.ok ? ((await sRes.json()).services || []) : [];
+        const s = financeData.summary || {};
+
+        document.getElementById('financeKpis').innerHTML = `
+          <div class="fin-kpi"><div class="lbl">Total Ingresos</div><div class="val" style="color:#16A34A;">${fmtCLP(s.totalIngresos)}</div></div>
+          <div class="fin-kpi"><div class="lbl">Total Egresos</div><div class="val" style="color:#DC2626;">${fmtCLP(s.totalEgresos)}</div></div>
+          <div class="fin-kpi" style="background:#0F172A; border-color:#0F172A;"><div class="lbl" style="color:#94A3B8;">Saldo Neto</div><div class="val" style="color:#34D399;">${fmtCLP(s.saldo)}</div></div>
+          <div class="fin-kpi"><div class="lbl">Promedio Ofrenda</div><div class="val" style="color:#0284C7;">${fmtCLP(s.promedioOfrenda)}</div></div>
+          <div class="fin-kpi"><div class="lbl">Promedio Diezmo</div><div class="val" style="color:#7C3AED;">${fmtCLP(s.promedioDiezmo)}</div></div>
+          <div class="fin-kpi"><div class="lbl">Ofrendas Especiales</div><div class="val" style="color:#EA580C;">${fmtCLP(s.totalOfrendasEspeciales)}</div></div>
+          <div class="fin-kpi"><div class="lbl">Cafetería</div><div class="val" style="color:#B45309;">${fmtCLP(s.totalCafeteria)}</div></div>
+        `;
+
+        document.getElementById('financeProjectsList').innerHTML = (financeData.projects || []).map(p => `
+          <div style="border:1.5px solid var(--border-light); border-radius:14px; padding:16px; background:#F8FAFC;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <h4 style="margin:0; color:#0F172A;">${escW(p.nombre)}</h4>
+                <p style="font-size:0.78rem; color:#64748B; margin:4px 0 0 0;">${escW(p.descripcion || '')}</p>
+              </div>
+              <button class="w-icon-btn danger" onclick="deleteFinanceProject('${p.id}')" title="Eliminar proyecto"><i class="ri-delete-bin-line"></i></button>
+            </div>
+            <div class="proj-bar"><span style="width:${p.progresoPct}%;"></span></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:#334155;">
+              <span>Recaudado: ${fmtCLP(p.recaudado)}</span>
+              <span style="color:#16A34A;">${p.progresoPct}% de ${fmtCLP(p.metaMonto)}</span>
+            </div>
+          </div>
+        `).join('') || '<p style="color:var(--text-secondary);">No hay proyectos creados.</p>';
+
+        // Llenar selector filtro de hermanos
+        const mf = document.getElementById('finFilterMember');
+        const prev = mf.value;
+        mf.innerHTML = '<option value="">Todos los hermanos</option>' + financeMembers.map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
+        mf.value = prev;
+
+        renderFinanceTable();
+      } catch (e) { console.error(e); }
+    }
+
+    function renderFinanceTable() {
+      const cat = document.getElementById('finFilterCat').value;
+      const mem = document.getElementById('finFilterMember').value;
+      const list = (financeData.transactions || []).filter(t => (!cat || t.categoria === cat) && (!mem || t.userId === mem));
+      const box = document.getElementById('financeTxTable');
+      if (!list.length) {
+        box.innerHTML = '<p style="padding:14px; color:var(--text-secondary);">Sin movimientos registrados para este filtro.</p>';
+        return;
+      }
+      box.innerHTML = `
+        <table class="w-table">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Ámbito</th><th>Hermano / Proyecto / Evento</th><th>Descripción</th><th>Monto</th><th></th></tr></thead>
+          <tbody>
+            ${list.map(t => `
+              <tr>
+                <td><strong>${escW(t.fecha)}</strong></td>
+                <td><span style="padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800; background:${t.tipo === 'ingreso' ? '#DCFCE7' : '#FEE2E2'}; color:${t.tipo === 'ingreso' ? '#166534' : '#991B1B'};">${t.tipo.toUpperCase()}</span></td>
+                <td>${escW(t.categoria)}</td>
+                <td>${escW(t.ambito)}</td>
+                <td>${escW([t.userNombre, t.projectNombre, t.eventoNombre].filter(Boolean).join(' · ') || '—')}</td>
+                <td>${escW(t.descripcion || '—')}</td>
+                <td style="font-weight:800; color:${t.tipo === 'ingreso' ? '#16A34A' : '#DC2626'};">${t.tipo === 'ingreso' ? '+' : '-'}${fmtCLP(t.monto)}</td>
+                <td><button class="w-icon-btn danger" onclick="deleteFinanceTx('${t.id}')"><i class="ri-delete-bin-line"></i></button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openFinanceTxModal() {
+      document.getElementById('financeTxForm').reset();
+      document.getElementById('ftFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('ftUserId').innerHTML = '<option value="">-- Anónimo / General --</option>' + financeMembers.map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
+      document.getElementById('ftProjectId').innerHTML = '<option value="">-- Ninguno --</option>' + (financeData.projects || []).map(p => `<option value="${p.id}">${escW(p.nombre)}</option>`).join('');
+      document.getElementById('ftServiceId').innerHTML = '<option value="">-- Ninguna --</option>' + financeServices.map(s => `<option value="${s.id}">${escW(s.fecha)} · ${escW(s.titulo)}</option>`).join('');
+      document.getElementById('financeTxModal').style.display = 'flex';
+    }
+
+    document.getElementById('financeTxForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        fecha: document.getElementById('ftFecha').value,
+        tipo: document.getElementById('ftTipo').value,
+        categoria: document.getElementById('ftCategoria').value,
+        ambito: document.getElementById('ftAmbito').value,
+        monto: Number(document.getElementById('ftMonto').value),
+        serviceId: document.getElementById('ftServiceId').value || null,
+        userId: document.getElementById('ftUserId').value || null,
+        projectId: document.getElementById('ftProjectId').value || null,
+        eventoNombre: document.getElementById('ftEvento').value.trim(),
+        descripcion: document.getElementById('ftDesc').value.trim()
+      };
+      const res = await fetch('/api/finance/transactions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('financeTxModal').style.display = 'none'; loadFinance(); }
+      else alert('Error al guardar movimiento.');
+    });
+
+    async function deleteFinanceTx(id) {
+      if (!confirm('¿Eliminar este movimiento financiero?')) return;
+      await fetch('/api/finance/transactions/' + id, { method: 'DELETE', credentials: 'include' });
+      loadFinance();
+    }
+
+    function openFinanceProjectModal() {
+      document.getElementById('financeProjectForm').reset();
+      document.getElementById('financeProjectModal').style.display = 'flex';
+    }
+
+    document.getElementById('financeProjectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: document.getElementById('fpNombre').value.trim(),
+        metaMonto: Number(document.getElementById('fpMeta').value || 0),
+        descripcion: document.getElementById('fpDesc').value.trim()
+      };
+      const res = await fetch('/api/finance/projects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('financeProjectModal').style.display = 'none'; loadFinance(); }
+    });
+
+    async function deleteFinanceProject(id) {
+      if (!confirm('¿Eliminar este proyecto?')) return;
+      await fetch('/api/finance/projects/' + id, { method: 'DELETE', credentials: 'include' });
+      loadFinance();
+    }
+
+    // =========================================================================
+    // REGISTRO DE HERMANDAD (Base de datos centralizada)
+    // =========================================================================
+    let hermandadList = [];
+
+    async function loadHermandad() {
+      const res = await fetch('/api/admin/hermandad', { credentials: 'include' });
+      if (res.ok) hermandadList = (await res.json()).members || [];
+      renderHermandad();
+    }
+
+    function renderHermandad() {
+      const grid = document.getElementById('hermandadGrid');
+      if (!grid) return;
+      const q = (document.getElementById('hermSearch')?.value || '').toLowerCase().trim();
+      const sx = document.getElementById('hermFilterSexo')?.value || '';
+      const filtered = hermandadList.filter(m => {
+        if (sx && m.sexo !== sx) return false;
+        if (!q) return true;
+        const mins = (m.ministerios || []).map(x => x.nombre).join(' ').toLowerCase();
+        return (m.nombre || '').toLowerCase().includes(q) || (m.rut || '').toLowerCase().includes(q) || (m.username || '').toLowerCase().includes(q) || mins.includes(q);
+      });
+      grid.innerHTML = filtered.map(m => {
+        const av = m.fotoUrl || (m.sexo === 'F' ? '/images/avatar-lego-mujer.svg' : '/images/avatar-lego-hombre.svg');
+        const minBadges = (m.ministerios || []).map(mm => `<span class="min-badge" style="background:${escW(mm.color || '#0F172A')};">${escW(mm.nombre)}${mm.esLider ? ' ★' : ''}</span>`).join('');
+        const perms = [
+          m.permisoFinanzas ? '<span class="perm-badge" style="background:#DCFCE7; color:#166534;">Finanzas</span>' : '',
+          m.permisoDanzaLider ? '<span class="perm-badge" style="background:#FCE7F3; color:#BE185D;">Líder Danza</span>' : '',
+          m.permisoAdoracionLider ? '<span class="perm-badge" style="background:#FEF3C7; color:#B45309;">Líder Adoración</span>' : '',
+          m.esNuevo ? '<span class="perm-badge" style="background:#E0F2FE; color:#0369A1;">Nuevo</span>' : ''
+        ].filter(Boolean).join(' ');
+        return `
+          <div class="herm-card">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="${escW(av)}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid var(--border-light); background:#F8FAFC;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:800; color:#0F172A; font-size:0.95rem;">${escW(m.nombre)}</div>
+                <div style="font-size:0.76rem; color:#64748B;">@${escW(m.username)} · ${m.sexo === 'F' ? 'Mujer' : 'Hombre'}${m.edad ? ` · ${m.edad} años` : ''}</div>
+                <div style="font-size:0.74rem; color:#475569;">${escW(m.rut || 'Sin RUT')} ${m.telefono ? '· ' + escW(m.telefono) : ''}</div>
+              </div>
+            </div>
+            <div style="font-size:0.76rem; color:#475569;">${escW(m.direccion || 'Sin dirección')}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              ${m.nivel ? `<span class="min-badge" style="background:#0284C7;"><i class="ri-graduation-cap-line"></i> ${escW(m.nivel)}</span>` : ''}
+              ${minBadges || '<span style="font-size:0.74rem; color:#94A3B8;">Sin ministerio asignado</span>'}
+            </div>
+            ${perms ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">${perms}</div>` : ''}
+            <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px dashed var(--border-light); padding-top:8px;">
+              <button class="w-icon-btn" onclick="openHermanoModal('${m.id}')"><i class="ri-edit-line"></i> Editar</button>
+              <button class="w-icon-btn danger" onclick="deleteHermano('${m.id}')"><i class="ri-delete-bin-line"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="color:var(--text-secondary);">No hay hermanos que coincidan.</p>';
+    }
+
+    function openHermanoModal(id) {
+      document.getElementById('hermanoForm').reset();
+      if (id) {
+        const m = hermandadList.find(x => x.id === id);
+        if (!m) return;
+        document.getElementById('hermModalTitle').textContent = 'Editar Hermano';
+        document.getElementById('hmId').value = m.id;
+        document.getElementById('hmNombre').value = m.nombre || '';
+        document.getElementById('hmUsername').value = m.username || '';
+        document.getElementById('hmRut').value = m.rut || '';
+        document.getElementById('hmTelefono').value = m.telefono || '';
+        document.getElementById('hmEdad').value = m.edad || '';
+        document.getElementById('hmSexo').value = m.sexo === 'F' ? 'F' : 'M';
+        document.getElementById('hmRole').value = m.role || 'miembro';
+        document.getElementById('hmDireccion').value = m.direccion || '';
+        document.getElementById('hmEmail').value = m.email || '';
+        document.getElementById('hmNivel').value = m.nivel || '';
+        document.getElementById('hmEsNuevo').checked = Boolean(m.esNuevo);
+        document.getElementById('hmPermFinanzas').checked = Boolean(m.permisoFinanzas);
+        document.getElementById('hmPermDanza').checked = Boolean(m.permisoDanzaLider);
+        document.getElementById('hmPermAdor').checked = Boolean(m.permisoAdoracionLider);
+      } else {
+        document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
+        document.getElementById('hmId').value = '';
+      }
+      document.getElementById('hermanoModal').style.display = 'flex';
+    }
+
+    document.getElementById('hermanoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('hmId').value;
+      const payload = {
+        nombre: document.getElementById('hmNombre').value.trim(),
+        username: document.getElementById('hmUsername').value.trim(),
+        rut: document.getElementById('hmRut').value.trim(),
+        telefono: document.getElementById('hmTelefono').value.trim(),
+        edad: document.getElementById('hmEdad').value ? Number(document.getElementById('hmEdad').value) : null,
+        sexo: document.getElementById('hmSexo').value,
+        role: document.getElementById('hmRole').value,
+        direccion: document.getElementById('hmDireccion').value.trim(),
+        email: document.getElementById('hmEmail').value.trim(),
+        nivel: document.getElementById('hmNivel').value,
+        password: document.getElementById('hmPassword').value,
+        esNuevo: document.getElementById('hmEsNuevo').checked,
+        permisoFinanzas: document.getElementById('hmPermFinanzas').checked,
+        permisoDanzaLider: document.getElementById('hmPermDanza').checked,
+        permisoAdoracionLider: document.getElementById('hmPermAdor').checked
+      };
+      const res = await fetch(id ? `/api/admin/hermandad/${id}` : '/api/admin/hermandad', {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('hermanoModal').style.display = 'none'; loadHermandad(); loadOverview(); }
+      else { const er = await res.json().catch(() => ({})); alert(er.error || 'Error al guardar hermano.'); }
+    });
+
+    async function deleteHermano(id) {
+      if (!confirm('¿Eliminar este hermano de la base de datos centralizada?')) return;
+      await fetch('/api/admin/hermandad/' + id, { method: 'DELETE', credentials: 'include' });
+      loadHermandad(); loadOverview();
+    }
+
+    // =========================================================================
+    // ORGANIGRAMA VISUAL ESTILO N8N (Nodos arrastrables + SVG Bezier + Chat)
+    // =========================================================================
+    let orgMinistries = [];
+    let orgMembersPool = [];
+    let selectedMinId = null;
+
+    async function loadOrgChart() {
+      const res = await fetch('/api/admin/orgchart', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      orgMinistries = data.ministries || [];
+      orgMembersPool = data.members || [];
+      if (!selectedMinId && orgMinistries.length) selectedMinId = orgMinistries[0].id;
+      renderOrgCanvas();
+      renderOrgInspector();
+    }
+
+    function drawOrgConnectors() {
+      const svg = document.getElementById('orgSvg');
+      if (!svg) return;
+      const byId = new Map(orgMinistries.map(m => [m.id, m]));
+      const paths = [];
+      orgMinistries.forEach(m => {
+        if (!m.parentId || !byId.has(m.parentId)) return;
+        const p = byId.get(m.parentId);
+        const x1 = p.posX + 107;
+        const y1 = p.posY + 76;
+        const x2 = m.posX + 107;
+        const y2 = m.posY;
+        const midY = (y1 + y2) / 2;
+        paths.push(`<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="${m.color || '#94A3B8'}" stroke-width="2.5" stroke-opacity="0.85"/>`);
+      });
+      svg.innerHTML = paths.join('');
+    }
+
+    function renderOrgCanvas() {
+      const layer = document.getElementById('orgNodesLayer');
+      if (!layer) return;
+      layer.innerHTML = orgMinistries.map(m => `
+        <div class="org-node ${m.id === selectedMinId ? 'selected' : ''}" data-mid="${m.id}" style="left:${m.posX}px; top:${m.posY}px;">
+          <div class="org-node-head" style="background:${escW(m.color || '#0F172A')};">
+            <span>${escW(m.nombre)}</span>
+            <span style="background:rgba(255,255,255,0.22); padding:1px 7px; border-radius:999px; font-size:0.7rem;">${(m.members || []).length}</span>
+          </div>
+          <div class="org-node-body">
+            <div><strong>Director:</strong> ${m.director ? escW(m.director.nombre) : '<span style="color:#94A3B8;">Sin asignar</span>'}</div>
+          </div>
+        </div>
+      `).join('');
+
+      drawOrgConnectors();
+
+      layer.querySelectorAll('.org-node').forEach(node => {
+        let dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+        const mid = node.getAttribute('data-mid');
+        node.addEventListener('pointerdown', (e) => {
+          dragging = true; moved = false;
+          startX = e.clientX; startY = e.clientY;
+          const m = orgMinistries.find(x => x.id === mid);
+          origX = m.posX; origY = m.posY;
+          node.setPointerCapture(e.pointerId);
+        });
+        node.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          const m = orgMinistries.find(x => x.id === mid);
+          m.posX = Math.max(0, Math.round(origX + dx));
+          m.posY = Math.max(0, Math.round(origY + dy));
+          node.style.left = m.posX + 'px';
+          node.style.top = m.posY + 'px';
+          drawOrgConnectors();
+        });
+        node.addEventListener('pointerup', async () => {
+          if (!dragging) return;
+          dragging = false;
+          const m = orgMinistries.find(x => x.id === mid);
+          if (moved) {
+            await fetch(`/api/admin/ministries/${mid}/position`, {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+              body: JSON.stringify({ posX: m.posX, posY: m.posY })
+            });
+          } else {
+            selectedMinId = mid;
+            renderOrgCanvas();
+            renderOrgInspector();
+          }
+        });
+      });
+    }
+
+    async function renderOrgInspector() {
+      const box = document.getElementById('orgInspector');
+      const m = orgMinistries.find(x => x.id === selectedMinId);
+      if (!box || !m) return;
+      const opts = '<option value="">-- Sin asignar --</option>' + orgMembersPool.map(u => `<option value="${u.id}" ${m.directorUserId === u.id ? 'selected' : ''}>${escW(u.nombre)}</option>`).join('');
+      const addOpts = '<option value="">-- Elegir hermano --</option>' + orgMembersPool.map(u => `<option value="${u.id}">${escW(u.nombre)}</option>`).join('');
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="width:14px; height:14px; border-radius:4px; background:${escW(m.color)};"></span>
+          <h3 style="margin:0; font-size:1.1rem;">${escW(m.nombre)}</h3>
+        </div>
+        <p style="font-size:0.8rem; color:#64748B; margin-bottom:12px;">${escW(m.descripcion || '')}</p>
+        <div class="form-group">
+          <label>Director / Encargado</label>
+          <div style="display:flex; gap:6px;">
+            <select id="orgDirSelect" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border-light);">${opts}</select>
+            <button class="btn btn-primary" style="padding:7px 12px; font-size:0.78rem;" onclick="saveOrgDirector('${m.id}')">OK</button>
+          </div>
+        </div>
+        <h4 style="font-size:0.88rem; margin:14px 0 6px 0;">Integrantes (${(m.members || []).length})</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+          ${(m.members || []).map(mm => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.8rem;">
+              <div><strong>${escW(mm.user.nombre)}</strong>${mm.esLider ? ' <span style="color:#D97706;">★</span>' : ''}<div style="font-size:0.72rem; color:#64748B;">${escW(mm.funcion || 'Integrante')}</div></div>
+              <button class="w-icon-btn danger" onclick="removeOrgMember('${m.id}','${mm.userId}')"><i class="ri-close-line"></i></button>
+            </div>
+          `).join('') || '<span style="font-size:0.78rem; color:#94A3B8;">Sin integrantes aún.</span>'}
+        </div>
+        <div style="background:#F1F5F9; padding:10px; border-radius:10px; margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">Agregar / Actualizar Integrante</div>
+          <select id="orgAddUser" style="width:100%; padding:7px; border-radius:8px; border:1px solid #CBD5E1; margin-bottom:6px; font-size:0.8rem;">${addOpts}</select>
+          <input id="orgAddFunc" placeholder="Función (ej: Voz, Guitarra, Pandero)" style="width:100%; padding:7px; border-radius:8px; border:1px solid #CBD5E1; margin-bottom:6px; font-size:0.8rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="font-size:0.76rem; display:flex; align-items:center; gap:5px;"><input type="checkbox" id="orgAddLider"> Es Líder</label>
+            <button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="addOrgMember('${m.id}')">Asignar</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border-light); padding-top:12px;">
+          <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;"><i class="ri-megaphone-line" style="color:#7C3AED;"></i> Aviso solo de Líder → Equipo</div>
+          <textarea id="orgChatText" rows="2" placeholder="Enviar mensaje a los hermanos de este ministerio..." style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-light); font-size:0.8rem; margin-bottom:6px;"></textarea>
+          <button class="btn btn-primary" style="width:100%; background:#7C3AED; border-color:#7C3AED; padding:7px; font-size:0.8rem;" onclick="sendOrgBroadcast('${m.slug}')"><i class="ri-send-plane-fill"></i> Publicar en Canal</button>
+          <div id="orgChatHistory" style="margin-top:10px; font-size:0.76rem; color:#475569;"></div>
+        </div>
+      `;
+      const mr = await fetch(`/api/ministries/${m.slug}/messages`, { credentials: 'include' });
+      if (mr.ok) {
+        const md = await mr.json();
+        document.getElementById('orgChatHistory').innerHTML = (md.messages || []).slice(0, 4).map(msg => `
+          <div style="background:#F5F3FF; border-left:3px solid #7C3AED; padding:6px 8px; border-radius:6px; margin-bottom:5px;">
+            <strong>${escW(msg.senderNombre)}:</strong> ${escW(msg.mensaje)}
+          </div>
+        `).join('');
+      }
+    }
+
+    async function saveOrgDirector(minId) {
+      const directorUserId = document.getElementById('orgDirSelect').value || null;
+      await fetch(`/api/admin/ministries/${minId}/director`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ directorUserId })
+      });
+      loadOrgChart();
+    }
+
+    async function addOrgMember(minId) {
+      const userId = document.getElementById('orgAddUser').value;
+      const funcion = document.getElementById('orgAddFunc').value.trim();
+      const esLider = document.getElementById('orgAddLider').checked;
+      if (!userId) return alert('Selecciona un hermano.');
+      await fetch(`/api/admin/ministries/${minId}/members`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ userId, funcion, esLider })
+      });
+      loadOrgChart();
+    }
+
+    async function removeOrgMember(minId, userId) {
+      await fetch(`/api/admin/ministries/${minId}/members/${userId}`, { method: 'DELETE', credentials: 'include' });
+      loadOrgChart();
+    }
+
+    async function sendOrgBroadcast(slug) {
+      const mensaje = document.getElementById('orgChatText').value.trim();
+      if (!mensaje) return;
+      const res = await fetch(`/api/ministries/${slug}/messages`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ mensaje })
+      });
+      if (res.ok) { document.getElementById('orgChatText').value = ''; renderOrgInspector(); }
+      else alert('Error al enviar aviso.');
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES PUSH (Panel Admin)
+    // =========================================================================
+    async function loadNotifications() {
+      const res = await fetch('/api/admin/notifications', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('notifSubCount').textContent = data.subscribers || 0;
+      const logs = data.logs || [];
+      document.getElementById('notifLogsTable').innerHTML = logs.length ? `
+        <table class="w-table">
+          <thead><tr><th>Fecha</th><th>Título</th><th>Mensaje</th><th>Enviados</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td>${l.sent_at ? new Date(l.sent_at).toLocaleString('es-CL') : '—'}</td>
+                <td><strong>${escW(l.titulo)}</strong></td>
+                <td>${escW(l.mensaje)}</td>
+                <td>${l.enviados || 0}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p style="color:var(--text-secondary);">Aún no se han enviado notificaciones.</p>';
+    }
+
+    document.getElementById('manualPushForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/notifications/send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          titulo: document.getElementById('pushTitle').value.trim(),
+          mensaje: document.getElementById('pushBody').value.trim(),
+          url: document.getElementById('pushUrl').value
+        })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        alert(`Notificación procesada (${d.sent || 0} de ${d.totalSubs || 0} dispositivos).`);
+        loadNotifications();
+      } else alert('Error al enviar notificación.');
+    });
+
     checkAuth();
-    loadStats();
-    setInterval(loadStats, 30000); // auto-refresh cada 30s
+    setInterval(() => { if (isFullAdmin) loadStats(); }, 30000); // auto-refresh cada 30s solo admin
   </script>
 </body>
 </html>

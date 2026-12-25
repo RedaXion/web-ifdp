@@ -7,6 +7,7 @@ const multer = require('multer'); // added for file uploads
 const fs = require('fs'); // file system utilities
 const { pool, initDB } = require('./db/pg');
 const worshipStore = require('./db/worship_store');
+const churchStore = require('./db/church_store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -86,6 +87,16 @@ app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
       const pr = await pool.query('SELECT COUNT(*) FROM prayer_requests');
       prayerCount = parseInt(pr.rows[0].count, 10) || 0;
     } catch (_) {}
+    let hermandadCount = 0;
+    let pushSubscribers = 0;
+    try {
+      const hm = await churchStore.listHermandad();
+      hermandadCount = hm.length;
+    } catch (_) {}
+    try {
+      const ns = await churchStore.getNotificationStats();
+      pushSubscribers = ns.subscribers || 0;
+    } catch (_) {}
     res.json({
       totalVisits: parseInt(total.rows[0].count),
       todayVisits: parseInt(today.rows[0].count),
@@ -94,7 +105,9 @@ app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
       studentCount: parseInt(students.rows[0].count),
       songsCount,
       servicesCount,
-      prayerCount
+      prayerCount,
+      hermandadCount,
+      pushSubscribers
     });
   } catch(err) {
     console.error(err);
@@ -282,15 +295,9 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
 
-    req.session.user = {
-      id: user.id,
-      username: user.username,
-      nombre: user.nombre,
-      email: user.email,
-      role: user.role,
-      nivel: user.nivel,
-      fotoUrl: user.foto_url || null
-    };
+    const mapped = churchStore.mapUser(user);
+    const isSuper = Boolean(mapped.email && mapped.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+    req.session.user = { ...mapped, isSuperAdmin: isSuper };
 
     res.json({ success: true, user: req.session.user });
   } catch (err) {
@@ -311,6 +318,32 @@ app.get('/api/me', (req, res) => {
   res.json({ authenticated: true, user: req.session.user });
 });
 
+// Auto-actualización de perfil básico del hermano/usuario autenticado
+app.put('/api/me/profile', async (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const { nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl } = req.body;
+  if (fotoUrl && typeof fotoUrl === 'string' && !fotoUrl.startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Formato de imagen inválido.' });
+  }
+  if (fotoUrl && fotoUrl.length > 3 * 1024 * 1024) {
+    return res.status(400).json({ error: 'La imagen es demasiado grande.' });
+  }
+  try {
+    const updated = await churchStore.updateHermano(req.session.user.id, {
+      nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl
+    }, true);
+    if (!updated) return res.status(404).json({ error: 'Usuario no encontrado' });
+    const isSuper = Boolean(updated.email && updated.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+    req.session.user = { ...updated, isSuperAdmin: isSuper };
+    res.json({ success: true, user: req.session.user });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar el perfil' });
+  }
+});
+
 // Middleware de protección por rol
 function authRole(roles = []) {
   return (req, res, next) => {
@@ -328,6 +361,30 @@ function authRole(roles = []) {
     }
     next();
   };
+}
+
+function authFinance(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoFinanzas) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Finanzas.' });
+}
+
+function authDanzaLeader(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoDanzaLider) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Líder de Danza Ruaj.' });
 }
 
 // --------------------------------------------------------------------------
@@ -1028,9 +1085,9 @@ app.delete('/api/admin/prayer-requests/:id', authRole(['admin']), async (req, re
 });
 
 // --------------------------------------------------------------------------
-// RUTAS API - ÁREA DE ADORACIÓN Y ÁREA DE DANZA
+// RUTAS API - ÁREA DE ADORACIÓN Y ÁREA DE DANZA Y COROS
 // --------------------------------------------------------------------------
-const ANY_MEMBER_ROLES = ['adoracion', 'danza', 'student', 'paidagogo', 'admin'];
+const ANY_MEMBER_ROLES = ['adoracion', 'danza', 'miembro', 'student', 'paidagogo', 'admin'];
 
 // Lectura para hermanos (Adoración y Danza)
 app.get('/api/worship/programacion', authRole(ANY_MEMBER_ROLES), async (req, res) => {
@@ -1189,6 +1246,340 @@ app.delete('/api/admin/worship/items/:itemId', authRole(['admin']), async (req, 
   }
 });
 
+// Asistencia presencial por reunión (conectada a las fechas de Adoración y Danza)
+app.put('/api/admin/worship/services/:id/attendance', authRole(['admin']), async (req, res) => {
+  try {
+    const service = await worshipStore.updateService(req.params.id, {
+      asistentesPresenciales: req.body.asistentesPresenciales,
+      notasAsistencia: req.body.notasAsistencia
+    });
+    if (!service) return res.status(404).json({ error: 'Reunión no encontrada' });
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar la asistencia de la reunión' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - LÍDERES DANZA RUAJ (Solo turno, notas, libre/coreografía, YT danza)
+// --------------------------------------------------------------------------
+app.put('/api/danza/services/:id', authDanzaLeader, async (req, res) => {
+  try {
+    const service = await worshipStore.updateService(req.params.id, {
+      turnoDanza: req.body.turnoDanza,
+      notasDanza: req.body.notasDanza
+    });
+    if (!service) return res.status(404).json({ error: 'Reunión no encontrada' });
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar datos de Danza Ruaj' });
+  }
+});
+
+app.put('/api/danza/items/:itemId', authDanzaLeader, async (req, res) => {
+  try {
+    const item = await worshipStore.updateServiceItem(req.params.itemId, {
+      modoDanza: req.body.modoDanza === 'coreografia' ? 'coreografia' : 'libre',
+      notaDanza: req.body.notaDanza,
+      youtubeDanzaUrl: req.body.youtubeDanzaUrl
+    });
+    if (!item) return res.status(404).json({ error: 'Alabanza no encontrada' });
+    res.json({ success: true, item });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar la indicación de danza' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - ENSAYOS SEMANALES DE ADORACIÓN (Puntos verdes)
+// --------------------------------------------------------------------------
+app.get('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const data = await churchStore.getWeeklyRehearsals(req.query.weekDate);
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar los ensayos de la semana' });
+  }
+});
+
+app.post('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const rec = await churchStore.logRehearsal(req.session.user.id, req.body.fecha, req.body.nota);
+    res.json({ success: true, rehearsal: rec });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar ensayo' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - REGISTRO DE HERMANDAD (Base de datos centralizada)
+// --------------------------------------------------------------------------
+app.get('/api/admin/hermandad', authRole(['admin']), async (req, res) => {
+  try {
+    const members = await churchStore.listHermandad();
+    res.json({ members });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar registro de hermandad' });
+  }
+});
+
+app.post('/api/admin/hermandad', authRole(['admin']), async (req, res) => {
+  if (!req.body.nombre || !req.body.username) {
+    return res.status(400).json({ error: 'Nombre y usuario son obligatorios' });
+  }
+  try {
+    const member = await churchStore.createHermano(req.body);
+    res.json({ success: true, member });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar hermano (verifica que el usuario no exista)' });
+  }
+});
+
+app.put('/api/admin/hermandad/:id', authRole(['admin']), async (req, res) => {
+  try {
+    const member = await churchStore.updateHermano(req.params.id, req.body, false);
+    if (!member) return res.status(404).json({ error: 'Hermano no encontrado' });
+    res.json({ success: true, member });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar datos del hermano' });
+  }
+});
+
+app.delete('/api/admin/hermandad/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.deleteHermano(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar registro' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - FINANZAS (Seguridad estricta: solo Admin / permiso_finanzas)
+// --------------------------------------------------------------------------
+app.get('/api/finance/overview', authFinance, async (req, res) => {
+  try {
+    const data = await churchStore.getFinanceOverview();
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar finanzas' });
+  }
+});
+
+app.get('/api/finance/members', authFinance, async (req, res) => {
+  try {
+    const all = await churchStore.listHermandad();
+    res.json({ members: all.map(m => ({ id: m.id, nombre: m.nombre, rut: m.rut || '' })) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar listado de miembros' });
+  }
+});
+
+app.get('/api/finance/services', authFinance, async (req, res) => {
+  try {
+    const services = await worshipStore.listServices();
+    res.json({
+      services: services.map(s => ({ id: s.id, fecha: s.fecha, tipoReunion: s.tipoReunion, titulo: s.titulo }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar reuniones' });
+  }
+});
+
+app.post('/api/finance/transactions', authFinance, async (req, res) => {
+  if (!req.body.monto || Number(req.body.monto) <= 0) {
+    return res.status(400).json({ error: 'Debes ingresar un monto mayor a 0' });
+  }
+  try {
+    const tx = await churchStore.createFinanceTransaction(req.body, req.session.user.id);
+    res.json({ success: true, transaction: tx });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar movimiento financiero' });
+  }
+});
+
+app.delete('/api/finance/transactions/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteFinanceTransaction(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar movimiento' });
+  }
+});
+
+app.post('/api/finance/projects', authFinance, async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) {
+    return res.status(400).json({ error: 'El nombre del proyecto es obligatorio' });
+  }
+  try {
+    const project = await churchStore.createFinanceProject(req.body);
+    res.json({ success: true, project });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear proyecto' });
+  }
+});
+
+app.delete('/api/finance/projects/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteFinanceProject(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar proyecto' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - ORGANIGRAMA VISUAL DE MINISTERIOS
+// --------------------------------------------------------------------------
+app.get('/api/admin/orgchart', authRole(['admin']), async (req, res) => {
+  try {
+    const [ministries, members] = await Promise.all([
+      churchStore.getOrgChart(),
+      churchStore.listHermandad()
+    ]);
+    res.json({
+      ministries,
+      members: members.map(m => ({ id: m.id, nombre: m.nombre, username: m.username, sexo: m.sexo, fotoUrl: m.fotoUrl }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar organigrama' });
+  }
+});
+
+app.put('/api/admin/ministries/:id/director', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.setMinistryDirector(req.params.id, req.body.directorUserId || null);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al asignar director' });
+  }
+});
+
+app.put('/api/admin/ministries/:id/position', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.updateMinistryPosition(req.params.id, req.body.posX, req.body.posY);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar posición' });
+  }
+});
+
+app.post('/api/admin/ministries/:id/members', authRole(['admin']), async (req, res) => {
+  if (!req.body.userId) return res.status(400).json({ error: 'Debes seleccionar un hermano' });
+  try {
+    await churchStore.addMinistryMember(req.params.id, req.body.userId, req.body.funcion, req.body.esLider);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al asignar hermano al ministerio' });
+  }
+});
+
+app.delete('/api/admin/ministries/:id/members/:userId', authRole(['admin']), async (req, res) => {
+  try {
+    await churchStore.removeMinistryMember(req.params.id, req.params.userId);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al quitar hermano del ministerio' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - CHAT DE LÍDERES -> HERMANOS (Solo líderes pueden publicar)
+// --------------------------------------------------------------------------
+app.get('/api/ministries/:slugOrId/messages', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const data = await churchStore.getMinistryMessages(req.params.slugOrId);
+    const canSend = await churchStore.canSendToMinistry(req.session.user, req.params.slugOrId);
+    res.json({ ...data, canSend });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar mensajes del ministerio' });
+  }
+});
+
+app.post('/api/ministries/:slugOrId/messages', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  const mensaje = (req.body.mensaje || '').trim();
+  if (!mensaje) return res.status(400).json({ error: 'El mensaje no puede estar vacío' });
+  try {
+    const allowed = await churchStore.canSendToMinistry(req.session.user, req.params.slugOrId);
+    if (!allowed) {
+      return res.status(403).json({ error: 'Solo los líderes autorizados pueden enviar mensajes en este canal.' });
+    }
+    const created = await churchStore.postMinistryMessage(req.params.slugOrId, req.session.user.id, mensaje);
+    if (!created) return res.status(404).json({ error: 'Ministerio no encontrado' });
+    res.json({ success: true, message: { ...created, senderNombre: req.session.user.nombre } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al publicar el mensaje' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - NOTIFICACIONES PUSH (WEB PUSH GRATIS)
+// --------------------------------------------------------------------------
+app.get('/api/push/public-key', (req, res) => {
+  res.json({ publicKey: churchStore.getPublicVapidKey() });
+});
+
+app.post('/api/push/subscribe', async (req, res) => {
+  const sub = req.body.subscription || req.body;
+  if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+    return res.status(400).json({ error: 'Suscripción push inválida' });
+  }
+  try {
+    await churchStore.savePushSubscription(req.session?.user?.id || null, sub);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar suscripción push' });
+  }
+});
+
+app.get('/api/admin/notifications', authRole(['admin']), async (req, res) => {
+  try {
+    const stats = await churchStore.getNotificationStats();
+    res.json(stats);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al obtener estadísticas de notificaciones' });
+  }
+});
+
+app.post('/api/admin/notifications/send', authRole(['admin']), async (req, res) => {
+  const titulo = (req.body.titulo || 'Iglesia Familias de Paz').trim();
+  const mensaje = (req.body.mensaje || '').trim();
+  const url = req.body.url || '/';
+  if (!mensaje) return res.status(400).json({ error: 'El mensaje es obligatorio' });
+  try {
+    const result = await churchStore.sendBroadcastPush({ titulo, mensaje, url, dedupKey: null });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al enviar notificación push' });
+  }
+});
+
 // Rutas de Páginas HTML para Discipulado, Admin General, Adoración y Danza
 app.get('/discipulado', (req, res) => {
   res.sendFile(path.join(__dirname, 'discipulado.html'));
@@ -1215,17 +1606,21 @@ app.get('/danza', (req, res) => {
 });
 
 // Arrancar Servidor
-initDB().then(() => worshipStore.seedWorshipIfEmpty()).then(() => {
-  app.listen(PORT, () => {
-    console.log(`====================================================`);
-    console.log(`Servidor Iglesia Familias de Paz ejecutándose (Postgres)`);
-    console.log(`Puerto: http://localhost:${PORT}`);
-    console.log(`Web Oficial: http://localhost:${PORT}`);
-    console.log(`Dashboard General Admin: http://localhost:${PORT}/admin`);
-    console.log(`Área de Adoración: http://localhost:${PORT}/adoracion`);
-    console.log(`Área de Danza: http://localhost:${PORT}/danza`);
-    console.log(`Discipulado Alumnos: http://localhost:${PORT}/discipulado`);
-    console.log(`Discipulado Paidagogos: http://localhost:${PORT}/discipulado/paidagogos`);
-    console.log(`====================================================`);
+initDB()
+  .then(() => worshipStore.seedWorshipIfEmpty())
+  .then(() => churchStore.seedChurchModulesIfEmpty())
+  .then(() => {
+    churchStore.startNotificationScheduler(() => worshipStore.listServices());
+    app.listen(PORT, () => {
+      console.log(`====================================================`);
+      console.log(`Servidor Iglesia Familias de Paz ejecutándose (Postgres)`);
+      console.log(`Puerto: http://localhost:${PORT}`);
+      console.log(`Web Oficial: http://localhost:${PORT}`);
+      console.log(`Dashboard General Admin: http://localhost:${PORT}/admin`);
+      console.log(`Área de Adoración: http://localhost:${PORT}/adoracion`);
+      console.log(`Danza y Coros: http://localhost:${PORT}/danza`);
+      console.log(`Discipulado Alumnos: http://localhost:${PORT}/discipulado`);
+      console.log(`Discipulado Paidagogos: http://localhost:${PORT}/discipulado/paidagogos`);
+      console.log(`====================================================`);
+    });
   });
-});

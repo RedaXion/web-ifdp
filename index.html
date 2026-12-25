@@ -1003,7 +1003,7 @@
           <a href="javascript:void(0)" id="areasToggle" class="nav-link" aria-expanded="false">Áreas de Servicio <i class="ri-arrow-down-s-line"></i></a>
           <div class="dropdown-menu">
             <a href="/adoracion"><i class="ri-music-2-line"></i> Área de Adoración</a>
-            <a href="/danza"><i class="ri-sparkling-2-line"></i> Área de Danza</a>
+            <a href="/danza"><i class="ri-sparkling-2-line"></i> Danza y Coros (Ruaj · IFDP)</a>
             <a href="#areas-servicio"><i class="ri-team-line"></i> Todos los Ministerios</a>
           </div>
         </li>
@@ -1280,12 +1280,12 @@
             </div>
           </div>
           <div class="area-card">
-            <img class="area-bg-img" src="images/web-2027/danza-real.jpeg" alt="Área de Danza">
+            <img class="area-bg-img" src="images/web-2027/danza-real.jpeg" alt="Danza Ruaj y Coros IFDP">
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-sparkling-2-fill"></i></div>
-              <h3>Área de Danza</h3>
-              <p>Expresión profética de adoración que ministra gozo, libertad y reverencia en cada celebración de la iglesia.</p>
+              <h3>Danza y Coros</h3>
+              <p>Danza Ruaj y Coros IFDP: expresión profética de adoración que ministra gozo, libertad y reverencia en cada celebración.</p>
             </div>
           </div>
           <div class="area-card">
@@ -1697,6 +1697,10 @@
         status.textContent = 'Error de conexión.';
       }
     });
+    // Registrar Service Worker para Web Push PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>

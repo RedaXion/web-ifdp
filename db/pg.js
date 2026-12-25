@@ -146,7 +146,14 @@ function createLocalPool() {
       fs.writeFileSync(localDbPath, JSON.stringify(def, null, 2));
       return def;
     }
-    return JSON.parse(fs.readFileSync(localDbPath, 'utf8'));
+    const db = JSON.parse(fs.readFileSync(localDbPath, 'utf8'));
+    if (!db.users || !db.classes) {
+      const def = getDefaultData();
+      const merged = { ...def, ...db };
+      fs.writeFileSync(localDbPath, JSON.stringify(merged, null, 2));
+      return merged;
+    }
+    return db;
   }
 
   function save(data) {
@@ -375,6 +382,7 @@ const pool = hasPostgres
 async function initDB() {
   if (!hasPostgres) {
     console.log('ℹ️ Modo Localhost activo (sin DATABASE_URL): usando db/local_dev.json para pruebas locales.');
+    await pool.query('SELECT COUNT(*) FROM page_visits');
     return;
   }
 
@@ -388,8 +396,27 @@ async function initDB() {
       await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS visible BOOLEAN DEFAULT TRUE');
       await pool.query('ALTER TABLE classes ADD COLUMN IF NOT EXISTS numero_clase INTEGER');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS foto_url TEXT');
+      // Registro de Hermandad + permisos granulares (no destructivo)
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS rut VARCHAR(20)');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS direccion TEXT');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS edad INTEGER');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS sexo VARCHAR(10)');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS telefono VARCHAR(30)');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS es_nuevo BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_finanzas BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_danza_lider BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_adoracion_lider BOOLEAN DEFAULT FALSE');
+      // Asistencia por reunión + Danza Ruaj (Libre/Coreografía + link propio)
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS asistentes_presenciales INTEGER');
+      await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS notas_asistencia TEXT');
+      await pool.query("ALTER TABLE worship_service_items ADD COLUMN IF NOT EXISTS modo_danza VARCHAR(20) DEFAULT 'libre'");
+      await pool.query('ALTER TABLE worship_service_items ADD COLUMN IF NOT EXISTS youtube_danza_url TEXT');
       await pool.query('ALTER TABLE grades ADD COLUMN IF NOT EXISTS evaluation_id VARCHAR(50) REFERENCES evaluations(id) ON DELETE CASCADE');
       await pool.query('UPDATE grades SET evaluation_id = evaluations.id FROM evaluations WHERE grades.evaluation_id IS NULL AND grades.unidad = evaluations.titulo');
+      // Auto-configurar sexo/permisos si ya existen en la BD por nombre (sin sobreescribir permisos ya activos)
+      await pool.query("UPDATE users SET sexo = 'F', permiso_danza_lider = TRUE, permiso_finanzas = TRUE WHERE LOWER(nombre) LIKE '%danitza%'");
+      await pool.query("UPDATE users SET sexo = 'F', permiso_danza_lider = TRUE WHERE LOWER(nombre) LIKE '%cynthia%' OR LOWER(nombre) LIKE '%jocelyn%'");
+      await pool.query("UPDATE users SET sexo = 'M' WHERE id IN ('u_admin_1','u_admin_chris')");
       await pool.query(`CREATE TABLE IF NOT EXISTS page_visits (
         id SERIAL PRIMARY KEY,
         visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -433,7 +460,88 @@ async function initDB() {
         secuencia BOOLEAN DEFAULT FALSE,
         duracion VARCHAR(20),
         nota_danza TEXT,
+        modo_danza VARCHAR(20) DEFAULT 'libre',
+        youtube_danza_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS worship_rehearsals (
+        id VARCHAR(50) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        semana_inicio DATE NOT NULL,
+        fecha DATE NOT NULL,
+        nota TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS finance_projects (
+        id VARCHAR(50) PRIMARY KEY,
+        nombre VARCHAR(180) NOT NULL,
+        descripcion TEXT,
+        meta_monto INTEGER DEFAULT 0,
+        estado VARCHAR(20) DEFAULT 'activo',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS finance_transactions (
+        id VARCHAR(50) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        tipo VARCHAR(20) NOT NULL,
+        categoria VARCHAR(40) NOT NULL,
+        ambito VARCHAR(20) DEFAULT 'reunion',
+        service_id VARCHAR(50) REFERENCES worship_services(id) ON DELETE SET NULL,
+        evento_nombre VARCHAR(180),
+        project_id VARCHAR(50) REFERENCES finance_projects(id) ON DELETE SET NULL,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        monto INTEGER NOT NULL,
+        descripcion TEXT,
+        created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS ministries (
+        id VARCHAR(50) PRIMARY KEY,
+        nombre VARCHAR(140) NOT NULL,
+        slug VARCHAR(60) UNIQUE,
+        color VARCHAR(30) DEFAULT '#0F172A',
+        descripcion TEXT,
+        director_user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        parent_id VARCHAR(50),
+        pos_x INTEGER DEFAULT 0,
+        pos_y INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS ministry_members (
+        id VARCHAR(50) PRIMARY KEY,
+        ministry_id VARCHAR(50) REFERENCES ministries(id) ON DELETE CASCADE,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        funcion VARCHAR(140),
+        es_lider BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(ministry_id, user_id)
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS ministry_messages (
+        id VARCHAR(50) PRIMARY KEY,
+        ministry_id VARCHAR(50) REFERENCES ministries(id) ON DELETE CASCADE,
+        sender_id VARCHAR(50) REFERENCES users(id) ON DELETE CASCADE,
+        mensaje TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS notifications_config (
+        key VARCHAR(60) PRIMARY KEY,
+        value TEXT NOT NULL
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS push_subscriptions (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        endpoint TEXT UNIQUE NOT NULL,
+        p256dh TEXT NOT NULL,
+        auth TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS notification_logs (
+        id VARCHAR(80) PRIMARY KEY,
+        dedup_key VARCHAR(120) UNIQUE,
+        titulo VARCHAR(200),
+        mensaje TEXT,
+        enviados INTEGER DEFAULT 0,
+        sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);

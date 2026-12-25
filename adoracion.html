@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#0F172A">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="/js/ifdp-shared.js"></script>
   <style>
     :root {
       --bg: #F6F7FB;
@@ -194,6 +195,20 @@
       border: 1px dashed var(--border); color: var(--muted);
     }
 
+    /* Ensayos de la Semana (Puntos verdes) */
+    .reh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+    .reh-card {
+      background: #FFF; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+    }
+    .reh-card.done { border-color: #86EFAC; background: #F0FDF4; }
+    .reh-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border); background: #F8FAFC; flex-shrink: 0; }
+    .reh-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: #CBD5E1; box-shadow: 0 0 0 3px #F1F5F9; }
+    .reh-dot.green { background: #16A34A; box-shadow: 0 0 0 4px #DCFCE7; }
+    .chat-box { background: #FFF; border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-sm); }
+    .chat-msg { padding: 12px 14px; border-radius: 12px; background: #FEF3C7; margin-bottom: 10px; border-left: 4px solid #EA580C; }
+    .chat-msg small { color: var(--muted); font-size: 0.74rem; }
+
     @media (max-width: 820px) {
       .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; }
       .brand { justify-content: center; }
@@ -221,8 +236,10 @@
       </a>
       <div class="nav-actions">
         <a href="/" class="btn btn-ghost" style="padding:8px 14px; font-size:0.82rem;"><i class="ri-arrow-left-line"></i> Inicio</a>
-        <div id="userHeaderActions" style="display:none; align-items:center; gap:8px;">
-          <span id="welcomeName" style="font-weight:700; font-size:0.86rem; color:var(--navy);"></span>
+        <div id="userHeaderActions" style="display:none; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" id="pushBtn" onclick="window.ifdpEnablePush(this)" class="btn btn-ghost" style="padding:8px 13px; font-size:0.8rem;"><i class="ri-notification-3-line"></i> Alertas</button>
+          <button type="button" onclick="openMyProfile()" class="btn btn-ghost" style="padding:8px 13px; font-size:0.8rem;"><i class="ri-user-settings-line"></i> Mi Perfil</button>
+          <span id="welcomeName" style="font-weight:700; font-size:0.84rem; color:var(--navy);"></span>
           <button onclick="logout()" class="btn btn-ghost" style="padding:8px 14px; font-size:0.82rem;"><i class="ri-logout-box-r-line"></i> Salir</button>
         </div>
       </div>
@@ -268,6 +285,8 @@
           <button class="tab-btn active" id="tabSemanal" onclick="setMode('semanal')"><i class="ri-calendar-event-line"></i> Semanal</button>
           <button class="tab-btn" id="tabMensual" onclick="setMode('mensual')"><i class="ri-calendar-2-line"></i> Mensual</button>
           <button class="tab-btn" id="tabRepertorio" onclick="setMode('repertorio')"><i class="ri-disc-line"></i> Repertorio</button>
+          <button class="tab-btn" id="tabEnsayos" onclick="setMode('ensayos')"><i class="ri-checkbox-circle-line"></i> Ensayos</button>
+          <button class="tab-btn" id="tabChat" onclick="setMode('chat')"><i class="ri-megaphone-line"></i> Avisos</button>
         </div>
         <div class="month-picker" id="monthPickerBox" style="display:none;">
           <i class="ri-calendar-line" style="color:var(--gold-deep);"></i>
@@ -290,10 +309,47 @@
           <div class="table-wrap" style="padding-top:16px;" id="repertorioTable"></div>
         </div>
       </div>
+
+      <!-- ENSAYOS DE LA SEMANA (Puntos verdes motivacionales) -->
+      <div id="ensayosPanel" style="display:none;">
+        <div class="service-card" style="padding:22px 24px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+            <div>
+              <h2 style="font-size:1.3rem; font-weight:800; color:var(--navy);">Ensayos de la Semana</h2>
+              <p style="font-size:0.88rem; color:var(--muted);">Meta: mínimo <strong>1 ensayo por semana</strong>. Registra tu ensayo para encender tu punto verde y motivar a todo el equipo.</p>
+              <div id="rehWeekLabel" style="font-size:0.8rem; font-weight:700; color:var(--gold-deep); margin-top:4px;"></div>
+            </div>
+            <form id="rehearsalForm" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="date" id="rehDateInput" required style="padding:9px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:inherit;">
+              <input type="text" id="rehNoteInput" placeholder="Nota opcional (ej: Ensayo general)" style="padding:9px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:inherit; min-width:190px;">
+              <button type="submit" class="btn btn-gold"><i class="ri-check-double-line"></i> Registrar mi ensayo</button>
+            </form>
+          </div>
+          <div id="rehearsalBoard" class="reh-grid"><p style="color:var(--muted);">Cargando tablero de ensayos...</p></div>
+        </div>
+      </div>
+
+      <!-- AVISOS DE LÍDERES -> HERMANOS -->
+      <div id="chatPanel" style="display:none;">
+        <div class="chat-box">
+          <div style="margin-bottom:14px;">
+            <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy);">Avisos de Líderes · Área de Adoración</h3>
+            <p style="font-size:0.82rem; color:var(--muted);">Canal oficial de dirección: solo los líderes autorizados pueden publicar mensajes.</p>
+          </div>
+          <div id="chatComposeWrap" style="display:none; margin-bottom:18px; background:var(--bg); padding:14px; border-radius:14px; border:1px solid var(--border);">
+            <textarea id="chatMsgInput" rows="2" placeholder="Escribe un aviso para el equipo de adoración..." style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:inherit; margin-bottom:8px;"></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" onclick="sendAdoracionMessage()" class="btn btn-gold"><i class="ri-send-plane-fill"></i> Enviar Aviso</button>
+            </div>
+          </div>
+          <div id="chatMessagesList"><p style="color:var(--muted);">Cargando avisos...</p></div>
+        </div>
+      </div>
     </div>
   </main>
 
   <script>
+    let currentUser = null;
     let allServices = [];
     let allSongs = [];
     let currentMode = 'semanal';
@@ -317,14 +373,114 @@
 
     function setMode(mode) {
       currentMode = mode;
-      document.getElementById('tabSemanal').classList.toggle('active', mode === 'semanal');
-      document.getElementById('tabMensual').classList.toggle('active', mode === 'mensual');
-      document.getElementById('tabRepertorio').classList.toggle('active', mode === 'repertorio');
-      document.getElementById('semanalPanel').style.display = mode === 'semanal' ? 'block' : 'none';
-      document.getElementById('mensualPanel').style.display = mode === 'mensual' ? 'block' : 'none';
-      document.getElementById('repertorioPanel').style.display = mode === 'repertorio' ? 'block' : 'none';
+      ['Semanal','Mensual','Repertorio','Ensayos','Chat'].forEach(k => {
+        const b = document.getElementById('tab' + k);
+        const p = document.getElementById(k.toLowerCase() + 'Panel');
+        if (b) b.classList.toggle('active', mode === k.toLowerCase());
+        if (p) p.style.display = mode === k.toLowerCase() ? 'block' : 'none';
+      });
       document.getElementById('monthPickerBox').style.display = mode === 'mensual' ? 'inline-flex' : 'none';
-      renderView();
+      if (mode === 'ensayos') loadRehearsals();
+      else if (mode === 'chat') loadAdoracionChat();
+      else renderView();
+    }
+
+    async function loadRehearsals() {
+      const board = document.getElementById('rehearsalBoard');
+      try {
+        const res = await fetch('/api/worship/rehearsals', { credentials: 'include' });
+        const data = await res.json();
+        document.getElementById('rehWeekLabel').textContent = `Semana del lunes ${data.semanaInicio}`;
+        const team = data.team || [];
+        if (!team.length) {
+          board.innerHTML = '<p style="color:var(--muted);">Aún no hay hermanos asignados al equipo de Adoración. Puedes registrar tu ensayo arriba.</p>';
+          return;
+        }
+        board.innerHTML = team.map(m => {
+          const av = m.fotoUrl || '/images/avatar-lego-hombre.svg';
+          const lastFecha = m.registros && m.registros.length ? m.registros[0].fecha : '';
+          return `
+            <div class="reh-card ${m.ensayoCumplido ? 'done' : ''}">
+              <img src="${esc(av)}" class="reh-avatar" alt="${esc(m.nombre)}">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:800; font-size:0.9rem; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(m.nombre)}</div>
+                <div style="font-size:0.75rem; color:${m.ensayoCumplido ? '#166534' : '#64748B'}; font-weight:600;">
+                  ${m.ensayoCumplido ? `Ensayó (${m.cantidad}x · ${esc(lastFecha)})` : 'Pendiente esta semana'}
+                </div>
+              </div>
+              <span class="reh-dot ${m.ensayoCumplido ? 'green' : ''}" title="${m.ensayoCumplido ? 'Ensayo cumplido' : 'Pendiente'}"></span>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        board.innerHTML = '<p style="color:var(--red);">Error al cargar el tablero de ensayos.</p>';
+      }
+    }
+
+    document.getElementById('rehearsalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById('rehDateInput').value;
+      const nota = document.getElementById('rehNoteInput').value.trim();
+      const res = await fetch('/api/worship/rehearsals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ fecha, nota })
+      });
+      if (res.ok) {
+        document.getElementById('rehNoteInput').value = '';
+        await loadRehearsals();
+      } else {
+        alert('No se pudo registrar el ensayo.');
+      }
+    });
+
+    async function loadAdoracionChat() {
+      const box = document.getElementById('chatMessagesList');
+      try {
+        const res = await fetch('/api/ministries/adoracion/messages', { credentials: 'include' });
+        const data = await res.json();
+        document.getElementById('chatComposeWrap').style.display = data.canSend ? 'block' : 'none';
+        const msgs = data.messages || [];
+        box.innerHTML = msgs.length
+          ? msgs.map(m => `
+              <div class="chat-msg">
+                <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <strong><i class="ri-user-star-line"></i> ${esc(m.senderNombre)}</strong>
+                  <small>${new Date(m.createdAt).toLocaleString('es-CL')}</small>
+                </div>
+                <p style="font-size:0.9rem; white-space:pre-wrap;">${esc(m.mensaje)}</p>
+              </div>
+            `).join('')
+          : `<p style="color:var(--muted); padding:14px 0;">Aún no hay avisos publicados por los líderes.</p>`;
+      } catch {
+        box.innerHTML = '<p style="color:var(--red);">Error al cargar avisos.</p>';
+      }
+    }
+
+    async function sendAdoracionMessage() {
+      const input = document.getElementById('chatMsgInput');
+      const mensaje = input.value.trim();
+      if (!mensaje) return;
+      const res = await fetch('/api/ministries/adoracion/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ mensaje })
+      });
+      if (res.ok) { input.value = ''; loadAdoracionChat(); }
+      else {
+        const e = await res.json().catch(() => ({}));
+        alert(e.error || 'Solo los líderes pueden enviar mensajes.');
+      }
+    }
+
+    function openMyProfile() {
+      if (!currentUser) return;
+      window.ifdpOpenProfileModal(currentUser, (updated) => {
+        currentUser = updated;
+        document.getElementById('welcomeName').textContent = updated.nombre;
+      });
     }
 
     function buildSongsTable(items) {
@@ -454,13 +610,16 @@
     }
 
     function showApp(user) {
+      currentUser = user;
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userHeaderActions').style.display = 'flex';
       document.getElementById('welcomeName').textContent = user.nombre;
-      if (user.role === 'admin' || user.isSuperAdmin) {
+      document.getElementById('rehDateInput').value = new Date().toISOString().slice(0, 10);
+      if (user.role === 'admin' || user.isSuperAdmin || user.permisoFinanzas) {
         document.getElementById('adminJumpBox').style.display = 'block';
       }
+      window.ifdpCheckPushButton(document.getElementById('pushBtn'));
       setDefaultMonth();
       loadData();
     }
