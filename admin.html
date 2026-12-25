@@ -37,16 +37,24 @@
 
     /* Navegación del Dashboard General */
     .hub-nav {
-      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;
-      background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 16px;
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-light); border-radius: 16px;
       padding: 8px; box-shadow: var(--shadow-sm);
     }
     .hub-tab {
-      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px;
       border: none; background: transparent; border-radius: 11px; font-family: inherit;
-      font-weight: 700; font-size: 0.9rem; color: #475569; cursor: pointer;
-      transition: all 0.16s ease;
+      font-weight: 700; font-size: 0.86rem; color: #475569; cursor: pointer;
+      transition: all 0.16s ease; white-space: nowrap;
     }
+    .danza-form-grid { display: grid; grid-template-columns: 1fr 1.25fr 1.35fr; gap: 14px; margin-bottom: 14px; }
+    .turno-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .turno-chip button { border: none; background: transparent; color: #9D174D; font-weight: 900; cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0 1px; }
     .hub-tab:hover { background: #F1F5F9; color: #0F172A; }
     .hub-tab.active { background: #0F172A; color: #FFFFFF; }
     .hub-tab.active.tab-worship { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFFFFF; }
@@ -133,7 +141,25 @@
     .w-icon-btn { background: none; border: 1px solid #E2E8F0; border-radius: 8px; padding: 4px 8px; cursor: pointer; color: #334155; font-size: 0.85rem; }
     .w-icon-btn:hover { background: #F1F5F9; }
     .w-icon-btn.danger { color: #DC2626; border-color: #FECACA; }
-    @media (max-width: 900px) { .hub-cards { grid-template-columns: 1fr; } .hub-tab { flex: 1 1 46%; justify-content: center; font-size: 0.82rem; padding: 9px 10px; } }
+    @media (max-width: 900px) {
+      .hub-cards { grid-template-columns: 1fr; }
+      .hub-nav {
+        position: sticky; top: 0; z-index: 95;
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; border-radius: 14px; padding: 6px; gap: 6px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      }
+      .hub-nav::-webkit-scrollbar { display: none; }
+      .hub-tab { flex: 0 0 auto; justify-content: center; font-size: 0.8rem; padding: 9px 13px; border-radius: 999px; }
+      .danza-form-grid { grid-template-columns: 1fr !important; }
+      .fin-kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .fin-kpi { padding: 13px 12px; }
+      .fin-kpi .val { font-size: 1.18rem; }
+      .herm-grid { grid-template-columns: 1fr; }
+      .w-subtabs { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .w-subtabs::-webkit-scrollbar { display: none; }
+      .w-subtab { flex: 0 0 auto; }
+    }
 
     @media (max-width: 768px) {
       main.container, .portal-header .container { width: 100%; padding-left: 14px; padding-right: 14px; }
@@ -3585,12 +3611,47 @@
       return hit.length ? hit : (members || []);
     }
 
+    function filterMembersStrictByMinSlug(members, slugs) {
+      return (members || []).filter(m => (m.ministerios || []).some(mm => slugs.includes(mm.slug)));
+    }
+
+    function getAdminDanzaTurnoNames(svId) {
+      const inp = document.getElementById('danzaTurno_' + svId);
+      return inp ? inp.value.split(',').map(x => x.trim()).filter(Boolean) : [];
+    }
+    function renderAdminDanzaTurnoChips(svId) {
+      const box = document.getElementById('danzaTurnoChips_' + svId);
+      if (!box) return;
+      const names = getAdminDanzaTurnoNames(svId);
+      box.innerHTML = names.length
+        ? names.map(nm => `<span class="turno-chip">${escW(nm)} <button type="button" title="Quitar" onclick="removeAdminDanzaTurnoMember('${svId}','${escW(nm).replace(/'/g,"\\'")}')">×</button></span>`).join('')
+        : '<span style="font-size:0.74rem; color:var(--text-muted);">Ninguna integrante seleccionada.</span>';
+    }
+    function addAdminDanzaTurnoMember(svId) {
+      const sel = document.getElementById('danzaTurnoSel_' + svId);
+      const inp = document.getElementById('danzaTurno_' + svId);
+      if (!sel || !inp || !sel.value) return;
+      const names = getAdminDanzaTurnoNames(svId);
+      if (!names.some(n => n.toLowerCase() === sel.value.toLowerCase())) {
+        names.push(sel.value);
+        inp.value = names.join(', ');
+        renderAdminDanzaTurnoChips(svId);
+      }
+      sel.value = '';
+    }
+    function removeAdminDanzaTurnoMember(svId, name) {
+      const inp = document.getElementById('danzaTurno_' + svId);
+      if (!inp) return;
+      inp.value = getAdminDanzaTurnoNames(svId).filter(n => n.toLowerCase() !== String(name).toLowerCase()).join(', ');
+      renderAdminDanzaTurnoChips(svId);
+    }
+
     function renderMemberPickers() {
-      const pool = filterMembersByMinSlug(hermandadList, ['adoracion', 'coros-ifdp']);
+      const pool = filterMembersStrictByMinSlug(hermandadList, ['adoracion']);
       const vBox = document.getElementById('pickerVoces');
       const pBox = document.getElementById('pickerPalabra');
-      if (vBox) vBox.innerHTML = buildChipsHtml('serviceTurnoVoces', pool, '#FEF3C7', '#92400E');
-      if (pBox) pBox.innerHTML = buildChipsHtml('serviceTurnoPalabra', pool, '#E0F2FE', '#075985');
+      if (vBox) vBox.innerHTML = pool.length ? buildChipsHtml('serviceTurnoVoces', pool, '#FEF3C7', '#92400E') : '<span style="font-size:0.72rem; color:#64748B;">Asigna integrantes a Adoración en el Organigrama.</span>';
+      if (pBox) pBox.innerHTML = pool.length ? buildChipsHtml('serviceTurnoPalabra', pool, '#E0F2FE', '#075985') : '<span style="font-size:0.72rem; color:#64748B;">Asigna integrantes a Adoración en el Organigrama.</span>';
     }
 
     // ---- DASHBOARD DANZA RUAJ (LIBRE / COREOGRAFÍA + YT INDEPENDIENTE) ----
@@ -3601,7 +3662,8 @@
         box.innerHTML = '<div class="admin-card" style="text-align:center; color:var(--text-secondary);">Aún no hay reuniones programadas. Crea una fecha en el módulo de <strong>Adoración</strong>.</div>';
         return;
       }
-      const danzaPool = filterMembersByMinSlug(hermandadList, ['danza-ruaj', 'coros-ifdp']);
+      const danzaPool = filterMembersStrictByMinSlug(hermandadList, ['danza-ruaj']).sort((a, b) => a.nombre.localeCompare(b.nombre));
+      const danzaOpts = danzaPool.map(m => `<option value="${escW(m.nombre)}">${escW(m.nombre)}</option>`).join('');
       box.innerHTML = worshipServices.map(sv => `
         <div class="w-sv-card" ${sv.colorHex ? `style="border-top:5px solid ${escW(sv.colorHex)};"` : ''}>
           <div class="w-sv-head danza-h" ${sv.colorHex ? `style="background:linear-gradient(135deg,#0F172A 0%,${escW(sv.colorHex)} 100%);"` : ''}>
@@ -3612,7 +3674,7 @@
             <button class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4); padding:7px 14px; font-size:0.8rem;" onclick="saveDanzaService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno Danza</button>
           </div>
           <div style="padding:16px 18px;">
-            <div style="display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:12px; margin-bottom:14px;">
+            <div class="danza-form-grid">
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS)</label>
                 <div style="display:flex; gap:6px; align-items:center;">
@@ -3624,9 +3686,16 @@
                 </div>
               </div>
               <div>
-                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruahj (desde Hermandad)</label>
-                <input type="text" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}" placeholder="Selecciona o escribe nombres" style="width:100%; padding:9px 12px; border:1px solid var(--border-light); border-radius:8px;">
-                <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; max-height:66px; overflow-y:auto;">${buildChipsHtml('danzaTurno_' + sv.id, danzaPool, '#FCE7F3', '#9D174D')}</div>
+                <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno Danza Ruahj (integrantes de Danza)</label>
+                <input type="hidden" id="danzaTurno_${sv.id}" value="${escW(sv.turnoDanza || '')}">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <select id="danzaTurnoSel_${sv.id}" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border-light); border-radius:8px; background:#FFF; font-family:inherit; font-size:0.84rem;" onchange="if(this.value) addAdminDanzaTurnoMember('${sv.id}')">
+                    <option value="">${danzaPool.length ? '— Seleccionar integrante de Danza —' : 'No hay integrantes en Danza Ruahj'}</option>
+                    ${danzaOpts}
+                  </select>
+                  <button type="button" class="btn btn-primary" style="padding:8px 11px; font-size:0.8rem; background:#BE185D;" onclick="addAdminDanzaTurnoMember('${sv.id}')" title="Agregar">+</button>
+                </div>
+                <div id="danzaTurnoChips_${sv.id}" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;"></div>
               </div>
               <div>
                 <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
@@ -3662,6 +3731,7 @@
           </div>
         </div>
       `).join('');
+      worshipServices.forEach(sv => renderAdminDanzaTurnoChips(sv.id));
     }
 
     async function saveDanzaService(serviceId) {

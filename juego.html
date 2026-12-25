@@ -271,21 +271,49 @@
       osc.connect(gain); gain.connect(actx.destination);
       osc.start(); osc.stop(actx.currentTime + dur);
     }
-    // Sonido de salto clásico estilo Mario Bros (WAV pre-generado instantáneo + fallback)
-    const marioJumpWav = new Audio('/audio/game/jump-mario.wav');
-    marioJumpWav.preload = 'auto';
-    marioJumpWav.volume = 0.65;
+    // Sonido de salto clásico estilo Mario Bros via Web Audio API (latencia ~1ms, sin desfase)
+    let jumpRawBuf = null;
+    let jumpBuffer = null;
+    function decodeJumpIfReady() {
+      if (jumpBuffer || !jumpRawBuf || !actx) return;
+      const copy = jumpRawBuf.slice(0);
+      actx.decodeAudioData(copy).then(d => { jumpBuffer = d; }).catch(() => {});
+    }
+    fetch('/audio/game/jump-mario.wav')
+      .then(r => r.arrayBuffer())
+      .then(buf => {
+        jumpRawBuf = buf;
+        ensureAudioCtx();
+        decodeJumpIfReady();
+      })
+      .catch(() => {});
+
+    // Pre-desbloquear AudioContext al primer toque/tecla en celular y PC
+    const unlockAudioCtxOnce = () => {
+      ensureAudioCtx();
+      if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+      decodeJumpIfReady();
+    };
+    window.addEventListener('pointerdown', unlockAudioCtxOnce, { passive: true, once: true });
+    window.addEventListener('keydown', unlockAudioCtxOnce, { passive: true, once: true });
+
     const sfxJump = () => {
       if (!sfxOn) return;
-      try {
-        const s = marioJumpWav.cloneNode(true);
-        s.volume = 0.65;
-        s.play().catch(() => {
-          playTone(220, 920, 0.15, 'square', 0.1);
-        });
-      } catch (_) {
-        playTone(220, 920, 0.15, 'square', 0.1);
+      ensureAudioCtx();
+      if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+      if (actx && jumpBuffer) {
+        try {
+          const src = actx.createBufferSource();
+          const gain = actx.createGain();
+          src.buffer = jumpBuffer;
+          gain.gain.value = 0.72;
+          src.connect(gain);
+          gain.connect(actx.destination);
+          src.start(0);
+          return;
+        } catch (_) {}
       }
+      playTone(220, 920, 0.14, 'square', 0.1);
     };
     const sfxDuck = () => playTone(220, 120, 0.08, 'triangle', 0.05);
     const sfxBless = () => { playTone(523, 784, 0.18, 'triangle', 0.1); setTimeout(() => playTone(659, 1046, 0.25, 'triangle', 0.1), 130); };

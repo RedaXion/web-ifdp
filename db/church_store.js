@@ -237,6 +237,18 @@ async function seedChurchModulesIfEmpty() {
       await pool.query("UPDATE users SET permiso_seguridad_lider = TRUE WHERE LOWER(nombre) LIKE '%jessica%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%' OR LOWER(nombre) LIKE '%danitza%'");
       await pool.query("UPDATE users SET permiso_danza_lider = TRUE, sexo = 'F' WHERE LOWER(nombre) LIKE '%cynthia%' OR LOWER(nombre) LIKE '%cinthia%' OR LOWER(nombre) LIKE '%danitza%' OR LOWER(nombre) LIKE '%yosselyn%' OR LOWER(nombre) LIKE '%jocelyn%'");
 
+      // Dar a Danitza acceso como líder en Corros IFDP (además de Danza Ruahj)
+      await pool.query("ALTER TABLE worship_rehearsals ADD COLUMN IF NOT EXISTS ministry_slug VARCHAR(40) DEFAULT 'adoracion'").catch(() => {});
+      const danitzaRes = await pool.query("SELECT id FROM users WHERE LOWER(nombre) LIKE '%danitza%'");
+      for (const dr of danitzaRes.rows) {
+        await pool.query(
+          `INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider)
+           VALUES ('mm_danitza_coros_' || $1, 'min_coros', $1, 'Líder Corros IFDP', TRUE)
+           ON CONFLICT (ministry_id, user_id) DO UPDATE SET es_lider = TRUE`,
+          [dr.id]
+        );
+      }
+
       // Seed Automations
       const aCnt = await pool.query('SELECT COUNT(*) FROM notification_automations');
       if (parseInt(aCnt.rows[0].count, 10) === 0) {
@@ -375,6 +387,7 @@ async function seedChurchModulesIfEmpty() {
       { id: 'mm_chris_disc', ministry_id: 'min_discipulado', user_id: 'u_admin_chris', funcion: 'Director Escuela de Discipulado', es_lider: true },
       { id: 'mm_chris_ador', ministry_id: 'min_adoracion', user_id: 'u_admin_chris', funcion: 'Director Área de Adoración', es_lider: true },
       { id: 'mm_danitza_danza', ministry_id: 'min_danza', user_id: 'u_danitza_demo', funcion: 'Líder Danza Ruaj', es_lider: true },
+      { id: 'mm_danitza_coros', ministry_id: 'min_coros', user_id: 'u_danitza_demo', funcion: 'Líder Corros IFDP', es_lider: true },
       { id: 'mm_danitza_fin', ministry_id: 'min_finanzas', user_id: 'u_danitza_demo', funcion: 'Tesorería / Finanzas', es_lider: true }
     );
   }
@@ -695,43 +708,90 @@ async function deleteHermano(id) {
 }
 
 // ==========================================================================
-// ENSAYOS SEMANALES DE ADORACIÓN (Puntos verdes motivacionales)
+// MIEMBROS ESTRICTOS POR MINISTERIO Y ENSAYOS SEMANALES SEPARADOS
 // ==========================================================================
-async function getWeeklyRehearsals(weekDate) {
-  const semanaInicio = getMondayISO(weekDate);
+const ALLOWED_REHEARSAL_SLUGS = ['adoracion', 'danza-ruaj', 'coros-ifdp'];
+
+function normRehearsalSlug(slug) {
+  const s = String(slug || '').trim().toLowerCase();
+  if (s === 'danza' || s === 'danza-ruaj' || s === 'danza-ruahj') return 'danza-ruaj';
+  if (s === 'coros' || s === 'corros' || s === 'coros-ifdp' || s === 'corros-ifdp') return 'coros-ifdp';
+  return 'adoracion';
+}
+
+async function getMinistryMembersBySlug(rawSlug) {
+  const slug = normRehearsalSlug(rawSlug);
   let users = [];
   let minMembers = [];
-  let rehearsals = [];
+  let directorIds = [];
 
   if (hasPostgres) {
-    const [uR, mmR, rhR] = await Promise.all([
+    const [uR, mmR, mR] = await Promise.all([
       pool.query('SELECT id, nombre, sexo, role, foto_url FROM users'),
-      pool.query("SELECT mm.user_id, m.slug FROM ministry_members mm JOIN ministries m ON m.id = mm.ministry_id WHERE m.slug IN ('adoracion','coros-ifdp')"),
-      pool.query('SELECT id, user_id, semana_inicio, fecha, nota, created_at FROM worship_rehearsals WHERE semana_inicio = $1 ORDER BY fecha DESC', [semanaInicio])
+      pool.query("SELECT mm.user_id, mm.funcion, mm.es_lider FROM ministry_members mm JOIN ministries m ON m.id = mm.ministry_id WHERE m.slug = $1", [slug]),
+      pool.query("SELECT director_user_id FROM ministries WHERE slug = $1 AND director_user_id IS NOT NULL", [slug])
     ]);
     users = uR.rows;
     minMembers = mmR.rows;
-    rehearsals = rhR.rows;
+    directorIds = mR.rows.map(r => r.director_user_id).filter(Boolean);
   } else {
     const db = loadLocal();
     users = db.users;
-    const adorIds = db.ministries.filter(m => ['adoracion', 'coros-ifdp'].includes(m.slug)).map(m => m.id);
-    minMembers = db.ministry_members.filter(mm => adorIds.includes(mm.ministry_id));
-    rehearsals = db.worship_rehearsals.filter(r => normDate(r.semana_inicio) === semanaInicio);
+    const min = db.ministries.find(m => m.slug === slug);
+    if (min) {
+      minMembers = db.ministry_members.filter(mm => mm.ministry_id === min.id);
+      if (min.director_user_id) directorIds = [min.director_user_id];
+    }
   }
 
-  const memberIds = new Set(minMembers.map(mm => mm.user_id));
-  users.forEach(u => { if (u.role === 'adoracion') memberIds.add(u.id); });
-  rehearsals.forEach(r => memberIds.add(r.user_id));
+  const allowedIds = new Set(minMembers.map(mm => mm.user_id));
+  directorIds.forEach(id => allowedIds.add(id));
+  const mmMap = new Map(minMembers.map(mm => [mm.user_id, mm]));
 
-  const team = users
-    .filter(u => memberIds.has(u.id))
+  return users
+    .filter(u => allowedIds.has(u.id))
+    .map(u => {
+      const mm = mmMap.get(u.id);
+      return {
+        id: u.id,
+        nombre: u.nombre,
+        sexo: inferSexo(u.nombre, u.sexo),
+        fotoUrl: u.foto_url || null,
+        funcion: mm ? (mm.funcion || '') : (directorIds.includes(u.id) ? 'Director / Líder' : ''),
+        esLider: Boolean((mm && mm.es_lider) || directorIds.includes(u.id))
+      };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+
+async function getWeeklyRehearsals(weekDate, rawSlug = 'adoracion') {
+  const semanaInicio = getMondayISO(weekDate);
+  const slug = normRehearsalSlug(rawSlug);
+  let teamMembers = [];
+  let rehearsals = [];
+
+  teamMembers = await getMinistryMembersBySlug(slug);
+  if (hasPostgres) {
+    const rhR = await pool.query(
+      "SELECT id, user_id, semana_inicio, fecha, nota, COALESCE(ministry_slug, 'adoracion') as ministry_slug, created_at FROM worship_rehearsals WHERE semana_inicio = $1 AND COALESCE(ministry_slug, 'adoracion') = $2 ORDER BY fecha DESC",
+      [semanaInicio, slug]
+    );
+    rehearsals = rhR.rows;
+  } else {
+    const db = loadLocal();
+    rehearsals = db.worship_rehearsals.filter(r => normDate(r.semana_inicio) === semanaInicio && (r.ministry_slug || 'adoracion') === slug);
+  }
+
+  const team = teamMembers
     .map(u => {
       const userLogs = rehearsals.filter(r => r.user_id === u.id).map(r => ({ id: r.id, fecha: normDate(r.fecha), nota: r.nota || '' }));
       return {
         userId: u.id,
         nombre: u.nombre,
-        fotoUrl: u.foto_url || null,
+        sexo: u.sexo,
+        fotoUrl: u.fotoUrl || null,
+        funcion: u.funcion || '',
+        esLider: u.esLider,
         ensayoCumplido: userLogs.length > 0,
         cantidad: userLogs.length,
         registros: userLogs
@@ -739,24 +799,25 @@ async function getWeeklyRehearsals(weekDate) {
     })
     .sort((a, b) => Number(b.ensayoCumplido) - Number(a.ensayoCumplido) || a.nombre.localeCompare(b.nombre));
 
-  return { semanaInicio, team };
+  return { semanaInicio, ministrySlug: slug, team };
 }
 
-async function logRehearsal(userId, fechaInput, nota) {
+async function logRehearsal(userId, fechaInput, nota, rawSlug = 'adoracion') {
   const fecha = fechaInput || new Date().toISOString().slice(0, 10);
   const semanaInicio = getMondayISO(fecha);
+  const ministrySlug = ALLOWED_REHEARSAL_SLUGS.includes(normRehearsalSlug(rawSlug)) ? normRehearsalSlug(rawSlug) : 'adoracion';
   const id = 'rh_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   if (hasPostgres) {
     await pool.query(
-      'INSERT INTO worship_rehearsals (id, user_id, semana_inicio, fecha, nota) VALUES ($1,$2,$3,$4,$5)',
-      [id, userId, semanaInicio, fecha, (nota || '').trim()]
+      'INSERT INTO worship_rehearsals (id, user_id, semana_inicio, fecha, nota, ministry_slug) VALUES ($1,$2,$3,$4,$5,$6)',
+      [id, userId, semanaInicio, fecha, (nota || '').trim(), ministrySlug]
     );
   } else {
     const db = loadLocal();
-    db.worship_rehearsals.push({ id, user_id: userId, semana_inicio: semanaInicio, fecha, nota: (nota || '').trim(), created_at: new Date().toISOString() });
+    db.worship_rehearsals.push({ id, user_id: userId, semana_inicio: semanaInicio, fecha, nota: (nota || '').trim(), ministry_slug: ministrySlug, created_at: new Date().toISOString() });
     saveLocal(db);
   }
-  return { id, userId, semanaInicio, fecha };
+  return { id, userId, semanaInicio, fecha, ministrySlug };
 }
 
 // ==========================================================================
@@ -1997,6 +2058,7 @@ module.exports = {
   updateMinistryPosition,
   addMinistryMember,
   removeMinistryMember,
+  getMinistryMembersBySlug,
   getMinistryMessages,
   addMinistryMessageReply,
   canSendToMinistry,

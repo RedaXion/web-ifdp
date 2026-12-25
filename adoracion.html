@@ -210,13 +210,20 @@
     .chat-msg small { color: var(--muted); font-size: 0.74rem; }
 
     @media (max-width: 820px) {
-      .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
       .brand { justify-content: center; }
       .brand img { height: 42px; }
       .nav-actions { justify-content: space-between; border-top: 1px solid var(--border); padding-top: 8px; width: 100%; }
-      .area-hero { padding: 22px 18px; }
-      .area-hero h1 { font-size: 1.4rem; }
-      .service-head { padding: 16px 16px; }
+      .container { width: 100%; padding: 16px 12px 54px 12px; }
+      .area-hero { padding: 18px 16px; border-radius: 18px; }
+      .area-hero h1 { font-size: 1.32rem; }
+      .tabs {
+        width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; border-radius: 14px;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn { flex: 0 0 auto; padding: 8px 13px; font-size: 0.8rem; }
+      .service-head { padding: 15px 14px; }
       .table-wrap { padding: 0 8px 12px 8px; }
       table { min-width: 490px; }
       th, td { padding: 6px 5px; font-size: 0.71rem; }
@@ -225,6 +232,7 @@
       .sec-yes, .sec-no, .tipo-pill { font-size: 0.62rem; padding: 2px 6px; }
       .group-label { margin: 14px 12px 8px 12px; }
       .login-shell { margin: 24px auto; padding: 28px 20px; }
+      .reh-grid { grid-template-columns: 1fr; }
       #welcomeName { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
     }
   </style>
@@ -395,12 +403,12 @@
     async function loadRehearsals() {
       const board = document.getElementById('rehearsalBoard');
       try {
-        const res = await fetch('/api/worship/rehearsals', { credentials: 'include' });
+        const res = await fetch('/api/worship/rehearsals?ministry=adoracion', { credentials: 'include' });
         const data = await res.json();
         document.getElementById('rehWeekLabel').textContent = `Semana del lunes ${data.semanaInicio}`;
         const team = data.team || [];
         if (!team.length) {
-          board.innerHTML = '<p style="color:var(--muted);">Aún no hay hermanos asignados al equipo de Adoración. Puedes registrar tu ensayo arriba.</p>';
+          board.innerHTML = '<p style="color:var(--muted);">Aún no hay hermanos asignados al equipo de Adoración en el Organigrama.</p>';
           return;
         }
         board.innerHTML = team.map(m => {
@@ -432,13 +440,14 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ fecha, nota })
+        body: JSON.stringify({ fecha, nota, ministry: 'adoracion' })
       });
       if (res.ok) {
         document.getElementById('rehNoteInput').value = '';
         await loadRehearsals();
       } else {
-        alert('No se pudo registrar el ensayo.');
+        const er = await res.json().catch(() => ({}));
+        alert(er.error || 'No se pudo registrar el ensayo.');
       }
     });
 

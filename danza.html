@@ -197,14 +197,52 @@
       border: 1px dashed var(--border); color: var(--muted);
     }
 
+    /* Ensayos de la Semana (Puntos verdes) */
+    .reh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+    .reh-card {
+      background: #FFF; border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 15px;
+      display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm);
+    }
+    .reh-card.done { border-color: #86EFAC; background: #F0FDF4; }
+    .reh-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border); background: #F8FAFC; flex-shrink: 0; }
+    .reh-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: #CBD5E1; box-shadow: 0 0 0 3px #F1F5F9; }
+    .reh-dot.green { background: #16A34A; box-shadow: 0 0 0 4px #DCFCE7; }
+    .danza-form-grid { display: grid; grid-template-columns: 1fr 1.25fr 1.35fr; gap: 14px; margin-bottom: 16px; }
+    .turno-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .turno-chip button {
+      border: none; background: transparent; color: inherit; font-weight: 900; cursor: pointer; font-size: 0.92rem; line-height: 1; padding: 0 1px;
+    }
+    .area-switch {
+      display: inline-flex; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px; border-radius: 999px; gap: 4px;
+    }
+    .area-switch button {
+      border: none; background: transparent; color: rgba(255,255,255,0.88);
+      padding: 6px 13px; border-radius: 999px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .area-switch button.active { background: #FFFFFF; color: var(--navy); }
+
     @media (max-width: 820px) {
-      .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .topbar-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
       .brand { justify-content: center; }
       .brand img { height: 42px; }
       .nav-actions { justify-content: center; border-top: 1px solid var(--border); padding-top: 8px; width: 100%; }
-      .area-hero { padding: 20px 18px; }
-      .area-hero h1 { font-size: 1.38rem; }
-      .service-head { padding: 16px; }
+      .container { width: 100%; padding: 16px 12px 54px 12px; }
+      .area-hero { padding: 18px 16px; border-radius: 18px; }
+      .area-hero h1 { font-size: 1.32rem; }
+      .mode-bar { gap: 10px; }
+      .tabs {
+        width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; border-radius: 14px;
+      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn { flex: 0 0 auto; padding: 8px 13px; font-size: 0.8rem; }
+      .danza-form-grid { grid-template-columns: 1fr; }
+      .service-head { padding: 15px 14px; }
       .table-wrap { padding: 0 8px 12px 8px; }
       table { min-width: 470px; }
       th, td { padding: 6px 5px; font-size: 0.71rem; }
@@ -213,6 +251,7 @@
       .group-label { margin: 14px 12px 8px 12px; }
       .dance-note-box { margin: 12px 12px 0 12px; }
       .login-shell { margin: 24px auto; padding: 28px 20px; }
+      .reh-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -274,7 +313,8 @@
         <div class="tabs">
           <button class="tab-btn active" id="tabSemanal" onclick="setMode('semanal')"><i class="ri-calendar-event-line"></i> Semanal</button>
           <button class="tab-btn" id="tabMensual" onclick="setMode('mensual')"><i class="ri-calendar-2-line"></i> Mensual</button>
-          <button class="tab-btn" id="tabChat" onclick="setMode('chat')"><i class="ri-megaphone-line"></i> Avisos de Líderes</button>
+          <button class="tab-btn" id="tabEnsayos" onclick="setMode('ensayos')"><i class="ri-checkbox-circle-line"></i> Ensayos</button>
+          <button class="tab-btn" id="tabChat" onclick="setMode('chat')"><i class="ri-megaphone-line"></i> Avisos</button>
           <button class="tab-btn" id="tabGestion" style="display:none;" onclick="setMode('gestion')"><i class="ri-edit-box-line"></i> Gestión Danza Ruahj</button>
         </div>
         <div class="month-picker" id="monthPickerBox" style="display:none;">
@@ -285,6 +325,23 @@
 
       <div id="semanalPanel"></div>
       <div id="mensualPanel" style="display:none;"></div>
+      <div id="ensayosPanel" style="display:none;">
+        <div class="service-card" style="padding:20px 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+            <div>
+              <h2 id="rehTitle" style="font-size:1.25rem; font-weight:800; color:var(--navy);">Ensayos de la Semana</h2>
+              <p id="rehSub" style="font-size:0.86rem; color:var(--muted);">Solo aparecen las/los integrantes de este ministerio. Meta: mínimo <strong>1 ensayo por semana</strong>.</p>
+              <div id="rehWeekLabel" style="font-size:0.8rem; font-weight:700; color:var(--accent-ink); margin-top:4px;"></div>
+            </div>
+            <form id="danceRehearsalForm" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="date" id="danceRehDateInput" required class="edit-input">
+              <input type="text" id="danceRehNoteInput" placeholder="Nota opcional (ej: Ensayo coreografía)" class="edit-input" style="min-width:190px;">
+              <button type="submit" class="btn btn-accent"><i class="ri-check-double-line"></i> Registrar ensayo</button>
+            </form>
+          </div>
+          <div id="danceRehearsalBoard" class="reh-grid"><p style="color:var(--muted);">Cargando ensayos...</p></div>
+        </div>
+      </div>
       <div id="chatPanel" style="display:none;">
         <div class="chat-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -310,6 +367,7 @@
   <script>
     let currentUser = null;
     let allServices = [];
+    let danzaMembers = [];
     let currentMode = 'semanal';
     let ministrySlug = 'danza-ruaj';
     let canManageDance = false;
@@ -324,32 +382,51 @@
       return new Date(y, m - 1, d).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
-    function applyGenderTheme(user) {
-      const isMale = user.sexo === 'M';
-      document.body.classList.toggle('theme-coros', isMale);
-      document.body.classList.toggle('theme-ruaj', !isMale);
+    function applyMinistryTheme(slug) {
+      const isCorros = slug === 'coros-ifdp';
+      ministrySlug = isCorros ? 'coros-ifdp' : 'danza-ruaj';
+      document.body.classList.toggle('theme-coros', isCorros);
+      document.body.classList.toggle('theme-ruaj', !isCorros);
 
-      if (isMale) {
-        ministrySlug = 'coros-ifdp';
+      if (isCorros) {
         document.title = 'Corros IFDP | Iglesia Familias de Paz';
         document.getElementById('brandAreaTitle').textContent = 'Corros IFDP';
         document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Corros';
         document.getElementById('heroPill').innerHTML = '<i class="ri-team-fill"></i> Corros IFDP';
         document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Corros IFDP';
-        document.getElementById('heroSubtitle').innerHTML = 'Revisa las listas de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo de cada canción y los avisos de liderazgo.';
+        document.getElementById('heroSubtitle').innerHTML = 'Revisa las listas de <strong>Domingo</strong> y <strong>Miércoles</strong>, el modo de cada canción, ensayos y avisos de liderazgo.';
         document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Corros IFDP';
+        document.getElementById('rehTitle').textContent = 'Ensayos de la Semana · Corros IFDP';
+        document.getElementById('rehSub').innerHTML = 'Solo aparecen los hermanos asignados a <strong>Corros IFDP</strong>. Meta: mínimo <strong>1 ensayo por semana</strong>.';
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1E3A8A');
       } else {
-        ministrySlug = 'danza-ruaj';
         document.title = 'Danza Ruahj | Iglesia Familias de Paz';
         document.getElementById('brandAreaTitle').textContent = 'Danza Ruahj';
         document.getElementById('brandAreaSub').textContent = 'Iglesia Familias de Paz · Danza y Corros';
         document.getElementById('heroPill').innerHTML = '<i class="ri-sparkling-2-fill"></i> Danza Ruahj';
         document.getElementById('heroTitle').textContent = 'Programación de Alabanzas · Danza Ruahj';
-        document.getElementById('heroSubtitle').innerHTML = 'Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, si es <strong>Libre</strong> o con <strong>Coreografía</strong>, y tus links de práctica.';
+        document.getElementById('heroSubtitle').innerHTML = 'Revisa las canciones de <strong>Domingo</strong> y <strong>Miércoles</strong>, si es <strong>Libre</strong> o con <strong>Coreografía</strong>, ensayos y tus links de práctica.';
         document.getElementById('chatTitle').textContent = 'Avisos de Líderes · Danza Ruahj';
+        document.getElementById('rehTitle').textContent = 'Ensayos de la Semana · Danza Ruahj';
+        document.getElementById('rehSub').innerHTML = 'Solo aparecen las hermanas asignadas a <strong>Danza Ruahj</strong>. Meta: mínimo <strong>1 ensayo por semana</strong>.';
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#831843');
       }
+      const btnD = document.getElementById('switchBtnDanza');
+      const btnC = document.getElementById('switchBtnCorros');
+      if (btnD) btnD.classList.toggle('active', !isCorros);
+      if (btnC) btnC.classList.toggle('active', isCorros);
+    }
+
+    function applyGenderTheme(user) {
+      applyMinistryTheme(user.sexo === 'M' ? 'coros-ifdp' : 'danza-ruaj');
+    }
+
+    function switchLeaderArea(slug) {
+      applyMinistryTheme(slug);
+      if (currentMode === 'ensayos') loadDanceRehearsals();
+      else if (currentMode === 'chat') loadChat();
+      else if (currentMode === 'gestion') renderGestionPanel();
+      else renderView();
     }
 
     function setDefaultMonth() {
@@ -359,17 +436,69 @@
 
     function setMode(mode) {
       currentMode = mode;
-      ['Semanal','Mensual','Chat','Gestion'].forEach(k => {
+      ['Semanal','Mensual','Ensayos','Chat','Gestion'].forEach(k => {
         const btn = document.getElementById('tab' + k);
         const panel = document.getElementById(k.toLowerCase() + 'Panel');
         if (btn) btn.classList.toggle('active', mode === k.toLowerCase());
         if (panel) panel.style.display = mode === k.toLowerCase() ? 'block' : 'none';
       });
       document.getElementById('monthPickerBox').style.display = mode === 'mensual' ? 'inline-flex' : 'none';
-      if (mode === 'chat') loadChat();
+      if (mode === 'ensayos') loadDanceRehearsals();
+      else if (mode === 'chat') loadChat();
       else if (mode === 'gestion') renderGestionPanel();
       else renderView();
     }
+
+    async function loadDanceRehearsals() {
+      const board = document.getElementById('danceRehearsalBoard');
+      try {
+        const res = await fetch(`/api/worship/rehearsals?ministry=${encodeURIComponent(ministrySlug)}`, { credentials: 'include' });
+        const data = await res.json();
+        document.getElementById('rehWeekLabel').textContent = `Semana del lunes ${data.semanaInicio}`;
+        const team = data.team || [];
+        if (!team.length) {
+          board.innerHTML = `<p style="color:var(--muted);">Aún no hay integrantes asignados a ${ministrySlug === 'coros-ifdp' ? 'Corros IFDP' : 'Danza Ruahj'} en el Organigrama.</p>`;
+          return;
+        }
+        board.innerHTML = team.map(m => {
+          const av = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
+          const lastFecha = m.registros && m.registros.length ? m.registros[0].fecha : '';
+          return `
+            <div class="reh-card ${m.ensayoCumplido ? 'done' : ''}">
+              <img src="${esc(av)}" class="reh-avatar" alt="${esc(m.nombre)}">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:800; font-size:0.9rem; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(m.nombre)}</div>
+                <div style="font-size:0.75rem; color:${m.ensayoCumplido ? '#166534' : '#64748B'}; font-weight:600;">
+                  ${m.ensayoCumplido ? `Ensayó (${m.cantidad}x · ${esc(lastFecha)})` : 'Pendiente esta semana'}
+                </div>
+              </div>
+              <span class="reh-dot ${m.ensayoCumplido ? 'green' : ''}" title="${m.ensayoCumplido ? 'Ensayo cumplido' : 'Pendiente'}"></span>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        board.innerHTML = '<p style="color:#DC2626;">Error al cargar el tablero de ensayos.</p>';
+      }
+    }
+
+    document.getElementById('danceRehearsalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fecha = document.getElementById('danceRehDateInput').value;
+      const nota = document.getElementById('danceRehNoteInput').value.trim();
+      const res = await fetch('/api/worship/rehearsals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ fecha, nota, ministry: ministrySlug })
+      });
+      if (res.ok) {
+        document.getElementById('danceRehNoteInput').value = '';
+        await loadDanceRehearsals();
+      } else {
+        const er = await res.json().catch(() => ({}));
+        alert(er.error || 'No se pudo registrar el ensayo.');
+      }
+    });
 
     function buildSongsTable(items) {
       if (!items || !items.length) return '';
@@ -448,6 +577,38 @@
       }
     }
 
+    // ---- SELECTOR DESPLEGABLE DE INTEGRANTES DE DANZA RUAHJ ----
+    function getTurnoNames(svId) {
+      const inp = document.getElementById('lgTurno_' + svId);
+      return inp ? inp.value.split(',').map(x => x.trim()).filter(Boolean) : [];
+    }
+    function renderTurnoChips(svId) {
+      const box = document.getElementById('lgTurnoChips_' + svId);
+      if (!box) return;
+      const names = getTurnoNames(svId);
+      box.innerHTML = names.length
+        ? names.map(nm => `<span class="turno-chip">${esc(nm)} <button type="button" title="Quitar" onclick="removeDanzaTurnoMember('${svId}','${esc(nm).replace(/'/g,"\\'")}')">×</button></span>`).join('')
+        : '<span style="font-size:0.75rem; color:var(--muted);">Ninguna integrante seleccionada todavía.</span>';
+    }
+    function addDanzaTurnoMember(svId) {
+      const sel = document.getElementById('lgTurnoSel_' + svId);
+      const inp = document.getElementById('lgTurno_' + svId);
+      if (!sel || !inp || !sel.value) return;
+      const names = getTurnoNames(svId);
+      if (!names.some(n => n.toLowerCase() === sel.value.toLowerCase())) {
+        names.push(sel.value);
+        inp.value = names.join(', ');
+        renderTurnoChips(svId);
+      }
+      sel.value = '';
+    }
+    function removeDanzaTurnoMember(svId, name) {
+      const inp = document.getElementById('lgTurno_' + svId);
+      if (!inp) return;
+      inp.value = getTurnoNames(svId).filter(n => n.toLowerCase() !== String(name).toLowerCase()).join(', ');
+      renderTurnoChips(svId);
+    }
+
     // ---- PANEL DE GESTIÓN EXCLUSIVO LÍDERES DANZA RUAJ ----
     function renderGestionPanel() {
       const box = document.getElementById('gestionPanel');
@@ -456,6 +617,7 @@
         box.innerHTML = `<div class="empty-state">No hay fechas de reunión creadas todavía.</div>`;
         return;
       }
+      const memberOpts = danzaMembers.map(m => `<option value="${esc(m.nombre)}">${esc(m.nombre)}</option>`).join('');
       box.innerHTML = `
         <div style="background:var(--accent-soft); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; font-size:0.86rem; color:var(--navy);">
           <strong><i class="ri-shield-check-line"></i> Panel de Líder Danza Ruahj:</strong> Tus cambios de <em>modalidad (Libre / Coreografía)</em>, <em>indicación</em> y <em>link de coreografía</em> se guardan aparte y <strong>no sobrescriben</strong> los links de YouTube del Área de Adoración.
@@ -470,7 +632,7 @@
               <button type="button" class="btn btn-ghost" style="background:rgba(255,255,255,0.18); color:#FFF; border-color:rgba(255,255,255,0.4);" onclick="saveLeaderService('${sv.id}')"><i class="ri-save-line"></i> Guardar Turno y Vestuario</button>
             </div>
             <div style="padding:16px 20px;">
-              <div style="display:grid; grid-template-columns:1fr 1fr 1.6fr; gap:12px; margin-bottom:16px;">
+              <div class="danza-form-grid">
                 <div>
                   <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Color Semanal (afecta a TODOS los ministerios)</label>
                   <div style="display:flex; gap:6px; align-items:center;">
@@ -482,8 +644,16 @@
                   </div>
                 </div>
                 <div>
-                  <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno de Danza</label>
-                  <input class="edit-input" style="width:100%;" id="lgTurno_${sv.id}" value="${esc(sv.turnoDanza || '')}" placeholder="Ej: Cynthia Valdenegro, Danitza Valdenegro">
+                  <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Turno de Danza Ruahj</label>
+                  <input type="hidden" id="lgTurno_${sv.id}" value="${esc(sv.turnoDanza || '')}">
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <select class="edit-select" id="lgTurnoSel_${sv.id}" style="flex:1; min-width:0;" onchange="if(this.value) addDanzaTurnoMember('${sv.id}')">
+                      <option value="">${danzaMembers.length ? '— Seleccionar integrante de Danza —' : 'No hay integrantes en Danza Ruahj'}</option>
+                      ${memberOpts}
+                    </select>
+                    <button type="button" class="btn btn-accent" style="padding:7px 11px;" onclick="addDanzaTurnoMember('${sv.id}')" title="Agregar">+</button>
+                  </div>
+                  <div id="lgTurnoChips_${sv.id}" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;"></div>
                 </div>
                 <div>
                   <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Vestuario / Implementos / Indicaciones</label>
@@ -517,6 +687,7 @@
           </article>
         `).join('')}
       `;
+      allServices.forEach(sv => renderTurnoChips(sv.id));
     }
 
     async function saveLeaderService(svId) {
@@ -617,8 +788,11 @@
     }
 
     async function loadData() {
-      const res = await fetch('/api/worship/programacion', { credentials: 'include' });
+      const reqs = [fetch('/api/worship/programacion', { credentials: 'include' })];
+      if (canManageDance) reqs.push(fetch('/api/danza/members', { credentials: 'include' }));
+      const [res, memRes] = await Promise.all(reqs);
       if (res.ok) allServices = (await res.json()).services || [];
+      if (memRes && memRes.ok) danzaMembers = (await memRes.json()).members || [];
       if (currentMode === 'gestion') renderGestionPanel();
       else renderView();
     }
@@ -638,6 +812,7 @@
       document.getElementById('appView').style.display = 'block';
       document.getElementById('userHeaderActions').style.display = 'flex';
       document.getElementById('welcomeName').textContent = user.nombre;
+      document.getElementById('danceRehDateInput').value = new Date().toISOString().slice(0, 10);
 
       applyGenderTheme(user);
 
@@ -646,6 +821,13 @@
 
       const rightBox = document.getElementById('heroRightActions');
       rightBox.innerHTML = '';
+      if (canManageDance) {
+        rightBox.innerHTML += `
+          <div class="area-switch" title="Cambiar entre Danza Ruahj y Corros IFDP">
+            <button type="button" id="switchBtnDanza" class="${ministrySlug === 'danza-ruaj' ? 'active' : ''}" onclick="switchLeaderArea('danza-ruaj')">Danza Ruahj</button>
+            <button type="button" id="switchBtnCorros" class="${ministrySlug === 'coros-ifdp' ? 'active' : ''}" onclick="switchLeaderArea('coros-ifdp')">Corros IFDP</button>
+          </div>`;
+      }
       if (user.role === 'admin' || user.isSuperAdmin || user.permisoFinanzas) {
         rightBox.innerHTML += `<a href="/admin" class="btn btn-ghost" style="background:rgba(255,255,255,0.16); color:#FFF; border-color:rgba(255,255,255,0.4);"><i class="ri-dashboard-line"></i> Dashboard General</a>`;
       }

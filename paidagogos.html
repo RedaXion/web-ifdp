@@ -136,12 +136,17 @@
     th { background: #F8FAFC; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
 
     @media (max-width: 900px) {
-      .portal-header-flex { flex-direction: column; gap: 12px; text-align: center; }
-      .header-right-actions { flex-wrap: wrap; justify-content: center; }
-      .paida-dashboard-grid { grid-template-columns: 1fr; gap: 20px; }
-      .auth-card { margin: 32px auto; padding: 26px 20px; }
-      th, td { padding: 10px 12px; font-size: 0.84rem; }
-      .table-container { overflow-x: auto; }
+      .portal-header .container, main.container { width: 100%; padding-left: 12px; padding-right: 12px; }
+      .portal-header-flex { flex-direction: column; gap: 10px; text-align: center; }
+      .brand-paida img { height: 44px; }
+      .header-right-actions { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .paida-hero { padding: 18px 16px; border-radius: 18px; }
+      .paida-hero h2 { font-size: 1.3rem; }
+      .panel-box { padding: 16px 14px; border-radius: 16px; }
+      .paida-dashboard-grid { grid-template-columns: 1fr; gap: 16px; }
+      .auth-card { margin: 28px auto; padding: 26px 18px; }
+      th, td { padding: 9px 10px; font-size: 0.8rem; }
+      .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     }
   </style>
 </head>

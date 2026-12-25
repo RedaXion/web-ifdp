@@ -1679,12 +1679,23 @@ app.put('/api/danza/items/:itemId', authDanzaLeader, async (req, res) => {
   }
 });
 
+// Lista estricta de integrantes de Danza Ruahj para selectores de turno
+app.get('/api/danza/members', authDanzaLeader, async (req, res) => {
+  try {
+    const members = await churchStore.getMinistryMembersBySlug('danza-ruaj');
+    res.json({ members });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar integrantes de Danza Ruahj' });
+  }
+});
+
 // --------------------------------------------------------------------------
-// RUTAS API - ENSAYOS SEMANALES DE ADORACIÓN (Puntos verdes)
+// RUTAS API - ENSAYOS SEMANALES SEPARADOS (Adoración / Danza Ruahj / Corros IFDP)
 // --------------------------------------------------------------------------
 app.get('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res) => {
   try {
-    const data = await churchStore.getWeeklyRehearsals(req.query.weekDate);
+    const data = await churchStore.getWeeklyRehearsals(req.query.weekDate, req.query.ministry || 'adoracion');
     res.json(data);
   } catch (err) {
     console.error(err);
@@ -1694,7 +1705,16 @@ app.get('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res) 
 
 app.post('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res) => {
   try {
-    const rec = await churchStore.logRehearsal(req.session.user.id, req.body.fecha, req.body.nota);
+    const ministry = req.body.ministry || 'adoracion';
+    const members = await churchStore.getMinistryMembersBySlug(ministry);
+    const u = req.session.user;
+    const isAdminOrSuper = u.role === 'admin' || (u.email || '').toLowerCase() === SUPERADMIN_EMAIL;
+    const isLeader = (ministry === 'adoracion' && u.permisoAdoracionLider) || ((ministry === 'danza-ruaj' || ministry === 'coros-ifdp') && u.permisoDanzaLider);
+    const isMember = members.some(m => m.id === u.id);
+    if (!isAdminOrSuper && !isLeader && !isMember) {
+      return res.status(403).json({ error: 'Solo los integrantes de este ministerio pueden registrar ensayo aquí.' });
+    }
+    const rec = await churchStore.logRehearsal(u.id, req.body.fecha, req.body.nota, ministry);
     res.json({ success: true, rehearsal: rec });
   } catch (err) {
     console.error(err);
