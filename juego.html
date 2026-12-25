@@ -69,20 +69,19 @@
       image-rendering: pixelated; touch-action: none; cursor: pointer;
     }
 
-    /* Pastor pop-up en la esquina superior derecha del juego */
+    /* Barra dedicada del Pastor arriba del canvas (NUNCA se superpone al juego ni al "Te bendigo!") */
     #pastorPopup {
-      position: absolute; top: 10px; right: 10px; z-index: 15;
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(15,23,42,0.92); border: 2px solid #FCD34D;
-      border-radius: 14px; padding: 6px 10px; max-width: 260px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-      transform: translateX(130%); opacity: 0;
-      transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), opacity 0.25s;
-      pointer-events: none;
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(30,41,59,0.96));
+      border: 2px solid #FCD34D; border-radius: 14px;
+      padding: 6px 12px; margin-bottom: 8px; min-height: 48px;
+      opacity: 0.45; transition: opacity 0.25s, transform 0.25s, box-shadow 0.25s;
     }
-    #pastorPopup.show { transform: translateX(0); opacity: 1; }
-    #pastorPopup img { width: 44px; height: 44px; image-rendering: pixelated; flex-shrink: 0; }
-    #pastorPopupText { font-size: 0.72rem; font-weight: 800; color: #FEF3C7; line-height: 1.25; }
+    #pastorPopup.show {
+      opacity: 1; box-shadow: 0 0 18px rgba(252,211,77,0.35);
+    }
+    #pastorPopup img { width: 38px; height: 38px; image-rendering: pixelated; flex-shrink: 0; border-radius: 8px; background: rgba(255,255,255,0.08); }
+    #pastorPopupText { font-size: 0.8rem; font-weight: 800; color: #FEF3C7; line-height: 1.25; }
 
     .music-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
@@ -99,14 +98,20 @@
       display: none; gap: 10px; margin-top: 10px;
     }
     .mob-btn {
-      flex: 1; padding: 14px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.2);
-      font-family: inherit; font-size: 0.92rem; font-weight: 800; color: #FFF; cursor: pointer;
+      flex: 1; padding: 16px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.25);
+      font-family: inherit; font-size: 1rem; font-weight: 800; color: #FFF; cursor: pointer;
+      touch-action: manipulation;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 760px) {
+      body { padding: 8px 8px 34px; }
+      .card { padding: 10px; border-radius: 18px; }
+      .hud { font-size: 0.76rem; gap: 5px; margin-bottom: 6px; }
+      .pill { padding: 3px 8px; font-size: 0.72rem; }
       .mob-controls { display: flex; }
-      #pastorPopup { max-width: 195px; padding: 5px 8px; }
-      #pastorPopup img { width: 34px; height: 34px; }
-      #pastorPopupText { font-size: 0.64rem; }
+      #pastorPopup { min-height: 44px; padding: 5px 10px; margin-bottom: 6px; }
+      #pastorPopup img { width: 32px; height: 32px; }
+      #pastorPopupText { font-size: 0.72rem; }
+      canvas { max-height: 62vh; width: 100%; height: auto; object-fit: contain; margin: 0 auto; }
     }
     .lb-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -145,12 +150,13 @@
       <span id="playerLabel" style="font-size:0.78rem; color:#CBD5E1;">Cargando...</span>
     </div>
 
+    <div id="pastorPopup">
+      <img src="/images/game/pastor-pixel.png" alt="Pastor Christopher">
+      <div id="pastorPopupText">Pastor Christopher: ¡Listo para correr la carrera de la fe!</div>
+    </div>
+
     <div class="stage-wrap">
       <canvas id="game" width="840" height="300"></canvas>
-      <div id="pastorPopup">
-        <img src="/images/game/pastor-pixel.png" alt="Pastor Christopher">
-        <div id="pastorPopupText">¡Sigue adelante!</div>
-      </div>
     </div>
 
     <div class="mob-controls">
@@ -378,20 +384,27 @@
 
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
+    const isPortraitMobile = window.innerWidth <= 760;
+    if (isPortraitMobile) {
+      canvas.width = 420;
+      canvas.height = 560;
+    }
     const W = canvas.width, H = canvas.height;
-    const GROUND = 248;
+    const GROUND = isPortraitMobile ? 485 : 248;
 
     let currentUser = null;
     let bestLocal = Number(localStorage.getItem('ifdp_carrera_best') || '0');
     document.getElementById('bestEl').textContent = bestLocal;
 
-    let player = { x: 96, y: GROUND - 50, w: 34, h: 50, vy: 0, grounded: true, ducking: false, scared: 0 };
+    let player = { x: isPortraitMobile ? 58 : 96, y: GROUND - 50, w: 34, h: 50, vy: 0, grounded: true, ducking: false, scared: 0 };
     let obstacles = [];
     let particles = [];
     let sweatDrops = [];
     let oilDrops = [];
-    let stars = Array.from({ length: 38 }, () => ({ x: Math.random() * W, y: Math.random() * 140, s: Math.random() > 0.7 ? 3 : 2 }));
-    let clouds = [{ x: 140, y: 48, w: 68 }, { x: 420, y: 74, w: 86 }, { x: 690, y: 42, w: 72 }];
+    let stars = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 110), s: Math.random() > 0.7 ? 3 : 2 }));
+    let clouds = isPortraitMobile
+      ? [{ x: 60, y: 80, w: 68 }, { x: 240, y: 140, w: 82 }, { x: 350, y: 60, w: 62 }]
+      : [{ x: 140, y: 48, w: 68 }, { x: 420, y: 74, w: 86 }, { x: 690, y: 42, w: 72 }];
     let sceneryOffset = 0;
 
     let score = 0, level = 1, speed = 4.3, running = false, gameOver = false, frame = 0, spawnTimer = 95;
@@ -755,19 +768,21 @@
         ctx.drawImage(pastorImg, x + 4, y - 8 + pBob, 44, 42);
       }
 
-      // Brazo + botellita de aceite dorado + globo "¡Te bendigo!"
+      // Brazo + botellita de aceite dorado + globo "¡Te bendigo!" (espaciado sin superponer)
       if (pastorEvent.phase === 'pour') {
         ctx.fillStyle = '#0F172A'; ctx.fillRect(x - 4, y + 30 + pBob, 14, 7);
         ctx.fillStyle = '#FCD34D'; ctx.fillRect(x - 14, y + 25 + pBob, 12, 11);
         ctx.fillStyle = '#92400E'; ctx.fillRect(x - 16, y + 28 + pBob, 4, 4);
+        const bx = Math.max(8, Math.min(W - 114, x - 24));
+        const by = Math.max(58, y - 48);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(x - 20, y - 36, 98, 24);
+        ctx.fillRect(bx, by, 106, 26);
         ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
-        ctx.strokeRect(x - 20, y - 36, 98, 24);
+        ctx.strokeRect(bx, by, 106, 26);
         ctx.fillStyle = '#0F172A';
-        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('¡Te bendigo!', x + 29, y - 20);
+        ctx.fillText('¡Te bendigo!', bx + 53, by + 17);
       }
     }
 
@@ -1059,15 +1074,15 @@
         ctx.fillStyle = 'rgba(15,23,42,0.74)';
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#FCD34D';
-        ctx.font = '800 22px "Press Start 2P", monospace';
+        ctx.font = isPortraitMobile ? '800 15px "Press Start 2P", monospace' : '800 22px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(gameOver ? '¡FIN DE LA CARRERA!' : 'LA CARRERA DE LA FE', W / 2, 128);
+        ctx.fillText(gameOver ? '¡FIN DE LA CARRERA!' : 'CARRERA DE LA FE', W / 2, isPortraitMobile ? H * 0.42 : 128);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(gameOver ? `Puntaje final: ${Math.floor(score)} pts · Nivel ${level}` : 'Salta obstáculos, agáchate ante las aves y recibe la bendición', W / 2, 162);
+        ctx.font = isPortraitMobile ? '700 13px "Plus Jakarta Sans", sans-serif' : '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(gameOver ? `Puntaje: ${Math.floor(score)} pts · Nivel ${level}` : 'Salta, agáchate y recibe la bendición', W / 2, isPortraitMobile ? H * 0.49 : 162);
         ctx.fillStyle = '#38BDF8';
-        ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Toca o presiona Espacio para comenzar', W / 2, 192);
+        ctx.font = isPortraitMobile ? '800 13px "Plus Jakarta Sans", sans-serif' : '800 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(isPortraitMobile ? 'Toca para comenzar' : 'Toca o presiona Espacio para comenzar', W / 2, isPortraitMobile ? H * 0.56 : 192);
       }
 
       requestAnimationFrame(loop);

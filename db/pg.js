@@ -557,6 +557,52 @@ async function initDB() {
         created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS cafeteria_products (
+        id VARCHAR(60) PRIMARY KEY,
+        nombre VARCHAR(120) UNIQUE NOT NULL,
+        categoria VARCHAR(60) DEFAULT 'Otros',
+        precio_compra INTEGER DEFAULT 0,
+        precio_venta INTEGER DEFAULT 0,
+        proveedor VARCHAR(80) DEFAULT '',
+        activo BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS cafeteria_sales (
+        id VARCHAR(60) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        producto VARCHAR(120) NOT NULL,
+        cantidad INTEGER NOT NULL DEFAULT 1,
+        valor_unitario INTEGER NOT NULL DEFAULT 0,
+        valor_total INTEGER NOT NULL DEFAULT 0,
+        medio_pago VARCHAR(40) DEFAULT 'EFECTIVO',
+        notas TEXT DEFAULT '',
+        created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS cafeteria_purchases (
+        id VARCHAR(60) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        producto VARCHAR(120) NOT NULL,
+        cantidad_packs INTEGER NOT NULL DEFAULT 1,
+        cantidad_por_pack INTEGER NOT NULL DEFAULT 1,
+        valor_pack INTEGER NOT NULL DEFAULT 0,
+        monto_total INTEGER NOT NULL DEFAULT 0,
+        cantidad_producto INTEGER NOT NULL DEFAULT 0,
+        numero_boleta VARCHAR(80) DEFAULT '',
+        medio_pago VARCHAR(40) DEFAULT 'EFECTIVO',
+        created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS cafeteria_extras (
+        id VARCHAR(60) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        tipo VARCHAR(20) NOT NULL,
+        concepto VARCHAR(180) NOT NULL,
+        monto INTEGER NOT NULL DEFAULT 0,
+        linked_finance_tx_id VARCHAR(60),
+        created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
 
       
       await pool.query(`CREATE TABLE IF NOT EXISTS ministries (

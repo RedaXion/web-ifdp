@@ -19,6 +19,7 @@ function loadLocal() {
   const db = JSON.parse(fs.readFileSync(localDbPath, 'utf8'));
   const arrs = [
     'users', 'worship_rehearsals', 'finance_projects', 'finance_transactions',
+    'cafeteria_products', 'cafeteria_sales', 'cafeteria_purchases', 'cafeteria_extras',
     'ministries', 'ministry_members', 'ministry_messages',
     'notifications_config', 'push_subscriptions', 'notification_logs',
     'counseling_requests', 'leader_notes', 'discipulado_promotions_log',
@@ -121,6 +122,44 @@ const DEFAULT_AUTOMATIONS = [
   { id: 'auto_reun_dom2h', nombre: 'Reunión General — 2 hrs antes (Domingo)', titulo: '⏰ ¡En 2 horas tenemos reunión de Domingo!', mensaje: 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Hoy domingo a las 10:00 AM tenemos Reunión General. Te esperamos.', url: '/', target_scope: 'all', frecuencia: 'semanal', dia_semana: 'Sun', hora: 8, minuto: 0, activa: true }
 ];
 
+function normDonorStr(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const DONOR_ALIASES = {
+  'christopher rodriguez': 'christopher rodriguez valdenegro',
+  'christopher rodriguez v.': 'christopher rodriguez valdenegro',
+  'christopher rodriguez v': 'christopher rodriguez valdenegro',
+  'isabella cisterna': 'isabella cisternas',
+  'emilia salinas': 'maria emilia salinas',
+  'maria eugenia': 'maria eugenia lobos',
+  'miguel rodriguez v.': 'miguel rodriguez',
+  'miguel rodriguez v': 'miguel rodriguez',
+  'carlos rojas': 'carlos rojas y familia',
+  'karen y enzon': 'karen y enzo'
+};
+
+function canonicalizeDonor(rawName) {
+  const n = normDonorStr(rawName);
+  return DONOR_ALIASES[n] || n;
+}
+
+function resolveDonorUserId(rawName, usersList) {
+  const canon = canonicalizeDonor(rawName);
+  if (!canon) return null;
+  const normUsers = usersList.map(u => ({ id: u.id, norm: normDonorStr(u.nombre) }));
+  const exact = normUsers.find(u => u.norm === canon);
+  if (exact) return exact.id;
+  // Unificación segura solo si existe una única coincidencia por prefijo de nombre completo
+  const pref = normUsers.filter(u => u.norm.startsWith(canon + ' ') || (canon.includes(' ') && u.norm.includes(canon)));
+  if (pref.length === 1) return pref[0].id;
+  return null;
+}
+
 async function seedChurchModulesIfEmpty() {
   const chrisHash = '$2a$10$2DXYvFZJroFsUFLBWpqy8e9IH4b54Mhu3esyo0zaEJslKYbBq1Vni'; // "100501"
   if (hasPostgres) {
@@ -142,16 +181,13 @@ async function seedChurchModulesIfEmpty() {
 
       // Importación única (idempotente) del Excel FINANZAS IFDP 2026 (728 movimientos exactos)
       const f26Cnt = await pool.query("SELECT COUNT(*) FROM finance_transactions WHERE id LIKE 'fin26_%'");
-      if (parseInt(f26Cnt.rows[0].count, 10) === 0) {
-        const seedPath = path.join(__dirname, 'seed_finances_2026.json');
-        if (fs.existsSync(seedPath)) {
-          const rows = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-          const uAll = await pool.query('SELECT id, nombre FROM users');
-          const normStr = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-          const uByName = new Map(uAll.rows.map(u => [normStr(u.nombre), u.id]));
+      const seedPath = path.join(__dirname, 'seed_finances_2026.json');
+      if (fs.existsSync(seedPath)) {
+        const rows = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+        const uAll = await pool.query('SELECT id, nombre FROM users');
+        if (parseInt(f26Cnt.rows[0].count, 10) === 0) {
           for (const tx of rows) {
-            const donorKey = normStr(tx.donor_name);
-            const matchedUserId = donorKey && uByName.has(donorKey) ? uByName.get(donorKey) : null;
+            const matchedUserId = resolveDonorUserId(tx.donor_name, uAll.rows);
             await pool.query(
               `INSERT INTO finance_transactions (id, fecha, tipo, categoria, ambito, evento_nombre, project_id, user_id, monto, descripcion)
                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
@@ -159,7 +195,65 @@ async function seedChurchModulesIfEmpty() {
               [tx.id, tx.fecha, tx.tipo, tx.categoria, tx.ambito || 'reunion', tx.evento_nombre || null, tx.project_id || null, matchedUserId, tx.monto, tx.descripcion || '']
             );
           }
-          console.log(`✅ Finanzas 2026 importadas desde Excel (${rows.length} movimientos).`);
+          console.log(`✅ Finanzas 2026 importadas desde Excel oficial (${rows.length} movimientos).`);
+        } else {
+          // Re-vincular user_id con normalización canónica (ej: Christopher Rodriguez -> Christopher Rodríguez Valdenegro)
+          const txNoUser = await pool.query("SELECT id, descripcion FROM finance_transactions WHERE id LIKE 'fin26_dz_%' OR id LIKE 'fin26_pr_%'");
+          for (const row of txNoUser.rows) {
+            const m = String(row.descripcion || '').match(/(?:Diezmo 2026|Aporte Proyecto Aislación|Ofrenda Especial)\s*·\s*(.+)$/i);
+            if (!m || !m[1]) continue;
+            const uid = resolveDonorUserId(m[1], uAll.rows);
+            if (uid) {
+              await pool.query('UPDATE finance_transactions SET user_id = $1 WHERE id = $2 AND (user_id IS NULL OR user_id <> $1)', [uid, row.id]);
+            }
+          }
+        }
+      }
+
+      // Importación única (idempotente) del Excel oficial CAFETERÍA DULCE PAZ
+      const cafSeedPath = path.join(__dirname, 'seed_cafeteria_2026.json');
+      if (fs.existsSync(cafSeedPath)) {
+        const caf = JSON.parse(fs.readFileSync(cafSeedPath, 'utf8'));
+        const cpCnt = await pool.query('SELECT COUNT(*) FROM cafeteria_products');
+        if (parseInt(cpCnt.rows[0].count, 10) === 0) {
+          for (const p of (caf.products || [])) {
+            await pool.query(
+              `INSERT INTO cafeteria_products (id, nombre, categoria, precio_compra, precio_venta, proveedor)
+               VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (nombre) DO NOTHING`,
+              [p.id, p.nombre, p.categoria || 'Otros', p.precio_compra || 0, p.precio_venta || 0, p.proveedor || '']
+            );
+          }
+        }
+        const csCnt = await pool.query("SELECT COUNT(*) FROM cafeteria_sales WHERE id LIKE 'cv_%' OR id LIKE 'cp_s%'");
+        if (parseInt(csCnt.rows[0].count, 10) === 0) {
+          for (const s of (caf.sales || [])) {
+            await pool.query(
+              `INSERT INTO cafeteria_sales (id, fecha, producto, cantidad, valor_unitario, valor_total, medio_pago)
+               VALUES ($1,$2,$3,$4,$5,$6,'EFECTIVO') ON CONFLICT (id) DO NOTHING`,
+              [s.id, s.fecha, s.producto, s.cantidad, s.valor_unitario, s.valor_total]
+            );
+          }
+        }
+        const cuCnt = await pool.query("SELECT COUNT(*) FROM cafeteria_purchases WHERE id LIKE 'cc_%'");
+        if (parseInt(cuCnt.rows[0].count, 10) === 0) {
+          for (const b of (caf.purchases || [])) {
+            await pool.query(
+              `INSERT INTO cafeteria_purchases (id, fecha, producto, cantidad_packs, cantidad_por_pack, valor_pack, monto_total, cantidad_producto, numero_boleta, medio_pago)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+              [b.id, b.fecha, b.producto, b.cantidad_packs, b.cantidad_por_pack, b.valor_pack, b.monto_total, b.cantidad_producto, b.numero_boleta || '', b.medio_pago || 'EFECTIVO']
+            );
+          }
+        }
+        const ceCnt = await pool.query("SELECT COUNT(*) FROM cafeteria_extras WHERE id LIKE 'ce_%'");
+        if (parseInt(ceCnt.rows[0].count, 10) === 0) {
+          for (const e of (caf.extras || [])) {
+            await pool.query(
+              `INSERT INTO cafeteria_extras (id, fecha, tipo, concepto, monto)
+               VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING`,
+              [e.id, e.fecha, e.tipo, e.concepto, e.monto]
+            );
+          }
+          console.log('✅ Cafetería Dulce Paz importada desde Excel oficial.');
         }
       }
 
@@ -923,17 +1017,23 @@ async function getFinanceOverview() {
   const personMap = new Map();
   for (const t of ingresos) {
     let rawName = t.userNombre || '';
-    if (!rawName && t.descripcion) {
+    let descName = '';
+    if (t.descripcion) {
       const m = t.descripcion.match(/(?:Diezmo 2026|Aporte Proyecto Aislación|Ofrenda Especial)\s*·\s*(.+)$/i);
-      if (m && m[1]) rawName = m[1].trim();
+      if (m && m[1]) descName = m[1].trim();
     }
+    if (!rawName) rawName = descName;
     if (!rawName && !t.userId) continue; // Ofrendas generales anónimas no van al ranking por persona
-    const normKey = t.userId ? ('u:' + t.userId) : ('n:' + rawName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim());
+    // Resolver por userId primero; si no, unificar por alias canónico / coincidencia segura en users
+    let resolvedUid = t.userId || resolveDonorUserId(rawName, users);
+    const canon = canonicalizeDonor(rawName);
+    const normKey = resolvedUid ? ('u:' + resolvedUid) : ('n:' + canon);
+    const displayNombre = resolvedUid ? (userMap.get(resolvedUid) || rawName) : rawName;
     if (!personMap.has(normKey)) {
       personMap.set(normKey, {
         key: normKey,
-        userId: t.userId || null,
-        nombre: rawName || 'Hermano',
+        userId: resolvedUid || null,
+        nombre: displayNombre || 'Hermano',
         totalDiezmos: 0,
         totalOfrendas: 0,
         totalProyectos: 0,
@@ -960,6 +1060,12 @@ async function getFinanceOverview() {
     }))
     .sort((a, b) => b.totalGeneral - a.totalGeneral);
 
+  let cafeteriaSummary = { totalVentas: 0, totalCompras: 0, ingresosExtras: 0, egresosExtras: 0, ingresos: 0, egresos: 0, saldo: 0 };
+  try {
+    const cafOv = await getCafeteriaOverview();
+    cafeteriaSummary = cafOv.summary;
+  } catch (_) {}
+
   return {
     summary: {
       totalIngresos,
@@ -974,11 +1080,262 @@ async function getFinanceOverview() {
       promedioOfrenda: avg(ofrendas),
       promedioDiezmo: avg(diezmos)
     },
+    cafeteriaSummary,
     monthlyBalance,
     memberAnalysis,
     projects: projectSummaries,
     transactions
   };
+}
+
+// ==========================================================================
+// CAFETERÍA DULCE PAZ (Interconectada con Finanzas IFDP · authFinance)
+// ==========================================================================
+async function getCafeteriaOverview() {
+  let products = [], sales = [], purchases = [], extras = [];
+  if (hasPostgres) {
+    const [pR, sR, bR, eR] = await Promise.all([
+      pool.query('SELECT * FROM cafeteria_products WHERE activo = TRUE ORDER BY nombre ASC'),
+      pool.query('SELECT * FROM cafeteria_sales ORDER BY fecha DESC, created_at DESC'),
+      pool.query('SELECT * FROM cafeteria_purchases ORDER BY fecha DESC, created_at DESC'),
+      pool.query('SELECT * FROM cafeteria_extras ORDER BY fecha DESC, created_at DESC')
+    ]);
+    products = pR.rows; sales = sR.rows; purchases = bR.rows; extras = eR.rows;
+  } else {
+    const db = loadLocal();
+    const cafPath = path.join(__dirname, 'seed_cafeteria_2026.json');
+    if (db.cafeteria_products.length === 0 && fs.existsSync(cafPath)) {
+      const caf = JSON.parse(fs.readFileSync(cafPath, 'utf8'));
+      db.cafeteria_products = caf.products || [];
+      db.cafeteria_sales = caf.sales || [];
+      db.cafeteria_purchases = caf.purchases || [];
+      db.cafeteria_extras = caf.extras || [];
+      saveLocal(db);
+    }
+    products = db.cafeteria_products.filter(p => p.activo !== false);
+    sales = db.cafeteria_sales.slice().sort((a, b) => normDate(b.fecha).localeCompare(normDate(a.fecha)));
+    purchases = db.cafeteria_purchases.slice().sort((a, b) => normDate(b.fecha).localeCompare(normDate(a.fecha)));
+    extras = db.cafeteria_extras.slice().sort((a, b) => normDate(b.fecha).localeCompare(normDate(a.fecha)));
+  }
+
+  const normSales = sales.map(s => ({
+    id: s.id, fecha: normDate(s.fecha), producto: s.producto,
+    cantidad: Number(s.cantidad || 0), valorUnitario: Number(s.valor_unitario || 0),
+    valorTotal: Number(s.valor_total || 0), medioPago: s.medio_pago || 'EFECTIVO', notas: s.notas || ''
+  }));
+  const normPurchases = purchases.map(b => ({
+    id: b.id, fecha: normDate(b.fecha), producto: b.producto,
+    cantidadPacks: Number(b.cantidad_packs || 0), cantidadPorPack: Number(b.cantidad_por_pack || 0),
+    valorPack: Number(b.valor_pack || 0), montoTotal: Number(b.monto_total || 0),
+    cantidadProducto: Number(b.cantidad_producto || 0), numeroBoleta: b.numero_boleta || '',
+    medioPago: b.medio_pago || 'EFECTIVO'
+  }));
+  const normExtras = extras.map(e => ({
+    id: e.id, fecha: normDate(e.fecha), tipo: e.tipo, concepto: e.concepto,
+    monto: Number(e.monto || 0), linkedFinanceTxId: e.linked_finance_tx_id || null
+  }));
+
+  const totalVentas = normSales.reduce((s, x) => s + x.valorTotal, 0);
+  const totalCompras = normPurchases.reduce((s, x) => s + x.montoTotal, 0);
+  const ingresosExtras = normExtras.filter(e => e.tipo === 'ingreso').reduce((s, x) => s + x.monto, 0);
+  const egresosExtras = normExtras.filter(e => e.tipo === 'egreso').reduce((s, x) => s + x.monto, 0);
+  const ingresos = totalVentas + ingresosExtras;
+  const egresos = totalCompras + egresosExtras;
+
+  // Stock dinámico por producto (Comprado - Vendido) como en DETALLE VENTAS!H2:K19
+  const stockNames = new Set(products.map(p => p.nombre.toUpperCase()));
+  normSales.forEach(s => stockNames.add(String(s.producto || '').toUpperCase()));
+  normPurchases.forEach(b => stockNames.add(String(b.producto || '').toUpperCase()));
+
+  const inventory = Array.from(stockNames).sort().map(nom => {
+    const prod = products.find(p => p.nombre.toUpperCase() === nom);
+    const vendida = normSales.filter(s => s.producto.toUpperCase() === nom).reduce((sum, s) => sum + s.cantidad, 0);
+    const comprada = normPurchases.filter(b => b.producto.toUpperCase() === nom).reduce((sum, b) => sum + b.cantidadProducto, 0);
+    const ingresoProd = normSales.filter(s => s.producto.toUpperCase() === nom).reduce((sum, s) => sum + s.valorTotal, 0);
+    const pCompra = Number(prod?.precio_compra || 0);
+    const pVenta = Number(prod?.precio_venta || 0);
+    const ganancia = pVenta > 0 ? pVenta - pCompra : 0;
+    const margenPct = pVenta > 0 ? Math.round((ganancia / pVenta) * 100) : 0;
+    return {
+      id: prod?.id || null,
+      nombre: nom,
+      categoria: prod?.categoria || 'Otros',
+      proveedor: prod?.proveedor || '',
+      precioCompra: pCompra,
+      precioVenta: pVenta,
+      gananciaUnit: ganancia,
+      margenPct,
+      vendida,
+      comprada,
+      saldo: comprada - vendida,
+      ingresoProd
+    };
+  }).filter(it => it.vendida > 0 || it.comprada > 0 || it.id);
+
+  return {
+    summary: {
+      totalVentas, totalCompras, ingresosExtras, egresosExtras,
+      ingresos, egresos, saldo: ingresos - egresos,
+      unidadesVendidas: normSales.reduce((s, x) => s + x.cantidad, 0),
+      unidadesCompradas: normPurchases.reduce((s, x) => s + x.cantidadProducto, 0)
+    },
+    products: products.map(p => ({
+      id: p.id, nombre: p.nombre, categoria: p.categoria || 'Otros',
+      precioCompra: Number(p.precio_compra || 0), precioVenta: Number(p.precio_venta || 0),
+      proveedor: p.proveedor || ''
+    })),
+    inventory,
+    sales: normSales,
+    purchases: normPurchases,
+    extras: normExtras
+  };
+}
+
+async function addCafeteriaSale(data, createdBy) {
+  const id = 'cv_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const fecha = data.fecha || new Date().toISOString().slice(0, 10);
+  const producto = String(data.producto || '').trim().toUpperCase();
+  const cantidad = Math.max(1, parseInt(data.cantidad, 10) || 1);
+  const valorUnitario = Math.max(0, parseInt(data.valorUnitario, 10) || 0);
+  const valorTotal = cantidad * valorUnitario;
+  const medioPago = String(data.medioPago || 'EFECTIVO').toUpperCase();
+  const notas = String(data.notas || '').trim();
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO cafeteria_sales (id, fecha, producto, cantidad, valor_unitario, valor_total, medio_pago, notas, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [id, fecha, producto, cantidad, valorUnitario, valorTotal, medioPago, notas, createdBy || null]
+    );
+  } else {
+    const db = loadLocal();
+    db.cafeteria_sales.push({ id, fecha, producto, cantidad, valor_unitario: valorUnitario, valor_total: valorTotal, medio_pago: medioPago, notas, created_by: createdBy || null });
+    saveLocal(db);
+  }
+  if (data.syncFinanzas) {
+    await createFinanceTransaction({
+      fecha, tipo: 'ingreso', categoria: 'cafeteria', ambito: 'reunion',
+      monto: valorTotal, descripcion: `Cafetería Dulce Paz · Venta ${cantidad}x ${producto}`
+    }, createdBy);
+  }
+  return { id, fecha, producto, cantidad, valorUnitario, valorTotal };
+}
+
+async function deleteCafeteriaSale(id) {
+  if (hasPostgres) await pool.query('DELETE FROM cafeteria_sales WHERE id = $1', [id]);
+  else {
+    const db = loadLocal();
+    db.cafeteria_sales = db.cafeteria_sales.filter(s => s.id !== id);
+    saveLocal(db);
+  }
+}
+
+async function addCafeteriaPurchase(data, createdBy) {
+  const id = 'cc_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const fecha = data.fecha || new Date().toISOString().slice(0, 10);
+  const producto = String(data.producto || '').trim().toUpperCase();
+  const cantidadPacks = Math.max(1, parseInt(data.cantidadPacks, 10) || 1);
+  const cantidadPorPack = Math.max(0, parseInt(data.cantidadPorPack, 10) || 1);
+  const valorPack = Math.max(0, parseInt(data.valorPack, 10) || 0);
+  const montoTotal = cantidadPacks * valorPack;
+  const cantidadProducto = cantidadPacks * cantidadPorPack;
+  const numeroBoleta = String(data.numeroBoleta || '').trim();
+  const medioPago = String(data.medioPago || 'EFECTIVO').toUpperCase();
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO cafeteria_purchases (id, fecha, producto, cantidad_packs, cantidad_por_pack, valor_pack, monto_total, cantidad_producto, numero_boleta, medio_pago, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [id, fecha, producto, cantidadPacks, cantidadPorPack, valorPack, montoTotal, cantidadProducto, numeroBoleta, medioPago, createdBy || null]
+    );
+  } else {
+    const db = loadLocal();
+    db.cafeteria_purchases.push({ id, fecha, producto, cantidad_packs: cantidadPacks, cantidad_por_pack: cantidadPorPack, valor_pack: valorPack, monto_total: montoTotal, cantidad_producto: cantidadProducto, numero_boleta: numeroBoleta, medio_pago: medioPago, created_by: createdBy || null });
+    saveLocal(db);
+  }
+  return { id, fecha, producto, montoTotal, cantidadProducto };
+}
+
+async function deleteCafeteriaPurchase(id) {
+  if (hasPostgres) await pool.query('DELETE FROM cafeteria_purchases WHERE id = $1', [id]);
+  else {
+    const db = loadLocal();
+    db.cafeteria_purchases = db.cafeteria_purchases.filter(b => b.id !== id);
+    saveLocal(db);
+  }
+}
+
+async function addCafeteriaExtra(data, createdBy) {
+  const id = 'ce_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const fecha = data.fecha || new Date().toISOString().slice(0, 10);
+  const tipo = data.tipo === 'ingreso' ? 'ingreso' : 'egreso';
+  const concepto = String(data.concepto || '').trim().toUpperCase();
+  const monto = Math.max(0, parseInt(data.monto, 10) || 0);
+  let linkedFinanceTxId = null;
+
+  if (data.syncFinanzas && monto > 0) {
+    // Interconexión real con Finanzas IFDP: ej. "ENTREGA PASTOR" entra como ingreso de Cafetería a Finanzas Generales
+    const finTipo = /entrega\s*pastor/i.test(concepto) ? 'ingreso' : tipo;
+    const tx = await createFinanceTransaction({
+      fecha,
+      tipo: finTipo,
+      categoria: 'cafeteria',
+      ambito: 'reunion',
+      monto,
+      descripcion: `Cafetería Dulce Paz · ${concepto}`
+    }, createdBy);
+    linkedFinanceTxId = tx.id;
+  }
+
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO cafeteria_extras (id, fecha, tipo, concepto, monto, linked_finance_tx_id, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [id, fecha, tipo, concepto, monto, linkedFinanceTxId, createdBy || null]
+    );
+  } else {
+    const db = loadLocal();
+    db.cafeteria_extras.push({ id, fecha, tipo, concepto, monto, linked_finance_tx_id: linkedFinanceTxId, created_by: createdBy || null });
+    saveLocal(db);
+  }
+  return { id, fecha, tipo, concepto, monto, linkedFinanceTxId };
+}
+
+async function deleteCafeteriaExtra(id) {
+  if (hasPostgres) {
+    const r = await pool.query('SELECT linked_finance_tx_id FROM cafeteria_extras WHERE id = $1', [id]);
+    const linked = r.rows[0]?.linked_finance_tx_id;
+    await pool.query('DELETE FROM cafeteria_extras WHERE id = $1', [id]);
+    if (linked) await deleteFinanceTransaction(linked);
+  } else {
+    const db = loadLocal();
+    const row = db.cafeteria_extras.find(e => e.id === id);
+    db.cafeteria_extras = db.cafeteria_extras.filter(e => e.id !== id);
+    saveLocal(db);
+    if (row?.linked_finance_tx_id) await deleteFinanceTransaction(row.linked_finance_tx_id);
+  }
+}
+
+async function upsertCafeteriaProduct(data) {
+  const nombre = String(data.nombre || '').trim().toUpperCase();
+  const categoria = String(data.categoria || 'Otros').trim();
+  const precioCompra = Math.max(0, parseInt(data.precioCompra, 10) || 0);
+  const precioVenta = Math.max(0, parseInt(data.precioVenta, 10) || 0);
+  const proveedor = String(data.proveedor || '').trim();
+  const id = data.id || ('cp_' + nombre.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO cafeteria_products (id, nombre, categoria, precio_compra, precio_venta, proveedor, activo)
+       VALUES ($1,$2,$3,$4,$5,$6,TRUE)
+       ON CONFLICT (nombre) DO UPDATE SET categoria=EXCLUDED.categoria, precio_compra=EXCLUDED.precio_compra, precio_venta=EXCLUDED.precio_venta, proveedor=EXCLUDED.proveedor, activo=TRUE`,
+      [id, nombre, categoria, precioCompra, precioVenta, proveedor]
+    );
+  } else {
+    const db = loadLocal();
+    const ex = db.cafeteria_products.find(p => p.nombre.toUpperCase() === nombre);
+    if (ex) { ex.categoria = categoria; ex.precio_compra = precioCompra; ex.precio_venta = precioVenta; ex.proveedor = proveedor; ex.activo = true; }
+    else db.cafeteria_products.push({ id, nombre, categoria, precio_compra: precioCompra, precio_venta: precioVenta, proveedor, activo: true });
+    saveLocal(db);
+  }
+  return { id, nombre, categoria, precioCompra, precioVenta, proveedor };
 }
 
 async function createFinanceTransaction(data, createdBy) {
@@ -2047,6 +2404,14 @@ module.exports = {
   getWeeklyRehearsals,
   logRehearsal,
   getFinanceOverview,
+  getCafeteriaOverview,
+  addCafeteriaSale,
+  deleteCafeteriaSale,
+  addCafeteriaPurchase,
+  deleteCafeteriaPurchase,
+  addCafeteriaExtra,
+  deleteCafeteriaExtra,
+  upsertCafeteriaProduct,
   createFinanceTransaction,
   deleteFinanceTransaction,
   createFinanceProject,

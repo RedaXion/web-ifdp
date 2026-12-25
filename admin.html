@@ -616,7 +616,7 @@
           <div>
             <span class="section-badge" style="background:#DCFCE7; color:#166534;"><i class="ri-shield-keyhole-line"></i> Área Confidencial · Finanzas</span>
             <h2>Dashboard de Finanzas y Proyectos</h2>
-            <p style="font-size:0.88rem; color:var(--text-secondary);">Acceso exclusivo para Administración y Tesorería autorizada.</p>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Acceso exclusivo para Administración y Tesorería autorizada. Datos oficiales 2026 + Cafetería Dulce Paz.</p>
           </div>
           <div class="admin-action-btns">
             <button onclick="openFinanceProjectModal()" class="btn btn-outline" style="border-color:#16A34A; color:#16A34A;"><i class="ri-folder-add-line"></i> + Nuevo Proyecto</button>
@@ -624,7 +624,14 @@
           </div>
         </div>
 
-        <div class="fin-kpis" id="financeKpis"></div>
+        <!-- Selector interno dentro de Finanzas: Finanzas General | Cafetería Dulce Paz -->
+        <div class="w-subtabs" style="margin-bottom:18px;">
+          <button type="button" class="w-subtab active" id="finSubTabGeneral" onclick="switchFinSubView('general')"><i class="ri-scales-3-line"></i> Finanzas General</button>
+          <button type="button" class="w-subtab" id="finSubTabCafeteria" onclick="switchFinSubView('cafeteria')"><i class="ri-cup-line"></i> Cafetería Dulce Paz</button>
+        </div>
+
+        <div id="finViewGeneral">
+          <div class="fin-kpis" id="financeKpis"></div>
 
         <!-- BALANCE DE INGRESOS Y EGRESOS (GENERAL + MENSUAL) -->
         <div class="admin-card" id="financeBalanceCard" style="margin-bottom:20px; border-left:4px solid #0F172A;">
@@ -680,6 +687,92 @@
             </div>
           </div>
           <div class="w-table-wrap" id="financeTxTable"></div>
+        </div>
+        </div><!-- /finViewGeneral -->
+
+        <!-- ===== SUB-VISTA: CAFETERÍA DULCE PAZ (Interconectada con Finanzas General) ===== -->
+        <div id="finViewCafeteria" style="display:none;">
+          <div class="fin-kpis" id="cafeteriaKpis"></div>
+          <div class="w-subtabs" style="margin-bottom:14px;">
+            <button type="button" class="w-subtab active" id="cafTabResumen" onclick="switchCafTab('resumen')">Resumen y Extras</button>
+            <button type="button" class="w-subtab" id="cafTabVentas" onclick="switchCafTab('ventas')">Detalle Ventas</button>
+            <button type="button" class="w-subtab" id="cafTabCompras" onclick="switchCafTab('compras')">Detalle Compras</button>
+            <button type="button" class="w-subtab" id="cafTabStock" onclick="switchCafTab('stock')">Stock y Precios</button>
+          </div>
+
+          <div id="cafPanelResumen">
+            <div class="admin-grid" style="margin-top:0;">
+              <div class="admin-card">
+                <h3 style="margin-bottom:10px;"><i class="ri-add-circle-line" style="color:#B45309;"></i> Registrar Ingreso / Egreso Extra</h3>
+                <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:12px;">Ej: <strong>SALDO CAJA</strong>, <strong>HIELO</strong> o <strong>ENTREGA PASTOR</strong>.</p>
+                <form id="cafExtraForm" style="display:grid; gap:10px;">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="date" id="cafExFecha" required style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
+                    <select id="cafExTipo" style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
+                      <option value="egreso">Egreso Extra</option>
+                      <option value="ingreso">Ingreso Extra</option>
+                    </select>
+                  </div>
+                  <input type="text" id="cafExConcepto" placeholder="Concepto (ej: ENTREGA PASTOR, HIELO)" required style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
+                  <input type="number" id="cafExMonto" min="1" placeholder="Monto CLP" required style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
+                  <label style="font-size:0.8rem; display:flex; align-items:center; gap:7px; color:#166534; font-weight:700;">
+                    <input type="checkbox" id="cafExSyncFin" checked> Conectar automáticamente con Finanzas Generales
+                  </label>
+                  <button type="submit" class="btn btn-primary" style="background:#92400E; border-color:#92400E;">Guardar Movimiento Extra</button>
+                </form>
+              </div>
+              <div class="admin-card">
+                <h3 style="margin-bottom:10px;"><i class="ri-list-check-2" style="color:#92400E;"></i> Ingresos y Egresos Extras</h3>
+                <div class="w-table-wrap" id="cafExtrasTable"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="cafPanelVentas" style="display:none;">
+            <div class="admin-card" style="margin-bottom:16px;">
+              <h3 style="margin-bottom:10px;"><i class="ri-shopping-bag-3-line" style="color:#16A34A;"></i> Registrar Venta</h3>
+              <form id="cafSaleForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:9px; align-items:end;">
+                <div><label style="font-size:0.74rem; font-weight:700;">Fecha</label><input type="date" id="cafSaleFecha" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><select id="cafSaleProd" required onchange="cafFillSalePrice()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></select></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Cantidad</label><input type="number" id="cafSaleCant" min="1" value="1" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Valor Unitario</label><input type="number" id="cafSaleUnit" min="0" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <button type="submit" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A;">+ Venta</button>
+              </form>
+            </div>
+            <div class="admin-card"><div class="w-table-wrap" id="cafSalesTable"></div></div>
+          </div>
+
+          <div id="cafPanelCompras" style="display:none;">
+            <div class="admin-card" style="margin-bottom:16px;">
+              <h3 style="margin-bottom:10px;"><i class="ri-truck-line" style="color:#0284C7;"></i> Registrar Compra (Packs)</h3>
+              <form id="cafPurForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:9px; align-items:end;">
+                <div><label style="font-size:0.74rem; font-weight:700;">Fecha</label><input type="date" id="cafPurFecha" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><select id="cafPurProd" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></select></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Packs</label><input type="number" id="cafPurPacks" min="1" value="1" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Unid/Pack</label><input type="number" id="cafPurUnid" min="0" value="12" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Valor Pack</label><input type="number" id="cafPurValor" min="0" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">N° Boleta</label><input type="text" id="cafPurBoleta" placeholder="OFRENDA o N°" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Medio</label><select id="cafPurMedio" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"><option>EFECTIVO</option><option>TRANSFERENCIA</option><option>DEBITO</option><option>OFRENDA</option></select></div>
+                <button type="submit" class="btn btn-primary" style="background:#0284C7; border-color:#0284C7;">+ Compra</button>
+              </form>
+            </div>
+            <div class="admin-card"><div class="w-table-wrap" id="cafPurchasesTable"></div></div>
+          </div>
+
+          <div id="cafPanelStock" style="display:none;">
+            <div class="admin-card" style="margin-bottom:16px;">
+              <h3 style="margin-bottom:10px;"><i class="ri-price-tag-3-line" style="color:#7C3AED;"></i> Agregar / Actualizar Producto y Precios</h3>
+              <form id="cafProdForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:9px; align-items:end;">
+                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><input type="text" id="cafProdNom" placeholder="Ej: AGUA" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Categoría</label><input type="text" id="cafProdCat" placeholder="Bebidas/Dulces" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Costo Unit.</label><input type="number" id="cafProdCompra" min="0" value="0" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Precio Venta</label><input type="number" id="cafProdVenta" min="0" value="500" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Proveedor</label><input type="text" id="cafProdProv" placeholder="Canario/Kiko" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <button type="submit" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED;">Guardar</button>
+              </form>
+            </div>
+            <div class="admin-card"><div class="w-table-wrap" id="cafStockTable"></div></div>
+          </div>
         </div>
         <div id="adminLeaderNoteFinanzas"></div>
       </section>
@@ -3790,6 +3883,7 @@
         financeServices = sRes.ok ? ((await sRes.json()).services || []) : [];
         const s = financeData.summary || {};
 
+        const cs = financeData.cafeteriaSummary || {};
         document.getElementById('financeKpis').innerHTML = `
           <div class="fin-kpi"><div class="lbl">Total Ingresos</div><div class="val" style="color:#16A34A;">${fmtCLP(s.totalIngresos)}</div></div>
           <div class="fin-kpi"><div class="lbl">Total Egresos</div><div class="val" style="color:#DC2626;">${fmtCLP(s.totalEgresos)}</div></div>
@@ -3797,7 +3891,7 @@
           <div class="fin-kpi"><div class="lbl">Promedio Ofrenda</div><div class="val" style="color:#0284C7;">${fmtCLP(s.promedioOfrenda)}</div></div>
           <div class="fin-kpi"><div class="lbl">Promedio Diezmo</div><div class="val" style="color:#7C3AED;">${fmtCLP(s.promedioDiezmo)}</div></div>
           <div class="fin-kpi"><div class="lbl">Ofrendas Especiales</div><div class="val" style="color:#EA580C;">${fmtCLP(s.totalOfrendasEspeciales)}</div></div>
-          <div class="fin-kpi"><div class="lbl">Cafetería</div><div class="val" style="color:#B45309;">${fmtCLP(s.totalCafeteria)}</div></div>
+          <div class="fin-kpi" style="cursor:pointer; border-color:#D97706;" onclick="switchFinSubView('cafeteria')" title="Abrir Cafetería Dulce Paz"><div class="lbl" style="color:#92400E;">Cafetería Dulce Paz →</div><div class="val" style="color:#B45309;">${fmtCLP(cs.saldo || s.totalCafeteria || 0)}</div><div style="font-size:0.7rem; color:#78350F; margin-top:2px;">Ventas: ${fmtCLP(cs.totalVentas || 0)}</div></div>
         `;
 
         // Render Balance de Ingresos y Egresos (general + mensual)
@@ -4041,6 +4135,152 @@
       await fetch('/api/finance/projects/' + id, { method: 'DELETE', credentials: 'include' });
       loadFinance();
     }
+
+    // ---- CAFETERÍA DULCE PAZ (Dentro de Finanzas) ----
+    let cafeteriaData = null;
+
+    function switchFinSubView(view) {
+      const isCaf = view === 'cafeteria';
+      document.getElementById('finSubTabGeneral').classList.toggle('active', !isCaf);
+      document.getElementById('finSubTabCafeteria').classList.toggle('active', isCaf);
+      document.getElementById('finViewGeneral').style.display = isCaf ? 'none' : 'block';
+      document.getElementById('finViewCafeteria').style.display = isCaf ? 'block' : 'none';
+      if (isCaf) loadCafeteria();
+    }
+
+    function switchCafTab(tab) {
+      ['Resumen','Ventas','Compras','Stock'].forEach(k => {
+        const b = document.getElementById('cafTab' + k);
+        const p = document.getElementById('cafPanel' + k);
+        if (b) b.classList.toggle('active', tab === k.toLowerCase());
+        if (p) p.style.display = tab === k.toLowerCase() ? 'block' : 'none';
+      });
+    }
+
+    function cafFillSalePrice() {
+      const nom = document.getElementById('cafSaleProd').value;
+      const p = (cafeteriaData?.products || []).find(x => x.nombre === nom);
+      if (p) document.getElementById('cafSaleUnit').value = p.precioVenta || 0;
+    }
+
+    async function loadCafeteria() {
+      const res = await fetch('/api/finance/cafeteria/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      cafeteriaData = await res.json();
+      const s = cafeteriaData.summary || {};
+      const today = new Date().toISOString().slice(0, 10);
+      ['cafExFecha','cafSaleFecha','cafPurFecha'].forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = today; });
+
+      document.getElementById('cafeteriaKpis').innerHTML = `
+        <div class="fin-kpi"><div class="lbl">Ingresos Cafetería</div><div class="val" style="color:#16A34A;">${fmtCLP(s.ingresos)}</div><div style="font-size:0.7rem; color:#64748B;">Ventas ${fmtCLP(s.totalVentas)} + Extras ${fmtCLP(s.ingresosExtras)}</div></div>
+        <div class="fin-kpi"><div class="lbl">Egresos Cafetería</div><div class="val" style="color:#DC2626;">${fmtCLP(s.egresos)}</div><div style="font-size:0.7rem; color:#64748B;">Compras ${fmtCLP(s.totalCompras)} + Extras ${fmtCLP(s.egresosExtras)}</div></div>
+        <div class="fin-kpi" style="background:#78350F; border-color:#78350F;"><div class="lbl" style="color:#FDE68A;">Saldo Dulce Paz</div><div class="val" style="color:#FFFFFF;">${fmtCLP(s.saldo)}</div><div style="font-size:0.7rem; color:#FDE68A;">${s.unidadesVendidas || 0} vend. / ${s.unidadesCompradas || 0} comp.</div></div>
+      `;
+
+      const opts = (cafeteriaData.products || []).map(p => `<option value="${escW(p.nombre)}">${escW(p.nombre)}</option>`).join('');
+      document.getElementById('cafSaleProd').innerHTML = opts;
+      document.getElementById('cafPurProd').innerHTML = opts;
+      cafFillSalePrice();
+
+      document.getElementById('cafExtrasTable').innerHTML = (cafeteriaData.extras || []).length ? `
+        <table class="w-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th>Finanzas</th><th></th></tr></thead><tbody>
+        ${cafeteriaData.extras.map(e => `<tr>
+          <td>${escW(e.fecha)}</td>
+          <td><span style="padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:800; background:${e.tipo==='ingreso'?'#DCFCE7':'#FEE2E2'}; color:${e.tipo==='ingreso'?'#166534':'#991B1B'};">${e.tipo.toUpperCase()}</span></td>
+          <td><strong>${escW(e.concepto)}</strong></td>
+          <td style="font-weight:800;">${fmtCLP(e.monto)}</td>
+          <td>${e.linkedFinanceTxId ? '<span style="color:#16A34A; font-size:0.75rem; font-weight:700;">Conectado</span>' : '—'}</td>
+          <td><button class="w-icon-btn danger" onclick="delCafExtra('${e.id}')"><i class="ri-delete-bin-line"></i></button></td>
+        </tr>`).join('')}</tbody></table>` : '<p style="color:#64748B;">Sin movimientos extras.</p>';
+
+      document.getElementById('cafSalesTable').innerHTML = `
+        <table class="w-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>V. Unit.</th><th>Total</th><th></th></tr></thead><tbody>
+        ${(cafeteriaData.sales || []).map(x => `<tr>
+          <td>${escW(x.fecha)}</td><td><strong>${escW(x.producto)}</strong></td><td>${x.cantidad}</td><td>${fmtCLP(x.valorUnitario)}</td>
+          <td style="font-weight:800; color:#16A34A;">${fmtCLP(x.valorTotal)}</td>
+          <td><button class="w-icon-btn danger" onclick="delCafSale('${x.id}')"><i class="ri-delete-bin-line"></i></button></td>
+        </tr>`).join('')}</tbody></table>`;
+
+      document.getElementById('cafPurchasesTable').innerHTML = `
+        <table class="w-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Packs</th><th>Unid/P</th><th>Total Unid</th><th>Valor Pack</th><th>Total</th><th>Boleta</th><th></th></tr></thead><tbody>
+        ${(cafeteriaData.purchases || []).map(x => `<tr>
+          <td>${escW(x.fecha)}</td><td><strong>${escW(x.producto)}</strong></td><td>${x.cantidadPacks}</td><td>${x.cantidadPorPack}</td><td>${x.cantidadProducto}</td>
+          <td>${fmtCLP(x.valorPack)}</td><td style="font-weight:800; color:#DC2626;">${fmtCLP(x.montoTotal)}</td><td>${escW(x.numeroBoleta || x.medioPago)}</td>
+          <td><button class="w-icon-btn danger" onclick="delCafPurchase('${x.id}')"><i class="ri-delete-bin-line"></i></button></td>
+        </tr>`).join('')}</tbody></table>`;
+
+      document.getElementById('cafStockTable').innerHTML = `
+        <table class="w-table"><thead><tr><th>Producto</th><th>Compra</th><th>Venta</th><th>Ganancia</th><th>Comprado</th><th>Vendido</th><th>Stock Saldo</th><th>Ventas $</th></tr></thead><tbody>
+        ${(cafeteriaData.inventory || []).map(it => `<tr>
+          <td><strong>${escW(it.nombre)}</strong>${it.proveedor ? `<div style="font-size:0.7rem; color:#64748B;">${escW(it.proveedor)}</div>` : ''}</td>
+          <td>${fmtCLP(it.precioCompra)}</td><td>${fmtCLP(it.precioVenta)}</td>
+          <td style="color:#16A34A; font-weight:700;">${fmtCLP(it.gananciaUnit)} (${it.margenPct}%)</td>
+          <td>${it.comprada}</td><td>${it.vendida}</td>
+          <td><span style="padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; background:${it.saldo < 0 ? '#FEE2E2' : (it.saldo <= 5 ? '#FEF3C7' : '#DCFCE7')}; color:${it.saldo < 0 ? '#991B1B' : (it.saldo <= 5 ? '#92400E' : '#166534')};">${it.saldo}</span></td>
+          <td style="font-weight:800;">${fmtCLP(it.ingresoProd)}</td>
+        </tr>`).join('')}</tbody></table>`;
+    }
+
+    document.getElementById('cafExtraForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/finance/cafeteria/extras', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          fecha: document.getElementById('cafExFecha').value,
+          tipo: document.getElementById('cafExTipo').value,
+          concepto: document.getElementById('cafExConcepto').value.trim(),
+          monto: Number(document.getElementById('cafExMonto').value),
+          syncFinanzas: document.getElementById('cafExSyncFin').checked
+        })
+      });
+      if (res.ok) { document.getElementById('cafExtraForm').reset(); await loadCafeteria(); await loadFinance(); }
+    });
+    document.getElementById('cafSaleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/finance/cafeteria/sales', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          fecha: document.getElementById('cafSaleFecha').value,
+          producto: document.getElementById('cafSaleProd').value,
+          cantidad: Number(document.getElementById('cafSaleCant').value),
+          valorUnitario: Number(document.getElementById('cafSaleUnit').value)
+        })
+      });
+      if (res.ok) { await loadCafeteria(); await loadFinance(); }
+    });
+    document.getElementById('cafPurForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/finance/cafeteria/purchases', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          fecha: document.getElementById('cafPurFecha').value,
+          producto: document.getElementById('cafPurProd').value,
+          cantidadPacks: Number(document.getElementById('cafPurPacks').value),
+          cantidadPorPack: Number(document.getElementById('cafPurUnid').value),
+          valorPack: Number(document.getElementById('cafPurValor').value),
+          numeroBoleta: document.getElementById('cafPurBoleta').value.trim(),
+          medioPago: document.getElementById('cafPurMedio').value
+        })
+      });
+      if (res.ok) { await loadCafeteria(); await loadFinance(); }
+    });
+    document.getElementById('cafProdForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/finance/cafeteria/products', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          nombre: document.getElementById('cafProdNom').value.trim(),
+          categoria: document.getElementById('cafProdCat').value.trim(),
+          precioCompra: Number(document.getElementById('cafProdCompra').value || 0),
+          precioVenta: Number(document.getElementById('cafProdVenta').value || 0),
+          proveedor: document.getElementById('cafProdProv').value.trim()
+        })
+      });
+      if (res.ok) { document.getElementById('cafProdForm').reset(); await loadCafeteria(); }
+    });
+    async function delCafExtra(id) { if (!confirm('¿Eliminar movimiento extra?')) return; await fetch('/api/finance/cafeteria/extras/' + id, { method: 'DELETE', credentials: 'include' }); await loadCafeteria(); await loadFinance(); }
+    async function delCafSale(id) { if (!confirm('¿Eliminar venta?')) return; await fetch('/api/finance/cafeteria/sales/' + id, { method: 'DELETE', credentials: 'include' }); await loadCafeteria(); await loadFinance(); }
+    async function delCafPurchase(id) { if (!confirm('¿Eliminar compra?')) return; await fetch('/api/finance/cafeteria/purchases/' + id, { method: 'DELETE', credentials: 'include' }); await loadCafeteria(); await loadFinance(); }
 
     // =========================================================================
     // REGISTRO DE HERMANDAD (Base de datos centralizada)

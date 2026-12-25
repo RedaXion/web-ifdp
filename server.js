@@ -1868,6 +1868,99 @@ app.delete('/api/finance/projects/:id', authFinance, async (req, res) => {
   }
 });
 
+// ---- CAFETERÍA DULCE PAZ (Dentro de Finanzas · authFinance estricto) ----
+app.get('/api/finance/cafeteria/overview', authFinance, async (req, res) => {
+  try {
+    const data = await churchStore.getCafeteriaOverview();
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Cafetería Dulce Paz' });
+  }
+});
+
+app.post('/api/finance/cafeteria/sales', authFinance, async (req, res) => {
+  if (!req.body.producto || !req.body.cantidad) {
+    return res.status(400).json({ error: 'Producto y cantidad son obligatorios' });
+  }
+  try {
+    const sale = await churchStore.addCafeteriaSale(req.body, req.session.user.id);
+    res.json({ success: true, sale });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar venta' });
+  }
+});
+
+app.delete('/api/finance/cafeteria/sales/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteCafeteriaSale(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar venta' });
+  }
+});
+
+app.post('/api/finance/cafeteria/purchases', authFinance, async (req, res) => {
+  if (!req.body.producto) {
+    return res.status(400).json({ error: 'Producto es obligatorio' });
+  }
+  try {
+    const purchase = await churchStore.addCafeteriaPurchase(req.body, req.session.user.id);
+    res.json({ success: true, purchase });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar compra' });
+  }
+});
+
+app.delete('/api/finance/cafeteria/purchases/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteCafeteriaPurchase(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar compra' });
+  }
+});
+
+app.post('/api/finance/cafeteria/extras', authFinance, async (req, res) => {
+  if (!req.body.concepto || !req.body.monto) {
+    return res.status(400).json({ error: 'Concepto y monto son obligatorios' });
+  }
+  try {
+    const extra = await churchStore.addCafeteriaExtra(req.body, req.session.user.id);
+    res.json({ success: true, extra });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar movimiento extra' });
+  }
+});
+
+app.delete('/api/finance/cafeteria/extras/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteCafeteriaExtra(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar movimiento extra' });
+  }
+});
+
+app.post('/api/finance/cafeteria/products', authFinance, async (req, res) => {
+  if (!req.body.nombre) {
+    return res.status(400).json({ error: 'Nombre del producto requerido' });
+  }
+  try {
+    const product = await churchStore.upsertCafeteriaProduct(req.body);
+    res.json({ success: true, product });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar producto' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - ORGANIGRAMA VISUAL DE MINISTERIOS
 // --------------------------------------------------------------------------
