@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer'); // added for file uploads
 const fs = require('fs'); // file system utilities
 const { pool, initDB } = require('./db/pg');
+const worshipStore = require('./db/worship_store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -72,12 +73,28 @@ app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
     const today = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= CURRENT_DATE");
     const week = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= date_trunc('week', CURRENT_DATE)");
     const students = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'student'");
+    let songsCount = 0;
+    let servicesCount = 0;
+    let prayerCount = 0;
+    try {
+      const songs = await worshipStore.listSongs();
+      const services = await worshipStore.listServices();
+      songsCount = songs.length;
+      servicesCount = services.length;
+    } catch (_) {}
+    try {
+      const pr = await pool.query('SELECT COUNT(*) FROM prayer_requests');
+      prayerCount = parseInt(pr.rows[0].count, 10) || 0;
+    } catch (_) {}
     res.json({
       totalVisits: parseInt(total.rows[0].count),
       todayVisits: parseInt(today.rows[0].count),
       weekVisits: parseInt(week.rows[0].count),
       activeNow: activeSessions.size,
-      studentCount: parseInt(students.rows[0].count)
+      studentCount: parseInt(students.rows[0].count),
+      songsCount,
+      servicesCount,
+      prayerCount
     });
   } catch(err) {
     console.error(err);
@@ -1010,7 +1027,169 @@ app.delete('/api/admin/prayer-requests/:id', authRole(['admin']), async (req, re
   }
 });
 
-// Rutas de Páginas HTML para Discipulado
+// --------------------------------------------------------------------------
+// RUTAS API - ÁREA DE ADORACIÓN Y ÁREA DE DANZA
+// --------------------------------------------------------------------------
+const ANY_MEMBER_ROLES = ['adoracion', 'danza', 'student', 'paidagogo', 'admin'];
+
+// Lectura para hermanos (Adoración y Danza)
+app.get('/api/worship/programacion', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const services = await worshipStore.listServices({ month: req.query.month });
+    res.json({ services });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar la programación' });
+  }
+});
+
+app.get('/api/worship/songs', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const songs = await worshipStore.listSongs();
+    res.json({ songs });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar el repertorio' });
+  }
+});
+
+// Administración exclusiva (Pastor Christopher / Director Admin)
+app.get('/api/admin/worship/songs', authRole(['admin']), async (req, res) => {
+  try {
+    const songs = await worshipStore.listSongs();
+    res.json({ songs });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+app.post('/api/admin/worship/songs', authRole(['admin']), async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) {
+    return res.status(400).json({ error: 'El nombre de la alabanza es obligatorio' });
+  }
+  try {
+    const song = await worshipStore.createSong(req.body);
+    res.json({ success: true, song });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear la alabanza' });
+  }
+});
+
+app.put('/api/admin/worship/songs/:id', authRole(['admin']), async (req, res) => {
+  try {
+    const song = await worshipStore.updateSong(req.params.id, req.body);
+    res.json({ success: true, song });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar la alabanza' });
+  }
+});
+
+app.delete('/api/admin/worship/songs/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await worshipStore.deleteSong(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar la alabanza' });
+  }
+});
+
+app.get('/api/admin/worship/services', authRole(['admin']), async (req, res) => {
+  try {
+    const services = await worshipStore.listServices({ month: req.query.month });
+    res.json({ services });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+app.post('/api/admin/worship/services', authRole(['admin']), async (req, res) => {
+  if (!req.body.fecha) {
+    return res.status(400).json({ error: 'La fecha de la reunión es obligatoria' });
+  }
+  try {
+    const service = await worshipStore.createService(req.body);
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear la programación' });
+  }
+});
+
+app.put('/api/admin/worship/services/:id', authRole(['admin']), async (req, res) => {
+  try {
+    const service = await worshipStore.updateService(req.params.id, req.body);
+    if (!service) return res.status(404).json({ error: 'Reunión no encontrada' });
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar la programación' });
+  }
+});
+
+app.delete('/api/admin/worship/services/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await worshipStore.deleteService(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar la programación' });
+  }
+});
+
+app.post('/api/admin/worship/services/:id/duplicate', authRole(['admin']), async (req, res) => {
+  if (!req.body.fecha) {
+    return res.status(400).json({ error: 'Debes indicar la nueva fecha' });
+  }
+  try {
+    const service = await worshipStore.duplicateService(req.params.id, req.body.fecha, req.body.tipoReunion);
+    if (!service) return res.status(404).json({ error: 'Reunión origen no encontrada' });
+    res.json({ success: true, service });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al duplicar la programación' });
+  }
+});
+
+app.post('/api/admin/worship/services/:id/items', authRole(['admin']), async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) {
+    return res.status(400).json({ error: 'El nombre de la alabanza es obligatorio' });
+  }
+  try {
+    const item = await worshipStore.addServiceItem(req.params.id, req.body);
+    res.json({ success: true, item });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al agregar alabanza' });
+  }
+});
+
+app.put('/api/admin/worship/items/:itemId', authRole(['admin']), async (req, res) => {
+  try {
+    const item = await worshipStore.updateServiceItem(req.params.itemId, req.body);
+    if (!item) return res.status(404).json({ error: 'Alabanza no encontrada' });
+    res.json({ success: true, item });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar alabanza' });
+  }
+});
+
+app.delete('/api/admin/worship/items/:itemId', authRole(['admin']), async (req, res) => {
+  try {
+    await worshipStore.deleteServiceItem(req.params.itemId);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al quitar alabanza' });
+  }
+});
+
+// Rutas de Páginas HTML para Discipulado, Admin General, Adoración y Danza
 app.get('/discipulado', (req, res) => {
   res.sendFile(path.join(__dirname, 'discipulado.html'));
 });
@@ -1023,16 +1202,30 @@ app.get('/discipulado/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+app.get('/adoracion', (req, res) => {
+  res.sendFile(path.join(__dirname, 'adoracion.html'));
+});
+
+app.get('/danza', (req, res) => {
+  res.sendFile(path.join(__dirname, 'danza.html'));
+});
+
 // Arrancar Servidor
-initDB().then(() => {
+initDB().then(() => worshipStore.seedWorshipIfEmpty()).then(() => {
   app.listen(PORT, () => {
     console.log(`====================================================`);
     console.log(`Servidor Iglesia Familias de Paz ejecutándose (Postgres)`);
     console.log(`Puerto: http://localhost:${PORT}`);
     console.log(`Web Oficial: http://localhost:${PORT}`);
+    console.log(`Dashboard General Admin: http://localhost:${PORT}/admin`);
+    console.log(`Área de Adoración: http://localhost:${PORT}/adoracion`);
+    console.log(`Área de Danza: http://localhost:${PORT}/danza`);
     console.log(`Discipulado Alumnos: http://localhost:${PORT}/discipulado`);
     console.log(`Discipulado Paidagogos: http://localhost:${PORT}/discipulado/paidagogos`);
-    console.log(`Discipulado Admin: http://localhost:${PORT}/discipulado/admin`);
     console.log(`====================================================`);
   });
 });

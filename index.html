@@ -6,6 +6,7 @@
   <title>Iglesia Familias de Paz | San Felipe, Chile · 2027</title>
   <meta name="description" content="Iglesia Familias de Paz en San Felipe, Chile. Cobertura Centro Cristiano Internacional (CCINT) — Ministerios Ebenezer.">
   <meta name="theme-color" content="#0F172A">
+  <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="images/logos-2027/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="images/logos-2027/apple-touch-icon.png">
   <meta property="og:title" content="Iglesia Familias de Paz | San Felipe, Chile">
@@ -998,14 +999,21 @@
         <li><a href="#inicio" class="nav-link">Inicio</a></li>
         <li><a href="#actividades" class="nav-link">Actividades</a></li>
         <li><a href="#somos-familia" class="nav-link">Somos Familia</a></li>
-        <li><a href="#areas-servicio" class="nav-link">Áreas de Servicio</a></li>
+        <li class="nav-dropdown" id="areasDropdown">
+          <a href="javascript:void(0)" id="areasToggle" class="nav-link" aria-expanded="false">Áreas de Servicio <i class="ri-arrow-down-s-line"></i></a>
+          <div class="dropdown-menu">
+            <a href="/adoracion"><i class="ri-music-2-line"></i> Área de Adoración</a>
+            <a href="/danza"><i class="ri-sparkling-2-line"></i> Área de Danza</a>
+            <a href="#areas-servicio"><i class="ri-team-line"></i> Todos los Ministerios</a>
+          </div>
+        </li>
         <li><a href="#predicaciones" class="nav-link">Predicaciones</a></li>
         <li class="nav-dropdown" id="discipuladoDropdown">
           <a href="javascript:void(0)" id="discipuladoToggle" class="nav-link" aria-expanded="false">Discipulado <i class="ri-arrow-down-s-line"></i></a>
           <div class="dropdown-menu">
             <a href="/discipulado"><i class="ri-graduation-cap-line"></i> Portal Estudiantes</a>
             <a href="/discipulado/paidagogos"><i class="ri-book-open-line"></i> Portal Paidagogos</a>
-            <a href="/discipulado/admin"><i class="ri-shield-user-line"></i> Administración</a>
+            <a href="/admin"><i class="ri-dashboard-line"></i> Dashboard General</a>
           </div>
         </li>
         <li><a href="#contactanos" class="nav-link">Contáctanos</a></li>
@@ -1540,24 +1548,31 @@
       mobileToggle.querySelector('i').className = navMenu.classList.contains('active') ? 'ri-close-line' : 'ri-menu-line';
     });
 
-    const discipuladoDropdown = document.getElementById('discipuladoDropdown');
-    const discipuladoToggle = document.getElementById('discipuladoToggle');
-    if (discipuladoToggle && discipuladoDropdown) {
-      discipuladoToggle.addEventListener('click', (e) => {
+    // Dropdowns estables (Discipulado y Áreas de Servicio)
+    function bindDropdown(ddId, toggleId) {
+      const dd = document.getElementById(ddId);
+      const tgl = document.getElementById(toggleId);
+      if (!dd || !tgl) return;
+      tgl.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const isOpen = discipuladoDropdown.classList.toggle('open');
-        discipuladoToggle.setAttribute('aria-expanded', String(isOpen));
+        document.querySelectorAll('.nav-dropdown.open').forEach(other => {
+          if (other !== dd) other.classList.remove('open');
+        });
+        const isOpen = dd.classList.toggle('open');
+        tgl.setAttribute('aria-expanded', String(isOpen));
       });
       document.addEventListener('click', (e) => {
-        if (!discipuladoDropdown.contains(e.target)) {
-          discipuladoDropdown.classList.remove('open');
-          discipuladoToggle.setAttribute('aria-expanded', 'false');
+        if (!dd.contains(e.target)) {
+          dd.classList.remove('open');
+          tgl.setAttribute('aria-expanded', 'false');
         }
       });
     }
+    bindDropdown('areasDropdown', 'areasToggle');
+    bindDropdown('discipuladoDropdown', 'discipuladoToggle');
     document.querySelectorAll('.nav-link').forEach(l => {
-      if (l.id !== 'discipuladoToggle') {
+      if (l.id !== 'discipuladoToggle' && l.id !== 'areasToggle') {
         l.addEventListener('click', () => navMenu.classList.remove('active'));
       }
     });

@@ -395,6 +395,46 @@ async function initDB() {
         visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         session_id VARCHAR(100)
       )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS worship_songs (
+        id VARCHAR(50) PRIMARY KEY,
+        nombre VARCHAR(220) NOT NULL,
+        tipo VARCHAR(20) NOT NULL DEFAULT 'jubilo',
+        nota VARCHAR(30),
+        bpm INTEGER,
+        voz_principal VARCHAR(180),
+        youtube_url TEXT,
+        secuencia BOOLEAN DEFAULT FALSE,
+        duracion VARCHAR(20),
+        notas_danza TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS worship_services (
+        id VARCHAR(50) PRIMARY KEY,
+        fecha DATE NOT NULL,
+        tipo_reunion VARCHAR(20) NOT NULL DEFAULT 'domingo',
+        titulo VARCHAR(180),
+        turno_voces TEXT,
+        turno_palabra_adoracion TEXT,
+        turno_danza TEXT,
+        notas_danza TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS worship_service_items (
+        id VARCHAR(50) PRIMARY KEY,
+        service_id VARCHAR(50) REFERENCES worship_services(id) ON DELETE CASCADE,
+        song_id VARCHAR(50) REFERENCES worship_songs(id) ON DELETE SET NULL,
+        orden INTEGER NOT NULL DEFAULT 1,
+        nombre VARCHAR(220) NOT NULL,
+        tipo VARCHAR(20) NOT NULL DEFAULT 'jubilo',
+        nota VARCHAR(30),
+        bpm INTEGER,
+        voz_principal VARCHAR(180),
+        youtube_url TEXT,
+        secuencia BOOLEAN DEFAULT FALSE,
+        duracion VARCHAR(20),
+        nota_danza TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }
@@ -406,5 +446,6 @@ async function initDB() {
 
 module.exports = {
   pool,
-  initDB
+  initDB,
+  hasPostgres
 };

@@ -1,0 +1,22 @@
+{
+  "name": "Iglesia Familias de Paz",
+  "short_name": "IFDP",
+  "description": "Plataforma oficial de Iglesia Familias de Paz: reuniones, predicaciones, Escuela de Discipulado, Adoración y Danza.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/images/logos-2027/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logos-2027/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1178 @@
+{
+  "songs": [
+    {
+      "nombre": "Gracias Dios",
+      "tipo": "jubilo",
+      "nota": "F",
+      "bpm": 130,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=lbewsBOafEc",
+      "secuencia": true,
+      "duracion": "4:21"
+    },
+    {
+      "nombre": "Glorioso Día",
+      "tipo": "jubilo",
+      "nota": "C",
+      "bpm": 110,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=bhPdS_ZUKg8",
+      "secuencia": true,
+      "duracion": "4:19"
+    },
+    {
+      "nombre": "Gracia Sublime",
+      "tipo": "jubilo",
+      "nota": "D",
+      "bpm": 101,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=0pOVNIsyIXM",
+      "secuencia": true,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Levanto Un Aleluya",
+      "tipo": "jubilo",
+      "nota": "D",
+      "bpm": 82,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=AHXuAQOsW5g",
+      "secuencia": true,
+      "duracion": "5:41"
+    },
+    {
+      "nombre": "Alaba",
+      "tipo": "jubilo",
+      "nota": "C",
+      "bpm": 127,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=naG_gVo8buc",
+      "secuencia": true,
+      "duracion": "5:11"
+    },
+    {
+      "nombre": "Me Gocé",
+      "tipo": "jubilo",
+      "nota": "Cm",
+      "bpm": 152,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=2Z6AV5hQB7I",
+      "secuencia": true,
+      "duracion": "6:03"
+    },
+    {
+      "nombre": "Recompensa Soy",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 87,
+      "voz_principal": "Melany Vaca & Gabriela Labra",
+      "youtube_url": "https://www.youtube.com/watch?v=wO6uK9G8qRw",
+      "secuencia": true,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Muéstrame Tu Gloria",
+      "tipo": "jubilo",
+      "nota": "Fm",
+      "bpm": 150,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=UYpM56DD6kQ",
+      "secuencia": true,
+      "duracion": "4:32"
+    },
+    {
+      "nombre": "Mix Aceite Fresco",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=tSTfbHqUbLU",
+      "secuencia": true,
+      "duracion": "7:27"
+    },
+    {
+      "nombre": "Medley (Rodeado & En Ti Confío)",
+      "tipo": "jubilo",
+      "nota": "Em",
+      "bpm": 150,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=Bgnm-8wDHso",
+      "secuencia": true,
+      "duracion": "7:08"
+    },
+    {
+      "nombre": "Medley Clásicos",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 149,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=YDDJv0ecoVo",
+      "secuencia": true,
+      "duracion": "9:51"
+    },
+    {
+      "nombre": "Medley (Bueno es Dios & Grita Canta Danza & Yo Tengo Gozo)",
+      "tipo": "jubilo",
+      "nota": "Db",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=udx1Tqqs6a0",
+      "secuencia": true,
+      "duracion": "5:32"
+    },
+    {
+      "nombre": "Medley (Flechas & La Iglesia & Las Riquiezas & Yo Haré Una Fiesta)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=udx1Tqqs6a0",
+      "secuencia": true,
+      "duracion": "12:29"
+    },
+    {
+      "nombre": "Medley (Canto de Débora & Los Que Miraron Al Señor & Ya Se Oye El Shofar)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=kBJEOCsLlig",
+      "secuencia": true,
+      "duracion": "7:38"
+    },
+    {
+      "nombre": "Medley (Danza de Amor & Cantos de Liberación & La mesa)",
+      "tipo": "jubilo",
+      "nota": "Fm",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=11km3Y4e_hM",
+      "secuencia": true,
+      "duracion": "11:12"
+    },
+    {
+      "nombre": "Medley (Danza de Amor & Me Revindicarás)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 157,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=6iM8AIMGHL4",
+      "secuencia": true,
+      "duracion": "7:05"
+    },
+    {
+      "nombre": "Medley (Heme Aquí & Ante El Rey)",
+      "tipo": "jubilo",
+      "nota": "Gm",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=qTsmeGjBp1A",
+      "secuencia": true,
+      "duracion": "9:04"
+    },
+    {
+      "nombre": "Medley (Piedra Angular & Dios Saldrá Marchando & Danza en Su Presencia)",
+      "tipo": "jubilo",
+      "nota": "C#m",
+      "bpm": 150,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=S4OD7xy6QJs",
+      "secuencia": true,
+      "duracion": "9:18"
+    },
+    {
+      "nombre": "Medley (Soy Tuyo Dios & Vino Nuevo & Derrama de Tu Vino)",
+      "tipo": "jubilo",
+      "nota": "Bm",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=MAnJ5x3ZpK0",
+      "secuencia": true,
+      "duracion": "9:26"
+    },
+    {
+      "nombre": "Medley (Fuego & Me Gozaré & La Compostura)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 156,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=V2YRfqOL_4s",
+      "secuencia": true,
+      "duracion": "11:26"
+    },
+    {
+      "nombre": "Medley (Me Gozaré & La Compostura)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 156,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://youtu.be/V2YRfqOL_4s?si=Lj-DgGukHJlJXcVb&t=276",
+      "secuencia": true,
+      "duracion": "6:53"
+    },
+    {
+      "nombre": "Medley (Me Gozaré & La Compostura & Traigo Mis Manos Llenas & Está Cayendo De Su Gloria)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 156,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=2Id7qo4bE48",
+      "secuencia": true,
+      "duracion": "12:58"
+    },
+    {
+      "nombre": "Medley Hay Gran Voz",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 150,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=Mw9VUxMAfsI",
+      "secuencia": true,
+      "duracion": "6:26"
+    },
+    {
+      "nombre": "Medley (Melodía de Unción & La Voz De Mi Amado & Libertad)",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 159,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=soFyPVNlP_s",
+      "secuencia": true,
+      "duracion": "6:25"
+    },
+    {
+      "nombre": "La Mesa",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 152,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://youtu.be/11km3Y4e_hM?si=KxsrFUl2qw-Jq2as&t=402",
+      "secuencia": true,
+      "duracion": "4:20"
+    },
+    {
+      "nombre": "Jehová Gibbor",
+      "tipo": "jubilo",
+      "nota": "Gm",
+      "bpm": 154,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=2DUNQgd7g5c",
+      "secuencia": true,
+      "duracion": "6:18"
+    },
+    {
+      "nombre": "Retorno",
+      "tipo": "jubilo",
+      "nota": "G",
+      "bpm": 145,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=sPy2MSrFV2c",
+      "secuencia": true,
+      "duracion": "5:22"
+    },
+    {
+      "nombre": "Medley (Gozo en Su Presencia)",
+      "tipo": "jubilo",
+      "nota": "F#m",
+      "bpm": 153,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=YjxsD34BDxY",
+      "secuencia": true,
+      "duracion": "6:30"
+    },
+    {
+      "nombre": "Medley (Cielos Abiertos)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 150,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=8S9bxjj0GeA",
+      "secuencia": true,
+      "duracion": "11:10"
+    },
+    {
+      "nombre": "Medley (Mi Buen Jesús & Viene El Amado)",
+      "tipo": "jubilo",
+      "nota": "C",
+      "bpm": 120,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=cQnaeRRjSmk",
+      "secuencia": true,
+      "duracion": "9:04"
+    },
+    {
+      "nombre": "Jubilo",
+      "tipo": "jubilo",
+      "nota": "F",
+      "bpm": 135,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://youtu.be/QpUU0KGYYUY?si=2uOUrI1I77FTXw0S",
+      "secuencia": true,
+      "duracion": "4:03"
+    },
+    {
+      "nombre": "Medley (El Espíritu y La Novia & Yo Me Alegré)",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 160,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=hz1a1cC2h5k",
+      "secuencia": true,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Medley Exaltación",
+      "tipo": "jubilo",
+      "nota": "Cm",
+      "bpm": 157,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=XXplnc2AfGY",
+      "secuencia": true,
+      "duracion": "13:00"
+    },
+    {
+      "nombre": "Medley (Fuego & Me Gozaré & Así Como David)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "",
+      "secuencia": false,
+      "duracion": "8:55"
+    },
+    {
+      "nombre": "Medley Sin Retorno (Danza de Amor & Cantos de Liberación & Jehová Gibbor)",
+      "tipo": "jubilo",
+      "nota": "Bm",
+      "bpm": 157,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "",
+      "secuencia": true,
+      "duracion": "11:30"
+    },
+    {
+      "nombre": "Justicia (La Promesa & Jehová Gibbor & Desierto en Paraiso)",
+      "tipo": "jubilo",
+      "nota": "Em",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=SqNwz2ghHFU",
+      "secuencia": true,
+      "duracion": "10:51"
+    },
+    {
+      "nombre": "Gozo",
+      "tipo": "jubilo",
+      "nota": "Bm",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=EbkApUXEbJU",
+      "secuencia": true,
+      "duracion": "5:27"
+    },
+    {
+      "nombre": "Medley (Le Llaman Guerrero & Jehová Es Mi Guerrero)",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 155,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=wQ0jKnRxnEo",
+      "secuencia": true,
+      "duracion": "11:39"
+    },
+    {
+      "nombre": "Paz",
+      "tipo": "jubilo",
+      "nota": "Em",
+      "bpm": 155,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=6dEaB8Oa2xE",
+      "secuencia": true,
+      "duracion": "11:23"
+    },
+    {
+      "nombre": "Medley (Traigo Mis Manos Llenas & Está Cayendo De Su Gloria)",
+      "tipo": "jubilo",
+      "nota": "Em",
+      "bpm": 156,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=E6A59S9E-xw",
+      "secuencia": true,
+      "duracion": "6:30"
+    },
+    {
+      "nombre": "Alístate",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 157,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=r2r1JgGFIkM",
+      "secuencia": false,
+      "duracion": "3:53"
+    },
+    {
+      "nombre": "Sorprende Al Rey",
+      "tipo": "jubilo",
+      "nota": "Am",
+      "bpm": 160,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=Zn64VZIC-qs",
+      "secuencia": false,
+      "duracion": "4:46"
+    },
+    {
+      "nombre": "Emanuel",
+      "tipo": "jubilo",
+      "nota": "G",
+      "bpm": 145,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=mZ_82IrJqdc",
+      "secuencia": true,
+      "duracion": "4:39"
+    },
+    {
+      "nombre": "Ante Ti",
+      "tipo": "jubilo",
+      "nota": "Em",
+      "bpm": 149,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=wl1nXHX7RkA",
+      "secuencia": false,
+      "duracion": "6:30"
+    },
+    {
+      "nombre": "Cantos De Liberación & Jehová Gibbor & Abrió El Mar",
+      "tipo": "jubilo",
+      "nota": "Dm",
+      "bpm": 160,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/live/AyGR1uPJwSM?si=p7puGuy2nbEIWSnr&t=673",
+      "secuencia": false,
+      "duracion": "9:00"
+    },
+    {
+      "nombre": "Dios de Avivamiento",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 144,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=jaVJpn8R_6g",
+      "secuencia": true,
+      "duracion": "10:37"
+    },
+    {
+      "nombre": "Santo Por Siempre",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 140,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=FsZ0b_Sa7YA",
+      "secuencia": true,
+      "duracion": "10:58"
+    },
+    {
+      "nombre": "Un Encuentro Contigo",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 140,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=aQP-L-P3938",
+      "secuencia": true,
+      "duracion": "12:00"
+    },
+    {
+      "nombre": "¿Habrá Alguno Digno?",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 130,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=szWU3l58p7Y",
+      "secuencia": true,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Derramo El Perfume",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 130,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=aC4M4SxJexg",
+      "secuencia": true,
+      "duracion": "9:43"
+    },
+    {
+      "nombre": "Santo Es El Que Vive",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 128,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=XDEco2yZqNU",
+      "secuencia": true,
+      "duracion": "10:33"
+    },
+    {
+      "nombre": "Creo En Ti",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 133,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=xJ_ZZkM5fGY",
+      "secuencia": true,
+      "duracion": "6:30"
+    },
+    {
+      "nombre": "El Pacto",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 130,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=XmrEGckHeYk",
+      "secuencia": true,
+      "duracion": "6:14"
+    },
+    {
+      "nombre": "Por Siempre Yahweh",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 144,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=KFtYrE_j6PE",
+      "secuencia": true,
+      "duracion": "8:00"
+    },
+    {
+      "nombre": "Yahweh Se Manifestará",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=Fh3HFxKdxNw",
+      "secuencia": false,
+      "duracion": "11:00"
+    },
+    {
+      "nombre": "Me Viene a Buscar",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=1zznzKFFPts",
+      "secuencia": true,
+      "duracion": "9:48"
+    },
+    {
+      "nombre": "La Bondad de Dios",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 126,
+      "voz_principal": "Teresa Banegas",
+      "youtube_url": "https://www.youtube.com/watch?v=AujdgmwCriU",
+      "secuencia": false,
+      "duracion": "5:15"
+    },
+    {
+      "nombre": "Cristo Yo Te Amo",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 123,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=jiLZGOjqszc",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Dios Es Rey",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 126,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=1l7uhXp6YHg",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Yeshua",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 130,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://youtu.be/PnFAOvhpILU?si=HLYN9ZhcrdYBWqV_",
+      "secuencia": false,
+      "duracion": "9:00"
+    },
+    {
+      "nombre": "Quién Más",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=XqxhCKeP6yc",
+      "secuencia": true,
+      "duracion": "5:29"
+    },
+    {
+      "nombre": "Que entre el Rey",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 150,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=piPS6o7flvE",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Al que Está Sentado",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 141,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=-fO6uxCSEUI",
+      "secuencia": true,
+      "duracion": "10:58"
+    },
+    {
+      "nombre": "Eres Digno de Adorar",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 130,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=h7MFAoXitac",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Quiero Arder Por Ti",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 130,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=w2FGg-lf9AA",
+      "secuencia": true,
+      "duracion": "8:53"
+    },
+    {
+      "nombre": "Es Él",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 140,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=GmKYb7nl8rM",
+      "secuencia": true,
+      "duracion": "7:33"
+    },
+    {
+      "nombre": "Digno (Worthy)",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 136,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=rx_alw9-jTs",
+      "secuencia": true,
+      "duracion": "6:18"
+    },
+    {
+      "nombre": "Como En El Cielo",
+      "tipo": "adoracion",
+      "nota": "A",
+      "bpm": 140,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=A-59R5QW0qg",
+      "secuencia": false,
+      "duracion": "7:19"
+    },
+    {
+      "nombre": "Tus Cuerdas de Amor",
+      "tipo": "adoracion",
+      "nota": "A",
+      "bpm": 134,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=yDdyDDAWRcM",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Haz Brotar Aguas Vivas",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 82,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=Lhwxmm46CbU",
+      "secuencia": true,
+      "duracion": "6:00"
+    },
+    {
+      "nombre": "Deseable",
+      "tipo": "adoracion",
+      "nota": "F",
+      "bpm": 132,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=oKTKNnDbMao",
+      "secuencia": false,
+      "duracion": "6:00"
+    },
+    {
+      "nombre": "Nada Más",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 136,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=J9tE9C8oUaE",
+      "secuencia": false,
+      "duracion": "5:10"
+    },
+    {
+      "nombre": "Tu Mirada",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 108,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=azWch5ooJ34",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Temprano Yo Te Buscaré",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 124,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=LjgSRrwaQb8",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Mora En Mi Vida",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 140,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=B8C_LqGiujA",
+      "secuencia": true,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Cuan Grande Es Dios",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 144,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=drFvhcWYS3U",
+      "secuencia": false,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "El Shaddai",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 138,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=xKWhuP8I1kc",
+      "secuencia": true,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Declaro a Jesús",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 146,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=_wzGvHp0k6c",
+      "secuencia": true,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Digno",
+      "tipo": "adoracion",
+      "nota": "E",
+      "bpm": 130,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=EFwm3O2WTs8",
+      "secuencia": false,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Que Ruja El León",
+      "tipo": "adoracion",
+      "nota": "Bb",
+      "bpm": 140,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=BnSW2Zq17dQ",
+      "secuencia": true,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Salón Del Trono",
+      "tipo": "adoracion",
+      "nota": "Bb",
+      "bpm": 156,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=Ic0ndn_RCIk",
+      "secuencia": true,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Mi Plenitud",
+      "tipo": "adoracion",
+      "nota": "Bb",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=l4nT560iuqk",
+      "secuencia": false,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Rodeado",
+      "tipo": "adoracion",
+      "nota": "C",
+      "bpm": 148,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=hJjiwf2MDzQ",
+      "secuencia": false,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "Amor Sin Condición",
+      "tipo": "adoracion",
+      "nota": "C",
+      "bpm": 74,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=FddTL87wIhM",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Agnus Dei",
+      "tipo": "adoracion",
+      "nota": "NN",
+      "bpm": 136,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=LxGttpb760U",
+      "secuencia": false,
+      "duracion": "6:00"
+    },
+    {
+      "nombre": "Preciosa Sangre",
+      "tipo": "adoracion",
+      "nota": "F",
+      "bpm": 140,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=6gO9rCFJ1wk",
+      "secuencia": true,
+      "duracion": "7.00"
+    },
+    {
+      "nombre": "Tú Proveerás",
+      "tipo": "adoracion",
+      "nota": "NN",
+      "bpm": 144,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=VPKKh9Aikbo",
+      "secuencia": true,
+      "duracion": "9:19"
+    },
+    {
+      "nombre": "Pues Tu Nombre Es Santo & Toda Gloria",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 120,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=jiqPxxERiR0",
+      "secuencia": true,
+      "duracion": "10:00"
+    },
+    {
+      "nombre": "Gracias",
+      "tipo": "adoracion",
+      "nota": "F",
+      "bpm": 125,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=NyFNmIGVtoU",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Sobre Alas De Paloma",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 120,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=N5n3BsFHGhY",
+      "secuencia": true,
+      "duracion": "8:27"
+    },
+    {
+      "nombre": "Tú Eres Santo",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 129,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=HoqX8MdmDAw",
+      "secuencia": false,
+      "duracion": "6:00"
+    },
+    {
+      "nombre": "Algo Está Pasando",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 136,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=jw0oO0d63MQ",
+      "secuencia": true,
+      "duracion": "7:26"
+    },
+    {
+      "nombre": "Digno Es El Cordero",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 70,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=lImsChcH8pM",
+      "secuencia": false,
+      "duracion": "9:30"
+    },
+    {
+      "nombre": "Al Estar Ante Ti",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 144,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Al Estar Aquí",
+      "tipo": "adoracion",
+      "nota": "A",
+      "bpm": 114,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=77pgHk5PSyk",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Loor Al Rey",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 125,
+      "voz_principal": "Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=4XSbyk-FzUg",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Yo Navegaré",
+      "tipo": "adoracion",
+      "nota": "Am",
+      "bpm": 135,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "https://www.youtube.com/watch?v=ZZzAXlImqi4",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Ven Espíritu Santo",
+      "tipo": "adoracion",
+      "nota": "Am",
+      "bpm": 75,
+      "voz_principal": "Melany Vaca & Christopher Rodríguez",
+      "youtube_url": "",
+      "secuencia": false,
+      "duracion": "5:00"
+    },
+    {
+      "nombre": "Gracias (Hannah Ponce)",
+      "tipo": "adoracion",
+      "nota": "D",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=FhVQ9BiaqPA",
+      "secuencia": false,
+      "duracion": "4:00"
+    },
+    {
+      "nombre": "El Fuego de Tus Ojos",
+      "tipo": "adoracion",
+      "nota": "C",
+      "bpm": 133,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=YWjVTowxWHI",
+      "secuencia": false,
+      "duracion": "7:00"
+    },
+    {
+      "nombre": "La Sunamita",
+      "tipo": "adoracion",
+      "nota": "C",
+      "bpm": 130,
+      "voz_principal": "Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=XsD_NIGDRSo",
+      "secuencia": false,
+      "duracion": "8:00"
+    },
+    {
+      "nombre": "Espíritu De Dios",
+      "tipo": "adoracion",
+      "nota": "C",
+      "bpm": 144,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=5vCOxYdv-U4",
+      "secuencia": false,
+      "duracion": "4:30"
+    },
+    {
+      "nombre": "Ven Señor Jesús",
+      "tipo": "adoracion",
+      "nota": "A",
+      "bpm": 136,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=uQzJDK_FEOY",
+      "secuencia": false,
+      "duracion": "4:00"
+    },
+    {
+      "nombre": "Llevame Al Lugar Santísimo",
+      "tipo": "adoracion",
+      "nota": "G",
+      "bpm": 118,
+      "voz_principal": "Christopher Rodríguez & Melany Vaca",
+      "youtube_url": "https://www.youtube.com/watch?v=DhyvZZTfPOQ",
+      "secuencia": false,
+      "duracion": "7:00"
+    }
+  ],
+  "services": [
+    {
+      "fecha": "2026-12-27",
+      "tipo_reunion": "domingo",
+      "titulo": "Reunión General Domingo",
+      "turno_voces": "Melany Vaca, Javiera Urzúa",
+      "turno_palabra_adoracion": "Javiera Urzúa",
+      "turno_danza": "",
+      "notas_danza": "",
+      "items": [
+        {
+          "orden": 1,
+          "nombre": "Alaba",
+          "tipo": "jubilo",
+          "nota": "C",
+          "bpm": 127,
+          "voz_principal": "Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=naG_gVo8buc",
+          "secuencia": true,
+          "duracion": "5:11"
+        },
+        {
+          "orden": 2,
+          "nombre": "Medley (Mi Buen Jesús & Viene El Amado)",
+          "tipo": "jubilo",
+          "nota": "C",
+          "bpm": 120,
+          "voz_principal": "Christopher Rodríguez",
+          "youtube_url": "https://www.youtube.com/watch?v=cQnaeRRjSmk",
+          "secuencia": true,
+          "duracion": "9:04"
+        },
+        {
+          "orden": 3,
+          "nombre": "Mix Aceite Fresco",
+          "tipo": "jubilo",
+          "nota": "Am",
+          "bpm": 155,
+          "voz_principal": "Christopher Rodríguez & Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=tSTfbHqUbLU",
+          "secuencia": true,
+          "duracion": "7:27"
+        },
+        {
+          "orden": 4,
+          "nombre": "Digno (Worthy)",
+          "tipo": "adoracion",
+          "nota": "C",
+          "bpm": 136,
+          "voz_principal": "Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=rx_alw9-jTs",
+          "secuencia": false,
+          "duracion": "6:18"
+        },
+        {
+          "orden": 5,
+          "nombre": "Espíritu De Dios",
+          "tipo": "adoracion",
+          "nota": "C",
+          "bpm": 144,
+          "voz_principal": "Christopher Rodríguez & Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=5vCOxYdv-U4",
+          "secuencia": false,
+          "duracion": "4:30"
+        },
+        {
+          "orden": 6,
+          "nombre": "El Fuego de Tus Ojos",
+          "tipo": "adoracion",
+          "nota": "C",
+          "bpm": 133,
+          "voz_principal": "Christopher Rodríguez & Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=YWjVTowxWHI",
+          "secuencia": false,
+          "duracion": "7:00"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-12-30",
+      "tipo_reunion": "miercoles",
+      "titulo": "Reunión General Miércoles",
+      "turno_voces": "Melany Vaca, Javiera Urzúa",
+      "turno_palabra_adoracion": "",
+      "turno_danza": "",
+      "notas_danza": "",
+      "items": [
+        {
+          "orden": 1,
+          "nombre": "Gracia Sublime",
+          "tipo": "jubilo",
+          "nota": "D",
+          "bpm": 101,
+          "voz_principal": "Christopher Rodríguez",
+          "youtube_url": "https://www.youtube.com/watch?v=0pOVNIsyIXM",
+          "secuencia": true,
+          "duracion": "5:00"
+        },
+        {
+          "orden": 2,
+          "nombre": "Justicia (La Promesa & Jehová Gibbor & Desierto en Paraiso)",
+          "tipo": "jubilo",
+          "nota": "Em",
+          "bpm": 155,
+          "voz_principal": "Melany Vaca & Christopher Rodríguez",
+          "youtube_url": "https://www.youtube.com/watch?v=SqNwz2ghHFU",
+          "secuencia": true,
+          "duracion": "10:51"
+        },
+        {
+          "orden": 3,
+          "nombre": "La Sunamita",
+          "tipo": "adoracion",
+          "nota": "C",
+          "bpm": 130,
+          "voz_principal": "Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=XsD_NIGDRSo",
+          "secuencia": false,
+          "duracion": "8:00"
+        },
+        {
+          "orden": 4,
+          "nombre": "Rodeado",
+          "tipo": "adoracion",
+          "nota": "C",
+          "bpm": 148,
+          "voz_principal": "Melany Vaca",
+          "youtube_url": "https://www.youtube.com/watch?v=hJjiwf2MDzQ",
+          "secuencia": false,
+          "duracion": "7:00"
+        }
+      ]
+    }
+  ]
+}
