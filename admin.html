@@ -1157,6 +1157,19 @@
         <h3 id="hermModalTitle" style="margin-bottom:14px;">Nuevo Hermano</h3>
         <form id="hermanoForm">
           <input type="hidden" id="hmId">
+          <div style="display:flex; align-items:center; gap:14px; background:#F8FAFC; border:1px solid var(--border-light); border-radius:12px; padding:10px 12px; margin-bottom:14px;">
+            <img id="hmFotoPreview" src="/images/logos-2027/avatar-lego-hombre.svg" style="width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #CBD5E1; background:#FFF; flex-shrink:0;">
+            <div style="flex:1;">
+              <div style="font-size:0.8rem; font-weight:700; margin-bottom:5px;">Foto de Perfil del Hermano</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <label class="btn btn-outline" style="padding:5px 12px; font-size:0.76rem; cursor:pointer; margin:0;">
+                  <i class="ri-camera-line"></i> Subir / Cambiar Foto
+                  <input type="file" id="hmFotoInput" accept="image/*" style="display:none;">
+                </label>
+                <button type="button" onclick="hmClearFoto()" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem; color:#DC2626; border-color:#FECACA;">Quitar</button>
+              </div>
+            </div>
+          </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div class="form-group"><label>Nombre Completo</label><input id="hmNombre" required></div>
             <div class="form-group"><label>Usuario (login)</label><input id="hmUsername" required></div>
@@ -3632,8 +3645,37 @@
       }).join('') || '<p style="color:var(--text-secondary);">No hay hermanos que coincidan.</p>';
     }
 
+    let hmCurrentFotoUrl = null;
+
+    function hmClearFoto() {
+      hmCurrentFotoUrl = null;
+      const sx = document.getElementById('hmSexo')?.value || 'M';
+      document.getElementById('hmFotoPreview').src = sx === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg';
+    }
+
+    document.getElementById('hmFotoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 240; canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+          hmCurrentFotoUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('hmFotoPreview').src = hmCurrentFotoUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     async function openHermanoModal(id) {
       document.getElementById('hermanoForm').reset();
+      document.getElementById('hmFotoInput').value = '';
       if (!orgMinistries.length && isFullAdmin) {
         try {
           const r = await fetch('/api/admin/orgchart', { credentials: 'include' });
@@ -3671,9 +3713,13 @@
         document.getElementById('hmPermCuna').checked = Boolean(m.permisoCunaLider);
         document.getElementById('hmPermEvang').checked = Boolean(m.permisoEvangelismoLider);
         document.getElementById('hmPermSeg').checked = Boolean(m.permisoSeguridadLider);
+        hmCurrentFotoUrl = m.fotoUrl || null;
+        document.getElementById('hmFotoPreview').src = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
       } else {
         document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
         document.getElementById('hmId').value = '';
+        hmCurrentFotoUrl = null;
+        document.getElementById('hmFotoPreview').src = '/images/logos-2027/avatar-lego-hombre.svg';
       }
       document.getElementById('hermanoModal').style.display = 'flex';
     }
@@ -3703,6 +3749,7 @@
         permisoCunaLider: document.getElementById('hmPermCuna').checked,
         permisoEvangelismoLider: document.getElementById('hmPermEvang').checked,
         permisoSeguridadLider: document.getElementById('hmPermSeg').checked,
+        fotoUrl: hmCurrentFotoUrl,
         ministryIds
       };
       const res = await fetch(id ? `/api/admin/hermandad/${id}` : '/api/admin/hermandad', {
