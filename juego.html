@@ -3,133 +3,317 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>IFDP Runner · Juego Secreto</title>
+  <title>La Carrera de la Fe IFDP</title>
   <meta name="theme-color" content="#0F172A">
-  <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/images/game/ovejita-ifdp.png">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+      background: radial-gradient(circle at top, #1E293B 0%, #0B1120 100%);
       color: #F8FAFC;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 14px 40px;
+      padding: 14px 12px 42px;
+      user-select: none;
+      -webkit-user-select: none;
     }
+    .pixel-font { font-family: 'Press Start 2P', monospace; }
     .top {
-      width: 100%; max-width: 780px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
+      width: 100%; max-width: 880px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 12px;
     }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 50%; background: #FFF; padding: 2px; border: 2px solid #F59E0B; }
+    .brand h1 { font-size: clamp(0.75rem, 2.2vw, 1.05rem); color: #FCD34D; line-height: 1.3; }
     .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: none; border-radius: 999px; padding: 8px 15px;
-      font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer;
-      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 999px; padding: 8px 14px;
+      font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+      text-decoration: none; transition: transform 0.12s;
     }
+    .btn:active { transform: scale(0.95); }
     .btn-gold { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFF; }
-    .btn-dark { background: rgba(255,255,255,0.12); color: #FFF; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-dark { background: rgba(255,255,255,0.12); color: #FFF; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-sky { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: #FFF; }
     .card {
-      width: 100%; max-width: 780px;
-      background: rgba(15,23,42,0.75); border: 1.5px solid rgba(245,158,11,0.35);
-      border-radius: 22px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      width: 100%; max-width: 880px;
+      background: rgba(15,23,42,0.82); border: 2px solid rgba(245,158,11,0.42);
+      border-radius: 22px; padding: 14px; box-shadow: 0 22px 54px rgba(0,0,0,0.45);
+      position: relative;
     }
     .hud {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 10px; font-weight: 800; font-size: 0.92rem;
+      margin-bottom: 8px; font-weight: 800; font-size: 0.85rem;
     }
+    .hud-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.78rem;
+    }
+    .pill.blessed {
+      background: rgba(245,158,11,0.28); border-color: #FCD34D; color: #FDE68A;
+      animation: pulse 0.7s infinite alternate;
+    }
+    @keyframes pulse { from { box-shadow: 0 0 6px #F59E0B; } to { box-shadow: 0 0 18px #FDE68A; } }
+
+    .stage-wrap { position: relative; width: 100%; }
     canvas {
       width: 100%; height: auto; display: block;
-      background: #FFFBEB; border-radius: 14px; border: 2px solid #F59E0B;
-      touch-action: manipulation; cursor: pointer;
+      border-radius: 14px; border: 3px solid #F59E0B;
+      image-rendering: pixelated; touch-action: none; cursor: pointer;
     }
-    .hint { text-align: center; font-size: 0.8rem; color: #CBD5E1; margin-top: 10px; }
+
+    /* Pastor pop-up en la esquina superior derecha del juego */
+    #pastorPopup {
+      position: absolute; top: 10px; right: 10px; z-index: 15;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(15,23,42,0.92); border: 2px solid #FCD34D;
+      border-radius: 14px; padding: 6px 10px; max-width: 260px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      transform: translateX(130%); opacity: 0;
+      transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), opacity 0.25s;
+      pointer-events: none;
+    }
+    #pastorPopup.show { transform: translateX(0); opacity: 1; }
+    #pastorPopup img { width: 44px; height: 44px; image-rendering: pixelated; flex-shrink: 0; }
+    #pastorPopupText { font-size: 0.72rem; font-weight: 800; color: #FEF3C7; line-height: 1.25; }
+
+    .music-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-top: 10px; padding: 10px 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+    }
+    .music-bar select {
+      flex: 1; min-width: 190px; padding: 7px 10px; border-radius: 999px;
+      border: 1px solid rgba(252,211,77,0.45); background: #0F172A; color: #FFF;
+      font-family: inherit; font-size: 14px; font-weight: 700;
+    }
+    .mob-controls {
+      display: none; gap: 10px; margin-top: 10px;
+    }
+    .mob-btn {
+      flex: 1; padding: 14px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.2);
+      font-family: inherit; font-size: 0.92rem; font-weight: 800; color: #FFF; cursor: pointer;
+    }
+    @media (max-width: 780px) {
+      .mob-controls { display: flex; }
+      #pastorPopup { max-width: 195px; padding: 5px 8px; }
+      #pastorPopup img { width: 34px; height: 34px; }
+      #pastorPopupText { font-size: 0.64rem; }
+    }
     .lb-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.06);
       margin-bottom: 6px; font-size: 0.88rem;
     }
-    .lb-row:first-child { background: rgba(245,158,11,0.22); border: 1px solid rgba(252,211,77,0.5); }
+    .lb-row:first-child { background: rgba(245,158,11,0.26); border: 1px solid #FCD34D; }
+    .lb-row:nth-child(2) { background: rgba(226,232,240,0.14); border: 1px solid rgba(226,232,240,0.4); }
+    .lb-row:nth-child(3) { background: rgba(217,119,6,0.16); border: 1px solid rgba(217,119,6,0.4); }
     input[type="text"] {
       padding: 8px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.25);
       background: rgba(255,255,255,0.1); color: #FFF; font-family: inherit; font-size: 16px;
     }
-    #ytMusicWrap { position: fixed; left: -9999px; top: -9999px; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
   <div class="top">
-    <a href="/" class="btn btn-dark"><i class="ri-arrow-left-line"></i> Volver</a>
-    <div style="font-weight:800; font-size:1.05rem; color:#FCD34D;"><i class="ri-gamepad-fill"></i> IFDP Runner</div>
-    <button type="button" id="musicBtn" class="btn btn-gold" onclick="toggleMusic()"><i class="ri-music-2-fill"></i> Música CCINT 2x</button>
+    <div class="brand">
+      <img src="/images/game/ovejita-ifdp.png" alt="Ovejita de la Paz">
+      <h1 class="pixel-font">La Carrera de la Fe IFDP</h1>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="/" class="btn btn-dark"><i class="ri-arrow-left-line"></i> Inicio</a>
+      <button type="button" id="sfxBtn" class="btn btn-dark" onclick="toggleSfx()"><i class="ri-volume-up-fill"></i> SFX</button>
+    </div>
   </div>
 
   <div class="card">
     <div class="hud">
-      <span>Puntos: <strong id="scoreEl" style="color:#FCD34D;">0</strong> · Récord: <strong id="bestEl" style="color:#38BDF8;">0</strong></span>
-      <span id="playerLabel" style="font-size:0.82rem; color:#CBD5E1;">Cargando jugador...</span>
+      <div class="hud-pills">
+        <span class="pill">Puntos: <strong id="scoreEl" style="color:#FCD34D;">0</strong></span>
+        <span class="pill">Nivel: <strong id="levelEl" style="color:#38BDF8;">1</strong></span>
+        <span class="pill">Récord: <strong id="bestEl" style="color:#4ADE80;">0</strong></span>
+        <span class="pill blessed" id="blessPill" style="display:none;">✨ BENDICIÓN: <strong id="blessSec">10</strong>s</span>
+      </div>
+      <span id="playerLabel" style="font-size:0.78rem; color:#CBD5E1;">Cargando...</span>
     </div>
-    <canvas id="game" width="740" height="240"></canvas>
-    <div class="hint">Presiona <strong>Espacio / ↑</strong> o <strong>toca la pantalla</strong> para saltar · Música oficial CCINT a velocidad <strong>2x</strong></div>
+
+    <div class="stage-wrap">
+      <canvas id="game" width="840" height="300"></canvas>
+      <div id="pastorPopup">
+        <img src="/images/game/pastor-pixel.png" alt="Pastor Christopher">
+        <div id="pastorPopupText">¡Sigue adelante!</div>
+      </div>
+    </div>
+
+    <div class="mob-controls">
+      <button type="button" class="mob-btn" id="duckBtn" style="background:rgba(14,165,233,0.28); border-color:#38BDF8;">⬇️ Agacharse</button>
+      <button type="button" class="mob-btn" id="jumpBtn" style="background:linear-gradient(135deg,#F59E0B,#EA580C); border-color:#FCD34D;">⬆️ Saltar</button>
+    </div>
+
+    <div class="music-bar">
+      <button type="button" id="musicBtn" class="btn btn-gold" onclick="toggleMusic()"><i class="ri-play-fill"></i> Música 1.3x</button>
+      <select id="songSelect" onchange="changeSong(this.value)">
+        <option value="0">🐝 Las Avispas (¡Evento especial!)</option>
+        <option value="1">💃 Así como David Danzaba</option>
+        <option value="2">🎶 Medley Gozo en Su Presencia — CCINT</option>
+        <option value="3">🙌 Traigo mis manos llenas — CCINT</option>
+        <option value="4">🔥 El Espíritu y la Novia — CCINT</option>
+        <option value="5">✨ Ante Ti / Me Gozaré — CCINT</option>
+      </select>
+      <span style="font-size:0.74rem; color:#FCD34D; font-weight:800;">Velocidad: 1.3x</span>
+    </div>
+
     <div id="guestWrap" style="display:none; justify-content:center; gap:8px; margin-top:10px;">
-      <input type="text" id="guestName" placeholder="Tu nombre para el ranking" maxlength="40">
+      <input type="text" id="guestName" placeholder="Tu nombre para el Top 10" maxlength="40">
     </div>
+    <p style="text-align:center; font-size:0.76rem; color:#94A3B8; margin-top:8px;">
+      PC: <strong>Espacio / ↑</strong> salta · <strong>↓ / S</strong> se agacha &nbsp;|&nbsp; Celular: botones o toca la pantalla
+    </p>
   </div>
 
-  <div class="card" style="margin-top:16px;">
-    <h3 style="font-size:1.02rem; margin-bottom:10px; color:#FCD34D;"><i class="ri-trophy-fill"></i> Top 10 Puntajes</h3>
+  <div class="card" style="margin-top:14px;">
+    <h3 style="font-size:0.98rem; margin-bottom:10px; color:#FCD34D; display:flex; align-items:center; gap:6px;"><i class="ri-trophy-fill"></i> Top 10 Puntajes Eternos (Guardados en Servidor)</h3>
     <div id="leaderboard"><p style="color:#94A3B8; font-size:0.84rem;">Cargando ranking...</p></div>
   </div>
 
-  <div id="ytMusicWrap"><div id="ytPlayer"></div></div>
+  <audio id="bgAudio" preload="none"></audio>
 
   <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const GROUND = 198;
-    let player = { x: 70, y: GROUND - 42, w: 32, h: 42, vy: 0, grounded: true };
-    let obstacles = [];
-    let clouds = [{ x: 180, y: 42 }, { x: 460, y: 60 }, { x: 670, y: 34 }];
-    let score = 0, speed = 6, running = false, gameOver = false, spawnTimer = 0, frame = 0;
-    let currentUser = null;
-    let bestLocal = Number(localStorage.getItem('ifdp_runner_best') || '0');
-    document.getElementById('bestEl').textContent = bestLocal;
-
-    // YouTube IFrame API: música oficial CCINT a 2x
-    let ytPlayer = null, musicOn = false, ytReady = false;
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
-
-    window.onYouTubeIframeAPIReady = function () {
-      ytPlayer = new YT.Player('ytPlayer', {
-        videoId: 'zJOMVsvbow0',
-        playerVars: { autoplay: 0, loop: 1, playlist: 'zJOMVsvbow0', controls: 0 },
-        events: {
-          onReady: () => { ytReady = true; try { ytPlayer.setPlaybackRate(2); } catch (_) {} },
-          onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) { try { ytPlayer.setPlaybackRate(2); } catch (_) {} } }
-        }
-      });
-    };
+    // =========================================================================
+    // CONFIGURACIÓN DE MÚSICA (6 CANCIONES REALES A VELOCIDAD 1.3x)
+    // =========================================================================
+    const SONGS = [
+      { title: 'Las Avispas', url: '/audio/game/las-avispas.m4a', isAvispas: true },
+      { title: 'Así como David Danzaba', url: '/audio/game/david-danzaba.m4a', isAvispas: false },
+      { title: 'Medley Gozo en Su Presencia', url: '/audio/game/medley-gozo.m4a', isAvispas: false },
+      { title: 'Traigo mis manos llenas', url: '/audio/game/traigo-mis-manos.m4a', isAvispas: false },
+      { title: 'El Espíritu y la Novia', url: '/audio/game/espiritu-y-novia.m4a', isAvispas: false },
+      { title: 'Ante Ti / Me Gozaré', url: '/audio/game/ante-ti-me-gozare.m4a', isAvispas: false }
+    ];
+    const audio = document.getElementById('bgAudio');
+    let songIdx = 0;
+    let musicOn = false;
+    audio.src = SONGS[0].url;
+    audio.playbackRate = 1.3;
+    audio.addEventListener('ended', () => {
+      songIdx = (songIdx + 1) % SONGS.length;
+      document.getElementById('songSelect').value = String(songIdx);
+      audio.src = SONGS[songIdx].url;
+      audio.playbackRate = 1.3;
+      if (musicOn) audio.play().catch(() => {});
+    });
 
     function toggleMusic() {
       const btn = document.getElementById('musicBtn');
-      if (!ytReady || !ytPlayer) { alert('Cargando reproductor CCINT, intenta en un segundo.'); return; }
-      if (!musicOn) {
-        musicOn = true;
-        ytPlayer.setPlaybackRate(2);
-        ytPlayer.playVideo();
-        btn.innerHTML = '<i class="ri-volume-up-fill"></i> CCINT 2x: ON';
+      musicOn = !musicOn;
+      if (musicOn) {
+        audio.playbackRate = 1.3;
+        audio.play().catch(() => {});
+        btn.innerHTML = '<i class="ri-pause-fill"></i> Pausar 1.3x';
       } else {
-        musicOn = false;
-        ytPlayer.pauseVideo();
-        btn.innerHTML = '<i class="ri-volume-mute-fill"></i> CCINT 2x: OFF';
+        audio.pause();
+        btn.innerHTML = '<i class="ri-play-fill"></i> Música 1.3x';
       }
     }
+    function changeSong(idx) {
+      songIdx = Number(idx) || 0;
+      audio.src = SONGS[songIdx].url;
+      audio.playbackRate = 1.3;
+      if (musicOn) audio.play().catch(() => {});
+    }
+    function isLasAvispasPlaying() {
+      return musicOn && SONGS[songIdx].isAvispas && !audio.paused;
+    }
 
+    // =========================================================================
+    // EFECTOS DE SONIDO RETRO (Web Audio API)
+    // =========================================================================
+    let sfxOn = true, actx = null;
+    function ensureAudioCtx() { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } }
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      document.getElementById('sfxBtn').innerHTML = sfxOn ? '<i class="ri-volume-up-fill"></i> SFX' : '<i class="ri-volume-mute-fill"></i> SFX';
+    }
+    function playTone(freq1, freq2, dur, type = 'square', vol = 0.08) {
+      if (!sfxOn) return;
+      ensureAudioCtx();
+      if (!actx) return;
+      if (actx.state === 'suspended') actx.resume();
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq1, actx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq2, actx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, actx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(); osc.stop(actx.currentTime + dur);
+    }
+    const sfxJump = () => playTone(260, 620, 0.14, 'square', 0.07);
+    const sfxDuck = () => playTone(220, 120, 0.08, 'triangle', 0.05);
+    const sfxBless = () => { playTone(523, 784, 0.18, 'triangle', 0.1); setTimeout(() => playTone(659, 1046, 0.25, 'triangle', 0.1), 130); };
+    const sfxLevel = () => { playTone(440, 660, 0.12, 'square', 0.07); setTimeout(() => playTone(660, 880, 0.18, 'square', 0.07), 110); };
+    const sfxWasp = () => playTone(160, 290, 0.22, 'sawtooth', 0.05);
+    const sfxOver = () => playTone(260, 75, 0.42, 'sawtooth', 0.09);
+
+    // =========================================================================
+    // SPRITES Y ESTADO DEL JUEGO
+    // =========================================================================
+    const pastorImg = new Image();
+    pastorImg.src = '/images/game/pastor-pixel.png';
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const GROUND = 248;
+
+    let currentUser = null;
+    let bestLocal = Number(localStorage.getItem('ifdp_carrera_best') || '0');
+    document.getElementById('bestEl').textContent = bestLocal;
+
+    let player = { x: 96, y: GROUND - 50, w: 34, h: 50, vy: 0, grounded: true, ducking: false, scared: 0 };
+    let obstacles = [];
+    let particles = [];
+    let sweatDrops = [];
+    let oilDrops = [];
+    let stars = Array.from({ length: 38 }, () => ({ x: Math.random() * W, y: Math.random() * 140, s: Math.random() > 0.7 ? 3 : 2 }));
+    let clouds = [{ x: 140, y: 48, w: 68 }, { x: 420, y: 74, w: 86 }, { x: 690, y: 42, w: 72 }];
+    let sceneryOffset = 0;
+
+    let score = 0, level = 1, speed = 6.2, running = false, gameOver = false, frame = 0, spawnTimer = 58;
+    let invincibilityTimer = 0; // 10 segundos de bendición
+
+    // Evento Pastor Pop-Up (esquina superior derecha)
+    const PASTOR_QUOTES = [
+      '¡Sigue adelante, tú puedes!',
+      '¡Todo lo puedes en Cristo!',
+      '¡No te rindas, familia!',
+      '¡Fija tus ojos en Jesús!',
+      '¡Corre con fe, te estamos apoyando!',
+      '¡Dios va delante de ti!'
+    ];
+    let popupCooldown = 540;
+    let popupHideTimer = 0;
+
+    // Evento Pastor corriendo + aceite + "Te bendigo"
+    let blessCooldown = 980; // ~16s
+    let pastorEvent = null; // { phase: 'enter'|'pour'|'exit', x, y, timer }
+
+    // Evento Las Avispas (diablo + Dios + enjambre de avispas)
+    let avispasCooldown = 360;
+    let avispasEvent = null; // { devilX, devilY, devilHp, fleeing, godAlpha, wasps: [], timer }
+
+    // =========================================================================
+    // RANKING Y USUARIO
+    // =========================================================================
     async function loadUserAndBoard() {
       try {
         const mr = await fetch('/api/me', { credentials: 'include' });
@@ -142,7 +326,7 @@
         }
       } catch (_) {}
       if (!currentUser) {
-        document.getElementById('playerLabel').textContent = 'Invitado';
+        document.getElementById('playerLabel').textContent = 'Modo Invitado';
         document.getElementById('guestWrap').style.display = 'flex';
       }
       refreshBoard();
@@ -154,13 +338,11 @@
         const d = await r.json();
         const rows = d.scores || [];
         document.getElementById('leaderboard').innerHTML = rows.length
-          ? rows.map((x, i) => `
-              <div class="lb-row">
-                <span><strong>#${i + 1}</strong> ${String(x.playerName || '').replace(/</g,'&lt;')}</span>
-                <strong style="color:#FCD34D;">${x.score} pts</strong>
-              </div>
-            `).join('')
-          : '<p style="color:#94A3B8; font-size:0.84rem;">¡Sé el primero en registrar un puntaje!</p>';
+          ? rows.map((x, i) => {
+              const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : `#${i + 1}`));
+              return `<div class="lb-row"><span><strong>${medal}</strong> ${String(x.playerName || '').replace(/</g,'&lt;')}</span><strong style="color:#FCD34D;">${x.score} pts</strong></div>`;
+            }).join('')
+          : '<p style="color:#94A3B8; font-size:0.84rem;">¡Sé el primero en entrar al Top 10!</p>';
       } catch (_) {}
     }
 
@@ -168,7 +350,7 @@
       if (finalScore <= 0) return;
       if (finalScore > bestLocal) {
         bestLocal = finalScore;
-        localStorage.setItem('ifdp_runner_best', String(bestLocal));
+        localStorage.setItem('ifdp_carrera_best', String(bestLocal));
         document.getElementById('bestEl').textContent = bestLocal;
       }
       const playerName = currentUser ? currentUser.nombre : (document.getElementById('guestName').value.trim() || 'Invitado');
@@ -181,120 +363,569 @@
       } catch (_) {}
     }
 
-    function resetGame() {
-      obstacles = [];
-      player.y = GROUND - player.h;
-      player.vy = 0;
-      player.grounded = true;
-      score = 0;
-      speed = 6;
-      spawnTimer = 60;
-      gameOver = false;
-      running = true;
-      if (ytReady && musicOn) { try { ytPlayer.setPlaybackRate(2); ytPlayer.playVideo(); } catch (_) {} }
+    // =========================================================================
+    // CONTROLES
+    // =========================================================================
+    function showPastorPopup(msg) {
+      const pop = document.getElementById('pastorPopup');
+      document.getElementById('pastorPopupText').textContent = msg || PASTOR_QUOTES[Math.floor(Math.random() * PASTOR_QUOTES.length)];
+      pop.classList.add('show');
+      popupHideTimer = 210; // ~3.5s
     }
 
-    function jump() {
+    function resetGame() {
+      obstacles = []; particles = []; sweatDrops = []; oilDrops = [];
+      player.y = GROUND - 50; player.h = 50; player.vy = 0; player.grounded = true; player.ducking = false; player.scared = 0;
+      score = 0; level = 1; speed = 6.2; spawnTimer = 58;
+      invincibilityTimer = 0; pastorEvent = null; avispasEvent = null;
+      popupCooldown = 360; blessCooldown = 840; avispasCooldown = 260;
+      gameOver = false; running = true;
+      document.getElementById('blessPill').style.display = 'none';
+      if (musicOn) { audio.playbackRate = 1.3; audio.play().catch(() => {}); }
+      showPastorPopup('¡A correr la carrera de la fe!');
+    }
+
+    function doJump() {
       if (!running || gameOver) { resetGame(); return; }
       if (player.grounded) {
-        player.vy = -13.2;
+        player.ducking = false;
+        player.h = 50;
+        player.vy = -14.2;
         player.grounded = false;
+        sfxJump();
+        for (let i = 0; i < 6; i++) {
+          particles.push({ x: player.x + 12 + Math.random() * 14, y: GROUND - 2, vx: -1 - Math.random() * 2, vy: -1 - Math.random() * 2, life: 16, c: '#FCD34D' });
+        }
+      }
+    }
+
+    function setDuck(on) {
+      if (!running || gameOver) return;
+      if (on && !player.ducking && player.grounded) {
+        player.ducking = true;
+        player.h = 28;
+        player.y = GROUND - 28;
+        sfxDuck();
+      } else if (!on && player.ducking) {
+        player.ducking = false;
+        player.h = 50;
+        player.y = GROUND - 50;
       }
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); doJump(); }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); setDuck(true); }
     });
-    canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jump(); });
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
+    });
+    canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+    document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+    document.getElementById('duckBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); setDuck(true); });
+    document.getElementById('duckBtn').addEventListener('pointerup', () => setDuck(false));
+    document.getElementById('duckBtn').addEventListener('pointerleave', () => setDuck(false));
 
-    function drawRunner() {
-      // Cuerpo simple estilizado (personaje IFDP)
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(player.x + 4, player.y + 12, 24, 22);
-      // Cabeza
-      ctx.fillStyle = '#F59E0B';
-      ctx.beginPath(); ctx.arc(player.x + 16, player.y + 9, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(player.x + 19, player.y + 6, 3, 3);
-      // Piernas animadas
-      const step = Math.floor(frame / 6) % 2;
-      ctx.fillStyle = '#0F172A';
-      if (player.grounded) {
-        ctx.fillRect(player.x + 7, player.y + 34, 6, step ? 8 : 5);
-        ctx.fillRect(player.x + 19, player.y + 34, 6, step ? 5 : 8);
-      } else {
-        ctx.fillRect(player.x + 7, player.y + 34, 6, 7);
-        ctx.fillRect(player.x + 19, player.y + 34, 6, 7);
+    // =========================================================================
+    // DIBUJO PIXEL-ART DEL FONDO POR NIVEL
+    // =========================================================================
+    const PALETTES = [
+      { sky1: '#38BDF8', sky2: '#E0F2FE', mtn: '#0EA5E9', hill: '#22C55E', g1: '#D97706', g2: '#FDE68A', star: false }, // Día
+      { sky1: '#FB923C', sky2: '#FEF08A', mtn: '#C2410C', hill: '#65A30D', g1: '#B45309', g2: '#FCD34D', star: false }, // Atardecer
+      { sky1: '#4C1D95', sky2: '#EC4899', mtn: '#312E81', hill: '#1E293B', g1: '#78350F', g2: '#92400E', star: true },  // Crepúsculo
+      { sky1: '#020617', sky2: '#1E293B', mtn: '#0F172A', hill: '#14532D', g1: '#334155', g2: '#475569', star: true }   // Noche
+    ];
+
+    function drawBackground() {
+      const pal = PALETTES[(level - 1) % PALETTES.length];
+      const grad = ctx.createLinearGradient(0, 0, 0, GROUND);
+      grad.addColorStop(0, pal.sky1);
+      grad.addColorStop(1, pal.sky2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, GROUND);
+
+      // Sol / Luna
+      ctx.fillStyle = pal.star ? '#FEF9C3' : '#FDE047';
+      ctx.beginPath(); ctx.arc(W - 95, 52, 24, 0, Math.PI * 2); ctx.fill();
+
+      // Estrellas pixeladas en niveles nocturnos
+      if (pal.star) {
+        ctx.fillStyle = '#FFFFFF';
+        stars.forEach(st => {
+          const sx = (st.x - sceneryOffset * 0.08 + W * 4) % W;
+          ctx.fillRect(sx, st.y, st.s, st.s);
+        });
+      }
+
+      // Nubes pixeladas
+      ctx.fillStyle = pal.star ? 'rgba(226,232,240,0.22)' : 'rgba(255,255,255,0.88)';
+      clouds.forEach(c => {
+        if (running && !gameOver) c.x -= speed * 0.16;
+        if (c.x < -100) c.x = W + 40;
+        ctx.fillRect(Math.floor(c.x), c.y, c.w, 16);
+        ctx.fillRect(Math.floor(c.x + 12), c.y - 10, c.w - 24, 12);
+      });
+
+      // Montañas pixeladas
+      ctx.fillStyle = pal.mtn;
+      for (let i = 0; i < 6; i++) {
+        const mx = Math.floor(((i * 190) - sceneryOffset * 0.22 + W * 10) % (W + 220)) - 110;
+        ctx.beginPath(); ctx.moveTo(mx, GROUND); ctx.lineTo(mx + 95, GROUND - 86 - (i % 2) * 26); ctx.lineTo(mx + 190, GROUND); ctx.fill();
+      }
+
+      // Colinas + Siluetas pixeladas de iglesia y palmeras
+      ctx.fillStyle = pal.hill;
+      for (let i = 0; i < 7; i++) {
+        const hx = Math.floor(((i * 165) - sceneryOffset * 0.45 + W * 10) % (W + 200)) - 100;
+        ctx.fillRect(hx, GROUND - 26, 175, 26);
+        if (i % 3 === 1) {
+          // Templo pixel con cruz
+          ctx.fillStyle = pal.star ? '#0F172A' : '#1E293B';
+          ctx.fillRect(hx + 45, GROUND - 66, 38, 40);
+          ctx.fillRect(hx + 58, GROUND - 82, 12, 16);
+          ctx.fillStyle = '#FCD34D';
+          ctx.fillRect(hx + 63, GROUND - 96, 2, 14);
+          ctx.fillRect(hx + 59, GROUND - 92, 10, 2);
+          ctx.fillStyle = pal.hill;
+        } else {
+          // Palmera/árbol pixel
+          ctx.fillStyle = '#78350F'; ctx.fillRect(hx + 80, GROUND - 48, 6, 22);
+          ctx.fillStyle = '#15803D'; ctx.fillRect(hx + 68, GROUND - 60, 30, 14);
+        }
+      }
+
+      // Suelo texturizado pixel-art
+      ctx.fillStyle = pal.g1;
+      ctx.fillRect(0, GROUND, W, 6);
+      ctx.fillStyle = pal.g2;
+      ctx.fillRect(0, GROUND + 6, W, H - GROUND);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let x = 0; x < W + 40; x += 36) {
+        const px = Math.floor((x - sceneryOffset * 1.1 + W * 20) % (W + 36)) - 18;
+        ctx.fillRect(px, GROUND + 16, 14, 4);
+        ctx.fillRect(px + 18, GROUND + 30, 10, 4);
       }
     }
 
+    // =========================================================================
+    // PERSONAJE PRINCIPAL + GOTAS DE SUDOR + PASTOR + ACEITE
+    // =========================================================================
+    function drawRunner() {
+      const px = Math.floor(player.x), py = Math.floor(player.y);
+      const step = Math.floor(frame / 5) % 2;
+
+      // Aura dorada de invencibilidad (10s tras "Te bendigo")
+      if (invincibilityTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(252, 211, 77, ${0.28 + Math.sin(frame * 0.25) * 0.14})`;
+        ctx.beginPath(); ctx.arc(px + 17, py + player.h / 2, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(px + 17, py + player.h / 2, 30 + Math.sin(frame * 0.3) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (player.ducking) {
+        // Agachado pixel-art
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(px, py + 8, 36, 14);
+        ctx.fillStyle = '#F59E0B'; ctx.fillRect(px + 4, py + 12, 22, 4); // cinta
+        ctx.fillStyle = '#FDE68A'; ctx.fillRect(px + 20, py, 16, 14); // cabeza
+        ctx.fillStyle = '#1E293B'; ctx.fillRect(px + 20, py - 2, 16, 5); // pelo
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(px + 30, py + 5, 3, 3); // ojo
+        ctx.fillStyle = '#DC2626'; ctx.fillRect(px + 2, py + 22, 10, 6); // zapato 1
+        ctx.fillRect(px + 22, py + 22, 10, 6); // zapato 2
+        return;
+      }
+
+      // Bufanda/capa IFDP flotando atrás
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(px - 8, py + 20 + (step ? 2 : 0), 12, 6);
+      ctx.fillRect(px - 14, py + 22 + (step ? -1 : 2), 8, 5);
+
+      // Cuerpo / polera IFDP azul marino
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(px + 6, py + 18, 22, 20);
+      ctx.fillStyle = '#FCD34D';
+      ctx.fillRect(px + 13, py + 22, 8, 8); // insignia dorada
+
+      // Cabeza pixelada
+      ctx.fillStyle = '#FBD38D';
+      ctx.fillRect(px + 6, py + 2, 22, 18);
+      // Cabello
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(px + 4, py, 26, 7);
+      ctx.fillRect(px + 4, py + 5, 5, 7);
+      // Ojos (asustado si obstáculo cerca!)
+      const scared = player.scared > 0;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(px + 18, py + 8, scared ? 7 : 5, scared ? 7 : 5);
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(px + 21, py + 10, 3, 3);
+      // Boca (O de susto o sonrisa)
+      if (scared) {
+        ctx.fillStyle = '#991B1B';
+        ctx.fillRect(px + 19, py + 15, 5, 4);
+      } else {
+        ctx.fillStyle = '#7C2D12';
+        ctx.fillRect(px + 18, py + 15, 6, 2);
+      }
+
+      // Brazos animados
+      ctx.fillStyle = '#FBD38D';
+      ctx.fillRect(px + (step ? 2 : 26), py + 22, 6, 11);
+      // Piernas animadas + zapatillas
+      ctx.fillStyle = '#1E3A8A';
+      if (player.grounded) {
+        ctx.fillRect(px + 8, py + 38, 7, step ? 9 : 6);
+        ctx.fillRect(px + 19, py + 38, 7, step ? 6 : 9);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(px + 8, py + (step ? 46 : 43), 9, 4);
+        ctx.fillRect(px + 19, py + (step ? 43 : 46), 9, 4);
+      } else {
+        ctx.fillRect(px + 6, py + 38, 8, 8);
+        ctx.fillRect(px + 20, py + 36, 8, 8);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(px + 5, py + 45, 9, 4);
+        ctx.fillRect(px + 21, py + 43, 9, 4);
+      }
+
+      // Gotitas de sudor cuando se asusta o en niveles altos
+      sweatDrops.forEach(s => {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(s.x, s.y, 4, 6);
+        ctx.fillStyle = '#E0F2FE';
+        ctx.fillRect(s.x + 1, s.y + 1, 2, 2);
+      });
+    }
+
+    function drawPastorRunner() {
+      if (!pastorEvent) return;
+      const x = Math.floor(pastorEvent.x), y = Math.floor(pastorEvent.y);
+      const step = Math.floor(frame / 4) % 2;
+
+      // Piernas corriendo rápido
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(x + 14, y + 52, 8, step ? 14 : 9);
+      ctx.fillRect(x + 28, y + 52, 8, step ? 9 : 14);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x + 14, y + (step ? 64 : 59), 10, 4);
+      ctx.fillRect(x + 28, y + (step ? 59 : 64), 10, 4);
+
+      // Traje oscuro
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(x + 10, y + 32, 32, 22);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(x + 22, y + 34, 8, 16);
+
+      // Cabeza real pixelada del Pastor Christopher
+      if (pastorImg.complete) {
+        ctx.drawImage(pastorImg, x + 4, y - 6, 44, 42);
+      }
+
+      // Botellita de aceite dorado + globo "Te bendigo!"
+      if (pastorEvent.phase === 'pour') {
+        ctx.fillStyle = '#FCD34D';
+        ctx.fillRect(x - 10, y + 26, 12, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x - 18, y - 34, 96, 24);
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
+        ctx.strokeRect(x - 18, y - 34, 96, 24);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('¡Te bendigo!', x + 30, y - 18);
+      }
+    }
+
+    function drawLasAvispasEvent() {
+      if (!avispasEvent) return;
+      const ev = avispasEvent;
+
+      // Luz celestial de Dios desde arriba a la izquierda
+      if (ev.godAlpha > 0) {
+        ctx.save();
+        const lg = ctx.createLinearGradient(0, 0, ev.devilX, ev.devilY);
+        lg.addColorStop(0, `rgba(254, 240, 138, ${ev.godAlpha})`);
+        lg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(140, 0); ctx.lineTo(ev.devilX + 40, ev.devilY + 40); ctx.lineTo(0, 130); ctx.closePath(); ctx.fill();
+        // Sol/gloria celestial en la esquina
+        ctx.fillStyle = `rgba(255, 251, 235, ${ev.godAlpha})`;
+        ctx.beginPath(); ctx.arc(46, 46, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(245, 158, 11, ${ev.godAlpha})`;
+        ctx.fillRect(43, 30, 6, 32);
+        ctx.fillRect(34, 41, 24, 6);
+        ctx.restore();
+      }
+
+      // Diablo pixelado rojo en el cielo
+      const dx = Math.floor(ev.devilX), dy = Math.floor(ev.devilY + Math.sin(frame * 0.22) * 5);
+      ctx.fillStyle = '#B91C1C';
+      ctx.fillRect(dx, dy, 32, 30);
+      // Cuernos
+      ctx.fillStyle = '#7F1D1D';
+      ctx.fillRect(dx + 2, dy - 10, 6, 10);
+      ctx.fillRect(dx + 24, dy - 10, 6, 10);
+      // Alas
+      ctx.fillStyle = '#450A0A';
+      ctx.fillRect(dx - 16, dy + 2 + (frame % 6), 16, 12);
+      ctx.fillRect(dx + 32, dy + 2 + (frame % 6), 16, 12);
+      // Ojos amarillos enojados (o X si huye picado!)
+      ctx.fillStyle = '#FDE047';
+      ctx.fillRect(dx + 6, dy + 9, 6, 6);
+      ctx.fillRect(dx + 20, dy + 9, 6, 6);
+      if (ev.fleeing) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('¡AY! 🐝', dx + 16, dy - 14);
+      }
+
+      // Enjambre de avispas amarillas y negras
+      ev.wasps.forEach(w => {
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(w.x, w.y, 10, 6);
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(w.x + 3, w.y, 2, 6);
+        ctx.fillRect(w.x + 7, w.y, 2, 6);
+        ctx.fillStyle = '#E0F2FE';
+        ctx.fillRect(w.x + 3, w.y - 4 + (frame % 2) * 2, 5, 4);
+      });
+    }
+
+    function drawObstacles() {
+      obstacles.forEach(o => {
+        if (o.type === 'bird') {
+          // Ave volando pixelada (¡hay que agacharse!)
+          const flap = Math.floor(frame / 6) % 2;
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(o.x + 6, o.y + 8, 26, 12);
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillRect(o.x, o.y + 12, 7, 5); // pico
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(o.x + 12, o.y + (flap ? -4 : 18), 14, 10); // alas
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(o.x + 10, o.y + 10, 4, 4);
+        } else if (o.type === 'pillar') {
+          // Pilar antiguo pixelado
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(o.x, o.y, o.w, o.h);
+          ctx.fillStyle = '#94A3B8';
+          ctx.fillRect(o.x - 3, o.y, o.w + 6, 8);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(o.x + 6, o.y + 8, 5, o.h - 8);
+        } else if (o.type === 'double') {
+          // Rocas/obstáculo doble
+          ctx.fillStyle = '#166534';
+          ctx.fillRect(o.x, o.y, 16, o.h);
+          ctx.fillRect(o.x + 22, o.y + 8, 16, o.h - 8);
+          ctx.fillStyle = '#22C55E';
+          ctx.fillRect(o.x + 3, o.y + 3, 6, o.h - 6);
+          ctx.fillRect(o.x + 25, o.y + 11, 6, o.h - 14);
+        } else {
+          // Roca / Cactus clásico mejorado
+          ctx.fillStyle = '#14532D';
+          ctx.fillRect(o.x, o.y, o.w, o.h);
+          ctx.fillStyle = '#16A34A';
+          ctx.fillRect(o.x + 3, o.y + 3, Math.max(4, o.w - 8), o.h - 6);
+          ctx.fillStyle = '#15803D';
+          ctx.fillRect(o.x - 5, o.y + 10, 6, 12);
+          ctx.fillRect(o.x + o.w - 1, o.y + 14, 6, 12);
+        }
+      });
+    }
+
+    // =========================================================================
+    // BUCLE PRINCIPAL
+    // =========================================================================
     function loop() {
       frame++;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Nubes suaves
-      ctx.fillStyle = '#FEF3C7';
-      clouds.forEach(c => {
-        if (running && !gameOver) c.x -= speed * 0.2;
-        if (c.x < -60) c.x = canvas.width + 40;
-        ctx.beginPath(); ctx.arc(c.x, c.y, 16, 0, Math.PI * 2); ctx.arc(c.x + 18, c.y - 4, 13, 0, Math.PI * 2); ctx.arc(c.x + 34, c.y, 14, 0, Math.PI * 2); ctx.fill();
-      });
-
-      // Suelo
-      ctx.fillStyle = '#D97706';
-      ctx.fillRect(0, GROUND, canvas.width, 4);
-      ctx.fillStyle = '#FDE68A';
-      ctx.fillRect(0, GROUND + 4, canvas.width, canvas.height - GROUND);
-
       if (running && !gameOver) {
-        player.vy += 0.72;
-        player.y += player.vy;
-        if (player.y >= GROUND - player.h) { player.y = GROUND - player.h; player.vy = 0; player.grounded = true; }
+        sceneryOffset += speed;
 
-        spawnTimer--;
-        if (spawnTimer <= 0) {
-          const h = 28 + Math.random() * 24;
-          const w = 18 + Math.random() * 14;
-          obstacles.push({ x: canvas.width + 10, y: GROUND - h, w, h });
-          spawnTimer = Math.max(44, Math.floor(92 - speed * 2.5 + Math.random() * 40));
-        }
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const o = obstacles[i];
-          o.x -= speed;
-          if (o.x + o.w < -10) { obstacles.splice(i, 1); continue; }
-          if (player.x + 6 < o.x + o.w && player.x + player.w - 6 > o.x && player.y + 8 < o.y + o.h && player.y + player.h > o.y) {
-            gameOver = true;
-            running = false;
-            saveScore(Math.floor(score));
+        // Gravedad y salto
+        if (!player.ducking) {
+          player.vy += 0.78;
+          player.y += player.vy;
+          if (player.y >= GROUND - player.h) {
+            player.y = GROUND - player.h; player.vy = 0; player.grounded = true;
           }
         }
 
-        score += 0.16;
-        speed = Math.min(14.5, 6 + score * 0.015);
+        // Dificultad progresiva por nivel
+        const newLevel = Math.floor(score / 120) + 1;
+        if (newLevel > level) {
+          level = newLevel;
+          sfxLevel();
+          showPastorPopup(`¡Nivel ${level}! ¡Dios renueva tus fuerzas!`);
+        }
+        score += 0.17;
+        speed = Math.min(15.5, 6.2 + (level - 1) * 0.85 + score * 0.008);
         document.getElementById('scoreEl').textContent = Math.floor(score);
+        document.getElementById('levelEl').textContent = level;
+
+        // Invencibilidad (10s de bendición)
+        if (invincibilityTimer > 0) {
+          invincibilityTimer--;
+          const pill = document.getElementById('blessPill');
+          pill.style.display = 'inline-flex';
+          document.getElementById('blessSec').textContent = Math.ceil(invincibilityTimer / 60);
+          if (invincibilityTimer === 0) pill.style.display = 'none';
+        }
+
+        // Pastor pop-up en esquina superior derecha
+        popupCooldown--;
+        if (popupCooldown <= 0) {
+          showPastorPopup();
+          popupCooldown = 620 + Math.floor(Math.random() * 280);
+        }
+        if (popupHideTimer > 0) {
+          popupHideTimer--;
+          if (popupHideTimer === 0) document.getElementById('pastorPopup').classList.remove('show');
+        }
+
+        // Evento Pastor corriendo + derramando aceite + invencibilidad 10s
+        blessCooldown--;
+        if (blessCooldown <= 0 && !pastorEvent) {
+          pastorEvent = { phase: 'enter', x: W + 40, y: GROUND - 68, timer: 0 };
+          blessCooldown = 1450 + Math.floor(Math.random() * 420);
+        }
+        if (pastorEvent) {
+          pastorEvent.timer++;
+          if (pastorEvent.phase === 'enter') {
+            pastorEvent.x -= 6.5;
+            if (pastorEvent.x <= player.x + 58) {
+              pastorEvent.phase = 'pour';
+              pastorEvent.timer = 0;
+              sfxBless();
+              invincibilityTimer = 600; // 10 segundos a 60fps
+            }
+          } else if (pastorEvent.phase === 'pour') {
+            if (frame % 4 === 0) {
+              oilDrops.push({ x: player.x + 12 + Math.random() * 12, y: pastorEvent.y + 30, vy: 2.8 });
+            }
+            if (pastorEvent.timer > 110) pastorEvent.phase = 'exit';
+          } else {
+            pastorEvent.x -= 9.5;
+            if (pastorEvent.x < -80) pastorEvent = null;
+          }
+        }
+
+        // Evento Las Avispas (cuando suena "Las Avispas")
+        if (isLasAvispasPlaying()) {
+          avispasCooldown--;
+          if (avispasCooldown <= 0 && !avispasEvent) {
+            avispasEvent = { devilX: W - 120, devilY: 42, fleeing: false, godAlpha: 0, wasps: [], timer: 0 };
+            avispasCooldown = 780;
+          }
+        }
+        if (avispasEvent) {
+          const ev = avispasEvent;
+          ev.timer++;
+          if (ev.timer === 35) {
+            sfxWasp();
+            for (let i = 0; i < 14; i++) {
+              ev.wasps.push({ x: 30 + Math.random() * 40, y: 20 + Math.random() * 65, sp: 6 + Math.random() * 3 });
+            }
+          }
+          ev.godAlpha = Math.min(0.85, ev.timer / 30);
+          ev.wasps.forEach(w => {
+            w.x += w.sp;
+            w.y += (ev.devilY + 12 - w.y) * 0.08 + (Math.random() - 0.5) * 4;
+          });
+          if (ev.timer > 115) ev.fleeing = true;
+          if (ev.fleeing) {
+            ev.devilX += 7.5;
+            ev.devilY -= 1.8;
+            ev.godAlpha = Math.max(0, ev.godAlpha - 0.02);
+            if (ev.devilX > W + 90) avispasEvent = null;
+          }
+        }
+
+        // Obstáculos variados (incluye aves desde nivel 1/2)
+        spawnTimer--;
+        if (spawnTimer <= 0) {
+          const roll = Math.random();
+          if (roll < 0.28 && score > 25) {
+            // Ave a altura de la cabeza (agacharse!)
+            obstacles.push({ type: 'bird', x: W + 10, y: GROUND - 56, w: 34, h: 24 });
+          } else if (roll < 0.52) {
+            obstacles.push({ type: 'pillar', x: W + 10, y: GROUND - 54, w: 22, h: 54 });
+          } else if (roll < 0.76) {
+            obstacles.push({ type: 'double', x: W + 10, y: GROUND - 38, w: 38, h: 38 });
+          } else {
+            const h = 34 + Math.random() * 18;
+            obstacles.push({ type: 'cactus', x: W + 10, y: GROUND - h, w: 22, h });
+          }
+          spawnTimer = Math.max(38, Math.floor(86 - speed * 2.5 + Math.random() * 34));
+        }
+
+        // Colisiones + susto/gotas de sudor
+        if (player.scared > 0) player.scared--;
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed;
+          if (o.x + o.w < -20) { obstacles.splice(i, 1); continue; }
+          if (o.x > player.x && o.x - player.x < 130 && !player.scared) {
+            player.scared = 16;
+            sweatDrops.push({ x: player.x + 2, y: player.y + 8, vx: -1.6, vy: -1.8, life: 22 });
+          }
+          const hitX = player.x + 7 < o.x + o.w - 3 && player.x + player.w - 7 > o.x + 3;
+          const hitY = player.y + 6 < o.y + o.h - 2 && player.y + player.h - 2 > o.y + 2;
+          if (hitX && hitY) {
+            if (invincibilityTimer > 0) {
+              // Invencible! Destruye el obstáculo con chispas doradas
+              for (let k = 0; k < 8; k++) {
+                particles.push({ x: o.x + 10, y: o.y + 16, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 5, life: 20, c: '#FCD34D' });
+              }
+              obstacles.splice(i, 1);
+            } else {
+              gameOver = true;
+              running = false;
+              sfxOver();
+              saveScore(Math.floor(score));
+            }
+          }
+        }
+
+        // Gotas de sudor y aceite
+        for (let i = sweatDrops.length - 1; i >= 0; i--) {
+          const s = sweatDrops[i]; s.x += s.vx; s.y += s.vy; s.vy += 0.2; s.life--;
+          if (s.life <= 0) sweatDrops.splice(i, 1);
+        }
+        for (let i = oilDrops.length - 1; i >= 0; i--) {
+          const d = oilDrops[i]; d.y += d.vy; d.vy += 0.25;
+          if (d.y > player.y + 10) {
+            particles.push({ x: d.x, y: player.y + 6, vx: (Math.random() - 0.5) * 3, vy: -1.5, life: 14, c: '#FCD34D' });
+            oilDrops.splice(i, 1);
+          }
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
       }
 
-      // Obstáculos (piedras/cactus estilizados)
-      obstacles.forEach(o => {
-        ctx.fillStyle = '#166534';
-        ctx.fillRect(o.x, o.y, o.w, o.h);
-        ctx.fillStyle = '#15803D';
-        ctx.fillRect(o.x + 3, o.y + 3, Math.max(4, o.w - 6), Math.max(4, o.h - 6));
-      });
-
+      drawBackground();
+      drawLasAvispasEvent();
+      drawObstacles();
       drawRunner();
+      drawPastorRunner();
+      oilDrops.forEach(d => { ctx.fillStyle = '#FCD34D'; ctx.fillRect(d.x, d.y, 4, 7); });
+      particles.forEach(pt => { ctx.fillStyle = pt.c; ctx.fillRect(pt.x, pt.y, 4, 4); });
 
       if (!running) {
-        ctx.fillStyle = 'rgba(15,23,42,0.72)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(gameOver ? `¡Juego terminado! Puntaje: ${Math.floor(score)}` : 'IFDP Runner', canvas.width / 2, 108);
+        ctx.fillStyle = 'rgba(15,23,42,0.74)';
+        ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#FCD34D';
-        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Toca o presiona Espacio para jugar', canvas.width / 2, 138);
+        ctx.font = '800 22px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(gameOver ? '¡FIN DE LA CARRERA!' : 'LA CARRERA DE LA FE', W / 2, 128);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(gameOver ? `Puntaje final: ${Math.floor(score)} pts · Nivel ${level}` : 'Salta obstáculos, agáchate ante las aves y recibe la bendición', W / 2, 162);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Toca o presiona Espacio para comenzar', W / 2, 192);
       }
 
       requestAnimationFrame(loop);

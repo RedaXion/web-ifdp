@@ -799,9 +799,10 @@
                 ${obs ? `<p style="font-size:0.8rem; color:var(--muted); margin-top:4px; font-style:italic;">"${obs}"</p>` : ''}
                 ${hasQuiz ? `
                   <div style="margin-top:8px;">
-                    <button type="button" onclick="openStudentQuiz(${eIdx})" style="background:${e.mySubmission ? '#F0FDF4' : '#EA580C'}; color:${e.mySubmission ? '#15803D' : '#FFF'}; border:${e.mySubmission ? '1px solid #86EFAC' : 'none'}; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:800; cursor:pointer;">
-                      ${e.mySubmission ? '✓ Respondida (reintentar)' : '✎ Responder Prueba'}
-                    </button>
+                    ${e.mySubmission
+                      ? `<span style="display:inline-flex; align-items:center; gap:5px; background:#F0FDF4; color:#15803D; border:1px solid #86EFAC; border-radius:999px; padding:5px 13px; font-size:0.78rem; font-weight:800;">✓ Prueba entregada · Nota ${e.mySubmission.nota} (${e.mySubmission.puntajeObtenido}/${e.mySubmission.puntajeTotal} pts)</span>`
+                      : `<button type="button" onclick="openStudentQuiz(${eIdx})" style="background:#EA580C; color:#FFF; border:none; border-radius:999px; padding:6px 14px; font-size:0.78rem; font-weight:800; cursor:pointer;">✎ Responder Prueba (1 intento)</button>`
+                    }
                   </div>
                 ` : ''}
               </div>

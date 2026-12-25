@@ -604,11 +604,19 @@ app.get('/api/paidagogo/students', authRole(['paidagogo', 'admin']), async (req,
 
     const studentsRes = await pool.query(studentsQuery, queryParams);
     const gradesRes = await pool.query(`
-      SELECT id, student_id as "studentId", evaluation_id as "evaluationId", unidad, puntaje_obtenido as "puntajeObtenido", puntaje_total as "puntajeTotal", nota, porcentaje, observaciones 
-      FROM grades
+      SELECT g.id, g.student_id as "studentId", g.evaluation_id as "evaluationId", g.unidad, g.puntaje_obtenido as "puntajeObtenido", g.puntaje_total as "puntajeTotal", g.nota, g.porcentaje, g.observaciones 
+      FROM grades g
+      LEFT JOIN evaluations e ON e.id = g.evaluation_id
+      WHERE (e.id IS NOT NULL AND (e.archived IS NULL OR e.archived = false))
+         OR (g.evaluation_id IS NULL AND g.unidad IN (SELECT titulo FROM evaluations WHERE (archived IS NULL OR archived = false)))
     `);
-    const attRes = await pool.query('SELECT class_id as "classId", student_id as "studentId", status FROM attendance');
-    const evalRes = await pool.query('SELECT id, titulo, nivel FROM evaluations');
+    const attRes = await pool.query(`
+      SELECT a.class_id as "classId", a.student_id as "studentId", a.status
+      FROM attendance a
+      JOIN classes c ON c.id = a.class_id
+      WHERE (c.archived IS NULL OR c.archived = false)
+    `);
+    const evalRes = await pool.query('SELECT id, titulo, nivel FROM evaluations WHERE (archived IS NULL OR archived = false)');
     const evaluations = evalRes.rows;
 
     const studentsWithGrades = studentsRes.rows.map(s => {
@@ -767,12 +775,20 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
   try {
     const usersRes = await pool.query('SELECT id, username, nombre, email, role, nivel FROM users');
     const gradesRes = await pool.query(`
-      SELECT id, student_id as "studentId", evaluation_id as "evaluationId", unidad, puntaje_obtenido as "puntajeObtenido", puntaje_total as "puntajeTotal", nota, porcentaje, observaciones 
-      FROM grades
+      SELECT g.id, g.student_id as "studentId", g.evaluation_id as "evaluationId", g.unidad, g.puntaje_obtenido as "puntajeObtenido", g.puntaje_total as "puntajeTotal", g.nota, g.porcentaje, g.observaciones 
+      FROM grades g
+      LEFT JOIN evaluations e ON e.id = g.evaluation_id
+      WHERE (e.id IS NOT NULL AND (e.archived IS NULL OR e.archived = false))
+         OR (g.evaluation_id IS NULL AND g.unidad IN (SELECT titulo FROM evaluations WHERE (archived IS NULL OR archived = false)))
     `);
-    const attRes = await pool.query('SELECT id, class_id as "classId", student_id as "studentId", status FROM attendance');
+    const attRes = await pool.query(`
+      SELECT a.id, a.class_id as "classId", a.student_id as "studentId", a.status
+      FROM attendance a
+      JOIN classes c ON c.id = a.class_id
+      WHERE (c.archived IS NULL OR c.archived = false)
+    `);
     const classesRes = await pool.query('SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible, archived, archive_year as "archiveYear" FROM classes ORDER BY COALESCE(numero_clase, 0) DESC, created_at DESC');
-    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal", archived, archive_year as "archiveYear" FROM evaluations ORDER BY created_at ASC');
+    const evalRes = await pool.query('SELECT id, titulo, nivel, puntaje_total as "puntajeTotal", descripcion, preguntas_json as "preguntasJson", archived, archive_year as "archiveYear" FROM evaluations ORDER BY created_at ASC');
     let promotionsLog = [];
     try {
       const prRes = await pool.query('SELECT id, year, user_id as "userId", nombre, from_nivel as "fromNivel", to_nivel as "toNivel", status, nota, asistencia_pct as "asistenciaPct", condicion FROM discipulado_promotions_log ORDER BY year DESC, nombre ASC');
@@ -785,15 +801,26 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
     const attendance = attRes.rows;
     const noas = noaRes.rows;
     const evaluations = evalRes.rows;
+    const activeEvaluations = evaluations.filter(e => !e.archived);
     const prayerRequests = prayerRes.rows;
 
     const usersWithStats = usersRes.rows.map(u => {
-      let avgGrade = calculateStudentAvg(u, evaluations, grades);
+      let avgGrade = calculateStudentAvg(u, activeEvaluations, grades);
       let uAtt = attendance.filter(a => a.studentId === u.id);
       let avgAtt = uAtt.length > 0 ? (uAtt.filter(a => a.status === 'presente').length / uAtt.length * 100).toFixed(0) + '%' : 'N/A';
 
       return { ...u, avgGrade, avgAttendance: avgAtt };
     });
+
+    const enrolledStudents = usersWithStats.filter(u => u.role === 'student' && u.nivel && String(u.nivel).trim() !== '');
+    const onlyHermandad = usersWithStats.filter(u => u.role !== 'student' || !u.nivel || String(u.nivel).trim() === '');
+    const discipuladoSummary = {
+      enrolledCount: enrolledStudents.length,
+      onlyHermandadCount: onlyHermandad.length,
+      promotedCount: promotionsLog.filter(p => String(p.status || '').toLowerCase().includes('promov') || String(p.status || '').toLowerCase().includes('gradu')).length,
+      stayedCount: promotionsLog.filter(p => String(p.status || '').toLowerCase().includes('mantiene') || String(p.status || '').toLowerCase().includes('reprob')).length,
+      byLevel: enrolledStudents.reduce((acc, s) => { acc[s.nivel] = (acc[s.nivel] || 0) + 1; return acc; }, {})
+    };
 
     res.json({
       users: usersWithStats,
@@ -803,7 +830,8 @@ app.get('/api/admin/overview', authRole(['admin']), async (req, res) => {
       attendance,
       noas,
       prayerRequests,
-      promotionsLog
+      promotionsLog,
+      discipuladoSummary
     });
   } catch(err) {
     console.error(err);
@@ -827,9 +855,20 @@ app.get('/api/admin/export', authRole(['admin']), async (req, res) => {
     const usersRes = await pool.query(usersQuery, usersParams);
     const users = usersRes.rows;
 
-    const gradesRes = await pool.query('SELECT student_id as "studentId", evaluation_id as "evaluationId", unidad, nota FROM grades');
-    const attRes = await pool.query('SELECT student_id as "studentId", status FROM attendance');
-    const evalsRes = await pool.query('SELECT id, titulo, nivel FROM evaluations');
+    const gradesRes = await pool.query(`
+      SELECT g.student_id as "studentId", g.evaluation_id as "evaluationId", g.unidad, g.nota
+      FROM grades g
+      LEFT JOIN evaluations e ON e.id = g.evaluation_id
+      WHERE (e.id IS NOT NULL AND (e.archived IS NULL OR e.archived = false))
+         OR (g.evaluation_id IS NULL AND g.unidad IN (SELECT titulo FROM evaluations WHERE (archived IS NULL OR archived = false)))
+    `);
+    const attRes = await pool.query(`
+      SELECT a.student_id as "studentId", a.status
+      FROM attendance a
+      JOIN classes c ON c.id = a.class_id
+      WHERE (c.archived IS NULL OR c.archived = false)
+    `);
+    const evalsRes = await pool.query('SELECT id, titulo, nivel FROM evaluations WHERE (archived IS NULL OR archived = false)');
     const evaluations = evalsRes.rows;
 
     let csv = 'ID,Nombre,Username,Email,Rol,Nivel,Promedio General,Asistencia (%)\n';
@@ -983,6 +1022,10 @@ app.post('/api/student/evaluations/:id/submit', authRole(['student', 'paidagogo'
   const studentId = req.session.user.id;
   const respuestas = req.body.respuestas || {};
   try {
+    const existingSub = await pool.query('SELECT id, nota FROM evaluation_submissions WHERE evaluation_id = $1 AND student_id = $2', [evalId, studentId]);
+    if (existingSub.rows.length > 0) {
+      return res.status(409).json({ error: `Ya enviaste esta evaluación (nota ${existingSub.rows[0].nota}). No se permiten reintentos.` });
+    }
     const eRes = await pool.query('SELECT * FROM evaluations WHERE id = $1', [evalId]);
     if (!eRes.rows.length) return res.status(404).json({ error: 'Evaluación no encontrada' });
     const ev = eRes.rows[0];
@@ -1051,18 +1094,26 @@ app.post('/api/student/evaluations/:id/submit', authRole(['student', 'paidagogo'
   }
 });
 
-// Revisar entregas de una prueba (admin / paidagogo)
+// Revisar entregas de una prueba (admin / paidagogo) — incluye preguntas legibles
 app.get('/api/admin/evaluations/:id/submissions', authRole(['admin', 'paidagogo']), async (req, res) => {
   try {
-    const r = await pool.query(`
-      SELECT s.id, s.student_id as "studentId", u.nombre as "studentNombre", s.respuestas_json as "respuestasJson",
-             s.puntaje_obtenido as "puntajeObtenido", s.puntaje_total as "puntajeTotal", s.nota, s.estado, s.created_at as "createdAt"
-      FROM evaluation_submissions s
-      JOIN users u ON u.id = s.student_id
-      WHERE s.evaluation_id = $1
-      ORDER BY s.created_at DESC
-    `, [req.params.id]);
-    res.json({ submissions: r.rows.map(x => ({ ...x, nota: parseFloat(x.nota), respuestas: JSON.parse(x.respuestasJson || '{}') })) });
+    const [eRes, r] = await Promise.all([
+      pool.query('SELECT id, titulo, nivel, descripcion, preguntas_json as "preguntasJson" FROM evaluations WHERE id = $1', [req.params.id]),
+      pool.query(`
+        SELECT s.id, s.student_id as "studentId", u.nombre as "studentNombre", s.respuestas_json as "respuestasJson",
+               s.puntaje_obtenido as "puntajeObtenido", s.puntaje_total as "puntajeTotal", s.nota, s.estado, s.created_at as "createdAt"
+        FROM evaluation_submissions s
+        JOIN users u ON u.id = s.student_id
+        WHERE s.evaluation_id = $1
+        ORDER BY s.created_at DESC
+      `, [req.params.id])
+    ]);
+    const ev = eRes.rows[0] || null;
+    const preguntas = ev && ev.preguntasJson ? JSON.parse(ev.preguntasJson) : [];
+    res.json({
+      evaluation: ev ? { id: ev.id, titulo: ev.titulo, nivel: ev.nivel, preguntas } : null,
+      submissions: r.rows.map(x => ({ ...x, nota: parseFloat(x.nota), respuestas: JSON.parse(x.respuestasJson || '{}') }))
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al cargar entregas' });

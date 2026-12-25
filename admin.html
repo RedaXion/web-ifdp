@@ -488,6 +488,9 @@
           <div id="adminPrayerRequestsList" style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;"></div>
         </div>
       </div>
+      <!-- Resumen Real Escuela de Discipulado (2026 -> 2027) -->
+      <div id="discipuladoStatusSummary" style="margin-top: 22px;"></div>
+
       <!-- Nota de líder Discipulado -->
       <div id="adminLeaderNoteDiscipulado"></div>
 
@@ -2230,6 +2233,25 @@
             </div>
           `).join('');
       }
+      const dSum = data.discipuladoSummary;
+      const sumEl = document.getElementById('discipuladoStatusSummary');
+      if (sumEl && dSum) {
+        const lvlRows = Object.entries(dSum.byLevel || {}).sort().map(([lv, cnt]) =>
+          `<span style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:999px; padding:4px 10px; font-size:0.78rem; font-weight:700;">${escW(lv)}: <strong>${cnt}</strong></span>`
+        ).join(' ');
+        sumEl.innerHTML = `
+          <div class="admin-card" style="border-left:4px solid #0284C7; padding:16px 20px;">
+            <h3 style="margin:0 0 10px; font-size:1rem;"><i class="ri-bar-chart-grouped-line" style="color:#0284C7;"></i> Estado Real Escuela de Discipulado (2026 → 2027)</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-bottom:10px;">
+              <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:10px; padding:10px 12px;"><div style="font-size:0.74rem; color:#0369A1; font-weight:700;">Inscritos Discipulado</div><div style="font-size:1.4rem; font-weight:800; color:#0C4A6E;">${dSum.enrolledCount}</div></div>
+              <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:10px 12px;"><div style="font-size:0.74rem; color:#15803D; font-weight:700;">Promovidos / Grad. 2026</div><div style="font-size:1.4rem; font-weight:800; color:#14532D;">${dSum.promotedCount}</div></div>
+              <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:10px 12px;"><div style="font-size:0.74rem; color:#B45309; font-weight:700;">Mantienen Nivel 2026</div><div style="font-size:1.4rem; font-weight:800; color:#78350F;">${dSum.stayedCount}</div></div>
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px;"><div style="font-size:0.74rem; color:#475569; font-weight:700;">Solo Hermandad</div><div style="font-size:1.4rem; font-weight:800; color:#0F172A;">${dSum.onlyHermandadCount}</div></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">${lvlRows || '<span style="font-size:0.8rem; color:#64748B;">Sin alumnos inscritos por nivel.</span>'}</div>
+          </div>
+        `;
+      }
       renderArchive2026(archivedClasses, archivedEvals, data.promotionsLog || []);
       if (window.ifdpMountLeaderNoteBox) window.ifdpMountLeaderNoteBox('adminLeaderNoteDiscipulado', 'discipulado', 'Escuela de Discipulado');
     }
@@ -2688,17 +2710,58 @@
       document.getElementById('evalSubsBody').innerHTML = '<p style="color:#64748B;">Cargando entregas...</p>';
       document.getElementById('evalSubsModal').style.display = 'flex';
       const r = await fetch(`/api/admin/evaluations/${evalId}/submissions`, { credentials: 'include' });
-      const d = await r.json().catch(() => ({ submissions: [] }));
+      const d = await r.json().catch(() => ({ submissions: [], evaluation: null }));
       const list = d.submissions || [];
-      document.getElementById('evalSubsBody').innerHTML = list.length ? list.map(s => `
-        <div style="border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px; background:#F8FAFC;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <strong>${escW(s.studentNombre)}</strong>
-            <span style="font-weight:800; color:#EA580C;">Nota: ${s.nota} · ${s.puntajeObtenido}/${s.puntajeTotal} pts (${escW(s.estado)})</span>
+      const preguntas = (d.evaluation && Array.isArray(d.evaluation.preguntas)) ? d.evaluation.preguntas : [];
+      document.getElementById('evalSubsBody').innerHTML = list.length ? list.map(s => {
+        const detailHtml = preguntas.length ? preguntas.map((q, qi) => {
+          const ans = s.respuestas ? s.respuestas[q.id] : undefined;
+          let ansText = '— Sin respuesta —';
+          let badge = '<span style="background:#F1F5F9; color:#475569; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Sin responder</span>';
+          let corrText = '';
+          if (q.tipo === 'alternativa') {
+            const idx = ans !== undefined && ans !== null && ans !== '' ? Number(ans) : -1;
+            const cIdx = Array.isArray(q.correctas) ? Number(q.correctas[0]) : -1;
+            ansText = idx >= 0 && q.opciones[idx] !== undefined ? q.opciones[idx] : ansText;
+            const ok = idx === cIdx && idx >= 0;
+            badge = ok
+              ? `<span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">✓ Correcta (+${q.puntos} pts)</span>`
+              : `<span style="background:#FEE2E2; color:#B91C1C; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">✗ Incorrecta</span>`;
+            if (!ok && cIdx >= 0 && q.opciones[cIdx] !== undefined) corrText = `Correcta: ${q.opciones[cIdx]}`;
+          } else if (q.tipo === 'multiple') {
+            const given = (Array.isArray(ans) ? ans.map(Number) : []).sort((a, b) => a - b);
+            const expected = (Array.isArray(q.correctas) ? q.correctas.map(Number) : []).sort((a, b) => a - b);
+            ansText = given.length ? given.map(i => q.opciones[i] || ('Opción ' + (i + 1))).join(', ') : ansText;
+            const ok = expected.length > 0 && expected.length === given.length && expected.every((v, i) => v === given[i]);
+            badge = ok
+              ? `<span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">✓ Correcta (+${q.puntos} pts)</span>`
+              : `<span style="background:#FEE2E2; color:#B91C1C; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">✗ Incorrecta</span>`;
+            if (!ok && expected.length) corrText = `Correctas: ${expected.map(i => q.opciones[i] || '').join(', ')}`;
+          } else {
+            ansText = ans ? String(ans) : ansText;
+            badge = `<span style="background:#FEF3C7; color:#B45309; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Pendiente de revisión</span>`;
+          }
+          return `
+            <div style="background:#FFF; border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; margin-top:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">
+                <strong style="font-size:0.85rem; color:#0F172A;">${qi + 1}. ${escW(q.pregunta)}</strong>
+                ${badge}
+              </div>
+              <div style="font-size:0.83rem; color:#334155;">Respondió: <strong>${escW(ansText)}</strong></div>
+              ${corrText ? `<div style="font-size:0.78rem; color:#15803D; margin-top:2px;">${escW(corrText)}</div>` : ''}
+            </div>
+          `;
+        }).join('') : '<p style="font-size:0.8rem; color:#64748B;">Sin detalle de preguntas.</p>';
+        return `
+          <div style="border:1.5px solid #E2E8F0; border-radius:14px; padding:14px; margin-bottom:12px; background:#F8FAFC;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-bottom:8px; border-bottom:1px solid #E2E8F0;">
+              <strong style="font-size:0.98rem;">${escW(s.studentNombre)}</strong>
+              <span style="font-weight:800; color:#EA580C; font-size:0.9rem;">Nota: ${s.nota} · ${Number(s.puntajeObtenido)}/${Number(s.puntajeTotal)} pts</span>
+            </div>
+            ${detailHtml}
           </div>
-          <pre style="white-space:pre-wrap; font-size:0.78rem; color:#334155; background:#FFF; padding:8px; border-radius:8px; border:1px solid #E2E8F0; margin:0;">${escW(JSON.stringify(s.respuestas, null, 2))}</pre>
-        </div>
-      `).join('') : '<p style="color:#64748B;">Aún no hay alumnos que hayan respondido esta prueba.</p>';
+        `;
+      }).join('') : '<p style="color:#64748B;">Aún no hay alumnos que hayan respondido esta prueba.</p>';
     }
 
     document.getElementById('evalForm').addEventListener('submit', async (e) => {
@@ -3858,7 +3921,12 @@
       }
       const m = id ? hermandadList.find(x => x.id === id) : null;
       const assignedIds = new Set(m ? (m.ministerios || []).map(x => x.ministryId) : []);
-      document.getElementById('hmMinistriesChecks').innerHTML = orgMinistries.map(min => `
+      const selectableMins = orgMinistries.filter(min => {
+        const s = String(min.slug || '').toLowerCase();
+        const n = String(min.nombre || '').toLowerCase();
+        return min.id !== 'min_dir' && s !== 'direccion' && !n.includes('pastor christopher') && !n.includes('dirección general');
+      });
+      document.getElementById('hmMinistriesChecks').innerHTML = selectableMins.map(min => `
         <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
           <input type="checkbox" class="hm-min-cb" value="${min.id}" ${assignedIds.has(min.id) ? 'checked' : ''} style="width:auto;">
           <span style="width:9px; height:9px; border-radius:50%; background:${escW(min.color || '#0F172A')};"></span> ${escW(min.nombre)}
