@@ -243,30 +243,36 @@
           <p style="color:var(--text-secondary); font-size:0.92rem;">Vista global de la iglesia. Selecciona cualquier área para administrarla.</p>
         </div>
 
-        <div class="admin-stats-grid">
+        <div class="admin-stats-grid" style="grid-template-columns:repeat(auto-fit, minmax(185px, 1fr));">
+          <div style="background:white; border:2px solid #0284C7; border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
+            <div style="font-size:2.1rem; font-weight:800; color:#0284C7;" id="genStatHermandad">—</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-top:4px;">Hermanos en la Iglesia</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">Registro total de Hermandad</div>
+          </div>
+          <div style="background:white; border:2px solid #7C3AED; border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
+            <div style="font-size:2.1rem; font-weight:800; color:#7C3AED;" id="genStatStudents">—</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-top:4px;">Hermanos en Discipulado</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">Alumnos inscritos con nivel</div>
+          </div>
+          <div style="background:white; border:2px solid #EA580C; border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
+            <div style="font-size:2.1rem; font-weight:800; color:#EA580C;" id="genStatServing">—</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-top:4px;">Hermanos Sirviendo</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">En ministerios / áreas de servicio</div>
+          </div>
           <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
-            <div style="font-size:2rem; font-weight:800; color:#0284C7;" id="genStatTotal">—</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Visitas Web Totales</div>
+            <div style="font-size:2rem; font-weight:800; color:#0F172A;" id="genStatTotal">—</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-top:4px;">Visitas Web Totales</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;" id="genStatSince">Desde registro</div>
           </div>
           <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
             <div style="font-size:2rem; font-weight:800; color:#16A34A;" id="genStatToday">—</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Visitas Hoy</div>
-          </div>
-          <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
-            <div style="font-size:2rem; font-weight:800; color:#7C3AED;" id="genStatStudents">—</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Alumnos Discipulado</div>
-          </div>
-          <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
-            <div style="font-size:2rem; font-weight:800; color:#EA580C;" id="genStatSongs">—</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Alabanzas en Repertorio</div>
-          </div>
-          <div style="background:white; border:1px solid var(--border-light); border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
-            <div style="font-size:2rem; font-weight:800; color:#BE185D;" id="genStatServices">—</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Reuniones Programadas</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-top:4px;">Visitas de Hoy</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;" id="genStatWeek">Semana: —</div>
           </div>
           <div style="background:#0F172A; border-radius:var(--radius-md); padding:20px; text-align:center; box-shadow:var(--shadow-sm);">
             <div style="font-size:2rem; font-weight:800; color:#34D399;" id="genStatActive">—</div>
-            <div style="font-size:0.8rem; color:rgba(255,255,255,0.65); margin-top:4px;">Usuarios Activos Ahora</div>
+            <div style="font-size:0.82rem; font-weight:700; color:#FFFFFF; margin-top:4px;">Activos Ahora</div>
+            <div style="font-size:0.72rem; color:rgba(255,255,255,0.65); margin-top:2px;" id="genStatExtra">Notif: — · Oración: —</div>
           </div>
         </div>
 
@@ -593,6 +599,12 @@
         </div>
 
         <div class="fin-kpis" id="financeKpis"></div>
+
+        <!-- BALANCE DE INGRESOS Y EGRESOS (GENERAL + MENSUAL) -->
+        <div class="admin-card" id="financeBalanceCard" style="margin-bottom:20px; border-left:4px solid #0F172A;">
+          <h3 style="margin-bottom:14px;"><i class="ri-scales-3-line" style="color:#0284C7;"></i> Balance de Ingresos y Egresos</h3>
+          <div id="financeBalanceBody"><p style="color:var(--text-secondary);">Cargando balance...</p></div>
+        </div>
 
         <div class="admin-card" style="margin-bottom:20px;">
           <h3 style="margin-bottom:14px;"><i class="ri-flag-2-line" style="color:#16A34A;"></i> Seguimiento de Proyectos</h3>
@@ -3061,12 +3073,22 @@
         if (document.getElementById('statActive')) document.getElementById('statActive').textContent = s.activeNow;
         if (document.getElementById('statStudents')) document.getElementById('statStudents').textContent = s.studentCount;
         // Stats globales del Dashboard General
-        if (document.getElementById('genStatTotal')) document.getElementById('genStatTotal').textContent = s.totalVisits.toLocaleString();
-        if (document.getElementById('genStatToday')) document.getElementById('genStatToday').textContent = s.todayVisits.toLocaleString();
+        if (document.getElementById('genStatHermandad')) document.getElementById('genStatHermandad').textContent = s.hermandadCount !== undefined ? s.hermandadCount : '—';
         if (document.getElementById('genStatStudents')) document.getElementById('genStatStudents').textContent = s.studentCount;
-        if (document.getElementById('genStatSongs')) document.getElementById('genStatSongs').textContent = s.songsCount !== undefined ? s.songsCount : '—';
-        if (document.getElementById('genStatServices')) document.getElementById('genStatServices').textContent = s.servicesCount !== undefined ? s.servicesCount : '—';
+        if (document.getElementById('genStatServing')) document.getElementById('genStatServing').textContent = s.servingCount !== undefined ? s.servingCount : '—';
+        if (document.getElementById('genStatTotal')) document.getElementById('genStatTotal').textContent = s.totalVisits.toLocaleString();
+        if (document.getElementById('genStatSince')) {
+          if (s.firstVisitDate) {
+            const [yy, mm, dd] = s.firstVisitDate.split('-');
+            document.getElementById('genStatSince').textContent = `Desde el ${dd}/${mm}/${yy}`;
+          } else {
+            document.getElementById('genStatSince').textContent = 'Desde el inicio';
+          }
+        }
+        if (document.getElementById('genStatToday')) document.getElementById('genStatToday').textContent = s.todayVisits.toLocaleString();
+        if (document.getElementById('genStatWeek')) document.getElementById('genStatWeek').textContent = `Esta semana: ${s.weekVisits.toLocaleString()}`;
         if (document.getElementById('genStatActive')) document.getElementById('genStatActive').textContent = s.activeNow;
+        if (document.getElementById('genStatExtra')) document.getElementById('genStatExtra').textContent = `Notif: ${s.pushSubscribers || 0} · Oración: ${s.prayerCount || 0}`;
       } catch(e) {}
     }
 
@@ -3677,12 +3699,73 @@
         document.getElementById('financeKpis').innerHTML = `
           <div class="fin-kpi"><div class="lbl">Total Ingresos</div><div class="val" style="color:#16A34A;">${fmtCLP(s.totalIngresos)}</div></div>
           <div class="fin-kpi"><div class="lbl">Total Egresos</div><div class="val" style="color:#DC2626;">${fmtCLP(s.totalEgresos)}</div></div>
-          <div class="fin-kpi" style="background:#0F172A; border-color:#0F172A;"><div class="lbl" style="color:#94A3B8;">Saldo Neto</div><div class="val" style="color:#34D399;">${fmtCLP(s.saldo)}</div></div>
+          <div class="fin-kpi" style="background:#0F172A; border-color:#0F172A;"><div class="lbl" style="color:#94A3B8;">Saldo Neto</div><div class="val" style="color:${(s.saldo||0) >= 0 ? '#34D399' : '#F87171'};">${fmtCLP(s.saldo)}</div></div>
           <div class="fin-kpi"><div class="lbl">Promedio Ofrenda</div><div class="val" style="color:#0284C7;">${fmtCLP(s.promedioOfrenda)}</div></div>
           <div class="fin-kpi"><div class="lbl">Promedio Diezmo</div><div class="val" style="color:#7C3AED;">${fmtCLP(s.promedioDiezmo)}</div></div>
           <div class="fin-kpi"><div class="lbl">Ofrendas Especiales</div><div class="val" style="color:#EA580C;">${fmtCLP(s.totalOfrendasEspeciales)}</div></div>
           <div class="fin-kpi"><div class="lbl">Cafetería</div><div class="val" style="color:#B45309;">${fmtCLP(s.totalCafeteria)}</div></div>
         `;
+
+        // Render Balance de Ingresos y Egresos (general + mensual)
+        const balEl = document.getElementById('financeBalanceBody');
+        if (balEl) {
+          const tIng = Number(s.totalIngresos || 0);
+          const tEgr = Number(s.totalEgresos || 0);
+          const saldo = tIng - tEgr;
+          const pctEjec = tIng > 0 ? Math.min(100, Math.round((tEgr / tIng) * 100)) : 0;
+          const mb = financeData.monthlyBalance || [];
+          const maxMonth = Math.max(1, ...mb.map(m => Math.max(m.ingresos, m.egresos)));
+          balEl.innerHTML = `
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
+              <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.74rem; font-weight:800; color:#15803D; text-transform:uppercase;">Ingresos Totales</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#14532D;">${fmtCLP(tIng)}</div>
+                <div style="font-size:0.74rem; color:#166534; margin-top:4px;">Diezmos: ${fmtCLP(s.totalDiezmos)} · Ofrendas: ${fmtCLP(s.totalOfrendas)}</div>
+              </div>
+              <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:12px 14px;">
+                <div style="font-size:0.74rem; font-weight:800; color:#B91C1C; text-transform:uppercase;">Egresos Totales (${pctEjec}% del ingreso)</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#7F1D1D;">${fmtCLP(tEgr)}</div>
+                <div style="background:#FEE2E2; height:8px; border-radius:999px; overflow:hidden; margin-top:6px;"><div style="width:${pctEjec}%; height:100%; background:#DC2626;"></div></div>
+              </div>
+              <div style="background:${saldo >= 0 ? '#0F172A' : '#7F1D1D'}; border-radius:12px; padding:12px 14px; color:#FFF;">
+                <div style="font-size:0.74rem; font-weight:800; color:#CBD5E1; text-transform:uppercase;">Balance Neto (${saldo >= 0 ? 'Superávit' : 'Déficit'})</div>
+                <div style="font-size:1.35rem; font-weight:800; color:${saldo >= 0 ? '#34D399' : '#FCA5A5'};">${fmtCLP(saldo)}</div>
+                <div style="font-size:0.74rem; color:#94A3B8; margin-top:4px;">Proyectos: +${fmtCLP(s.totalProyectosIngresos)} / -${fmtCLP(s.totalProyectosEgresos)}</div>
+              </div>
+            </div>
+            ${mb.length ? `
+              <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+                  <thead>
+                    <tr style="text-align:left; border-bottom:2px solid #E2E8F0; color:#64748B;">
+                      <th style="padding:8px;">Mes</th>
+                      <th style="padding:8px;">Comparativa</th>
+                      <th style="padding:8px; text-align:right; color:#15803D;">Ingresos</th>
+                      <th style="padding:8px; text-align:right; color:#B91C1C;">Egresos</th>
+                      <th style="padding:8px; text-align:right;">Balance Mes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${mb.map(m => `
+                      <tr style="border-bottom:1px solid #F1F5F9;">
+                        <td style="padding:7px 8px; font-weight:700; white-space:nowrap;">${escW(m.label)}</td>
+                        <td style="padding:7px 8px; min-width:140px;">
+                          <div style="display:flex; flex-direction:column; gap:3px;">
+                            <div style="height:6px; background:#DCFCE7; border-radius:4px; overflow:hidden;"><div style="width:${Math.round(m.ingresos / maxMonth * 100)}%; height:100%; background:#16A34A;"></div></div>
+                            <div style="height:6px; background:#FEE2E2; border-radius:4px; overflow:hidden;"><div style="width:${Math.round(m.egresos / maxMonth * 100)}%; height:100%; background:#DC2626;"></div></div>
+                          </div>
+                        </td>
+                        <td style="padding:7px 8px; text-align:right; font-weight:700; color:#15803D; white-space:nowrap;">${fmtCLP(m.ingresos)}</td>
+                        <td style="padding:7px 8px; text-align:right; font-weight:700; color:#B91C1C; white-space:nowrap;">${fmtCLP(m.egresos)}</td>
+                        <td style="padding:7px 8px; text-align:right; font-weight:800; color:${m.saldo >= 0 ? '#0F172A' : '#DC2626'}; white-space:nowrap;">${fmtCLP(m.saldo)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : '<p style="font-size:0.84rem; color:#64748B;">Sin movimientos mensuales registrados aún.</p>'}
+          `;
+        }
 
         document.getElementById('financeProjectsList').innerHTML = (financeData.projects || []).map(p => `
           <div style="border:1.5px solid var(--border-light); border-radius:14px; padding:16px; background:#F8FAFC;">

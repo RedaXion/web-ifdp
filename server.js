@@ -83,9 +83,24 @@ app.use(express.static(path.join(__dirname)));
 app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
   try {
     const total = await pool.query('SELECT COUNT(*) FROM page_visits');
+    const firstVisitRes = await pool.query('SELECT MIN(visited_at) as first_at FROM page_visits').catch(() => ({ rows: [{}] }));
     const today = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= CURRENT_DATE");
     const week = await pool.query("SELECT COUNT(*) FROM page_visits WHERE visited_at >= date_trunc('week', CURRENT_DATE)");
     const students = await pool.query("SELECT COUNT(*) FROM users WHERE role = 'student' AND nivel IS NOT NULL AND TRIM(nivel) <> ''");
+    let servingCount = 0;
+    try {
+      const svRes = await pool.query(`
+        SELECT COUNT(DISTINCT uid) as cnt FROM (
+          SELECT mm.user_id as uid FROM ministry_members mm
+          JOIN ministries m ON m.id = mm.ministry_id
+          WHERE m.id <> 'min_dir' AND m.slug <> 'direccion'
+          UNION
+          SELECT m.director_user_id as uid FROM ministries m
+          WHERE m.director_user_id IS NOT NULL AND m.id <> 'min_dir' AND m.slug <> 'direccion'
+        ) t
+      `);
+      servingCount = parseInt(svRes.rows[0].cnt, 10) || 0;
+    } catch (_) {}
     let songsCount = 0;
     let servicesCount = 0;
     let prayerCount = 0;
@@ -109,12 +124,17 @@ app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
       const ns = await churchStore.getNotificationStats();
       pushSubscribers = ns.subscribers || 0;
     } catch (_) {}
+    const firstAt = firstVisitRes.rows[0] && firstVisitRes.rows[0].first_at
+      ? new Date(firstVisitRes.rows[0].first_at).toISOString().slice(0, 10)
+      : null;
     res.json({
       totalVisits: parseInt(total.rows[0].count),
+      firstVisitDate: firstAt,
       todayVisits: parseInt(today.rows[0].count),
       weekVisits: parseInt(week.rows[0].count),
       activeNow: activeSessions.size,
       studentCount: parseInt(students.rows[0].count),
+      servingCount,
       songsCount,
       servicesCount,
       prayerCount,

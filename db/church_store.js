@@ -793,6 +793,33 @@ async function getFinanceOverview() {
     };
   });
 
+  // Balance mensual (Ingresos vs Egresos)
+  const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const monthMap = new Map();
+  for (const t of transactions) {
+    const ym = (t.fecha || '').slice(0, 7);
+    if (!ym || ym.length !== 7) continue;
+    if (!monthMap.has(ym)) monthMap.set(ym, { month: ym, ingresos: 0, egresos: 0 });
+    const row = monthMap.get(ym);
+    if (t.tipo === 'egreso') row.egresos += t.monto;
+    else row.ingresos += t.monto;
+  }
+  const monthlyBalance = Array.from(monthMap.values())
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .map(m => {
+      const [y, mm] = m.month.split('-');
+      return {
+        month: m.month,
+        label: `${monthNames[Number(mm) - 1] || mm} ${y}`,
+        ingresos: m.ingresos,
+        egresos: m.egresos,
+        saldo: m.ingresos - m.egresos
+      };
+    });
+
+  const proyectosIng = ingresos.filter(t => t.projectId).reduce((s, t) => s + t.monto, 0);
+  const proyectosEgr = egresos.filter(t => t.projectId).reduce((s, t) => s + t.monto, 0);
+
   return {
     summary: {
       totalIngresos,
@@ -802,9 +829,12 @@ async function getFinanceOverview() {
       totalOfrendas: ofrendas.reduce((s, t) => s + t.monto, 0),
       totalCafeteria: cafeteria.reduce((s, t) => s + t.monto, 0),
       totalOfrendasEspeciales: especiales.reduce((s, t) => s + t.monto, 0),
+      totalProyectosIngresos: proyectosIng,
+      totalProyectosEgresos: proyectosEgr,
       promedioOfrenda: avg(ofrendas),
       promedioDiezmo: avg(diezmos)
     },
+    monthlyBalance,
     projects: projectSummaries,
     transactions
   };
