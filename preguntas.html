@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preguntas Frecuentes e Identidad | Iglesia Familias de Paz</title>
+  <meta name="description" content="Conoce quiénes somos, de dónde es Iglesia Familias de Paz (San Felipe), nuestra visión, misión, propósito, en qué creemos y valores.">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/logos-2027/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/logos-2027/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --gold: #F59E0B;
+      --gold-deep: #D97706;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding-top: 78px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 92%; max-width: 1140px; margin: 0 auto; }
+
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--navy); }
+    .brand img { height: 50px; width: auto; object-fit: contain; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+      border: none; cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+    }
+    .btn-gold { background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFF; box-shadow: 0 8px 20px rgba(234,88,12,0.28); }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-outline { background: #FFF; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold-deep); }
+
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFF; padding: 48px 0 42px; text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,158,11,0.18); color: #FCD34D;
+      border: 1px solid rgba(252,211,77,0.35);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 800; margin-bottom: 10px; line-height: 1.15; }
+    .hero p { max-width: 680px; margin: 0 auto; color: #CBD5E1; font-size: 1rem; }
+
+    .section { padding: 42px 0; }
+    .sec-title { font-size: 1.65rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .sec-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 24px; }
+
+    /* Tarjetas Visión, Misión, Propósito */
+    .pillars-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px;
+    }
+    .pillar-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-top: 4px solid var(--gold); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-md);
+    }
+    .pillar-card i { font-size: 1.7rem; color: var(--gold-deep); margin-bottom: 10px; display: block; }
+    .pillar-card h3 { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .pillar-card p { font-size: 0.92rem; color: #334155; }
+
+    /* En qué creemos & Valores */
+    .beliefs-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 26px; box-shadow: var(--shadow-md);
+    }
+    .panel h3 { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .belief-list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    .belief-list li {
+      display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; color: #334155;
+      background: #F8FAFC; border-radius: 12px; padding: 10px 12px; border: 1px solid var(--border);
+    }
+    .belief-list li i { color: var(--gold-deep); font-size: 1.15rem; margin-top: 2px; flex-shrink: 0; }
+
+    .values-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+    .value-pill {
+      background: #FFFBEB; border: 1.5px solid #FDE68A; color: #78350F;
+      border-radius: 14px; padding: 10px 14px; flex: 1 1 calc(50% - 10px); min-width: 170px;
+    }
+    .value-pill strong { display: block; font-size: 0.92rem; color: #0F172A; }
+    .value-pill span { font-size: 0.8rem; color: #78350F; }
+
+    /* FAQ Accordion */
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    details.faq-item {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+      transition: border-color 0.2s;
+    }
+    details.faq-item[open] { border-color: var(--gold); }
+    details.faq-item summary {
+      list-style: none; cursor: pointer; padding: 18px 22px;
+      font-weight: 800; font-size: 1rem; color: var(--navy);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary i { color: var(--gold-deep); font-size: 1.25rem; transition: transform 0.2s; flex-shrink: 0; }
+    details.faq-item[open] summary i { transform: rotate(180deg); }
+    .faq-body { padding: 0 22px 18px; color: #475569; font-size: 0.94rem; }
+    .faq-body a { color: var(--gold-deep); font-weight: 700; text-decoration: underline; }
+
+    .cta-box {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: #FFF; border-radius: var(--radius-xl); padding: 34px;
+      text-align: center; margin-top: 12px;
+    }
+    .cta-box h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+    .cta-box p { color: #CBD5E1; max-width: 600px; margin: 0 auto 20px; }
+
+    .footer {
+      background: #0F172A; color: #94A3B8; text-align: center;
+      padding: 26px 16px; font-size: 0.85rem; border-top: 1px solid #1E293B;
+    }
+    @media (max-width: 860px) {
+      .pillars-grid, .beliefs-grid { grid-template-columns: 1fr; }
+      .brand img { height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <img src="/images/logos-2027/logo-icono-color.png" alt="Iglesia Familias de Paz">
+        <span>Preguntas Frecuentes</span>
+      </a>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="/donaciones" class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;"><i class="ri-hand-heart-line"></i> Donaciones</a>
+        <a href="/" class="btn btn-gold" style="padding:8px 16px; font-size:0.84rem;"><i class="ri-arrow-left-line"></i> Inicio</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow"><i class="ri-questionnaire-fill"></i> Conócenos</div>
+      <h1>Preguntas Frecuentes e Identidad</h1>
+      <p>Todo lo que necesitas saber antes de visitarnos o dar tu primer paso en <strong>Iglesia Familias de Paz</strong>: quiénes somos, en qué creemos y cómo ser parte.</p>
+    </div>
+  </section>
+
+  <!-- VISIÓN, MISIÓN, PROPÓSITO, EN QUÉ CREEMOS Y VALORES -->
+  <section class="section">
+    <div class="container">
+      <h2 class="sec-title">Nuestra Identidad</h2>
+      <p class="sec-sub">El fundamento que guía cada reunión, enseñanza y servicio en nuestra casa.</p>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <i class="ri-eye-fill"></i>
+          <h3>Visión</h3>
+          <p>Ver familias restauradas, sanas y firmes en Cristo en San Felipe, el Valle de Aconcagua y las naciones, viviendo bajo la promesa: <em>"Miles vienen caminando a casa, y los estamos esperando"</em>.</p>
+        </div>
+        <div class="pillar-card">
+          <i class="ri-compass-3-fill"></i>
+          <h3>Misión</h3>
+          <p>Predicar el Evangelio de Jesucristo con amor y verdad, formar discípulos genuinos mediante la Palabra y acompañar a cada persona en su proceso de restauración, identidad y propósito.</p>
+        </div>
+        <div class="pillar-card">
+          <i class="ri-flag-2-fill"></i>
+          <h3>Propósito</h3>
+          <p>Ser una casa de paz y refugio espiritual donde cada generación —niños, jóvenes, matrimonios y adultos mayores— encuentre familia, crezca en fe y descubra su llamado para servir.</p>
+        </div>
+      </div>
+
+      <div class="beliefs-grid">
+        <div class="panel">
+          <h3><i class="ri-book-open-fill" style="color:var(--gold-deep);"></i> En qué creemos</h3>
+          <ul class="belief-list">
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos en un solo Dios eterno: <strong>Padre, Hijo y Espíritu Santo</strong>.</span></li>
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos que la <strong>Biblia es la Palabra inspirada de Dios</strong> y nuestra autoridad suprema para la vida y la fe.</span></li>
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos que <strong>Jesucristo es el Hijo de Dios</strong>, quien murió y resucitó para darnos salvación, perdón y nueva vida por gracia mediante la fe.</span></li>
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos en la obra viva del <strong>Espíritu Santo</strong>, Su guía, dones y poder transformador en la vida del creyente hoy.</span></li>
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos en el <strong>bautismo en agua</strong>, la comunión de la iglesia local y la restauración de la familia conforme al diseño de Dios.</span></li>
+            <li><i class="ri-checkbox-circle-fill"></i><span>Creemos en la esperanza viva del <strong>regreso de Jesucristo</strong> y en llevar Su mensaje de paz a toda persona.</span></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3><i class="ri-heart-3-fill" style="color:var(--gold-deep);"></i> Nuestros Valores</h3>
+          <div class="values-wrap">
+            <div class="value-pill"><strong>Familia</strong><span>Cada persona es amada, cuidada y bienvenida como en casa.</span></div>
+            <div class="value-pill"><strong>Palabra</strong><span>Crecemos cimentados en la enseñanza sana de las Escrituras.</span></div>
+            <div class="value-pill"><strong>Adoración</strong><span>Buscamos la presencia de Dios con sinceridad y reverencia.</span></div>
+            <div class="value-pill"><strong>Servicio</strong><span>Servimos con humildad, alegría y compromiso en cada área.</span></div>
+            <div class="value-pill"><strong>Integridad</strong><span>Actuamos con transparencia y honestidad en todo.</span></div>
+            <div class="value-pill"><strong>Nuevos Comienzos</strong><span>Creemos que en Cristo siempre hay una nueva oportunidad.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS FRECUENTES -->
+  <section class="section" style="padding-top: 8px;">
+    <div class="container">
+      <h2 class="sec-title">Preguntas Frecuentes</h2>
+      <p class="sec-sub">Respuestas claras a las dudas más comunes sobre nuestra iglesia.</p>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>¿De dónde es este ministerio y dónde están ubicados? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            Somos de <strong>San Felipe, Región de Valparaíso, Chile</strong>. Nos reunimos presencialmente en <strong>Las Heras 460, San Felipe</strong>. También transmitimos nuestras reuniones generales en vivo por YouTube para quienes nos acompañan desde otras ciudades.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Cuáles son los horarios de las reuniones? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            • <strong>Reunión General:</strong> Domingos a las <strong>10:00 AM</strong> y Miércoles a las <strong>8:00 PM</strong> (presencial y en vivo por YouTube).<br>
+            • <strong>Jóvenes (Orden de Batalla):</strong> Sábados a las 6:00 PM y oración a las 6:00 AM.<br>
+            • <strong>Podcast Familias con Propósito:</strong> Martes a las 7:00 PM.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Quiénes pastorean la iglesia y bajo qué cobertura caminan? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            La iglesia local es pastoreada por los pastores <strong>Christopher Rodríguez &amp; Jocelyn Valdenegro</strong>. Caminamos bajo la cobertura apostólica de <strong>Centro Cristiano Internacional (CCINT)</strong> y <strong>Ministerios Ebenezer</strong>, liderados por el <strong>Apóstol Billy Bunster &amp; la Pastora Claudia de Bunster</strong>.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Tengo que ir vestido de alguna forma especial o inscribirme antes? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            No necesitas inscribirte ni cumplir un código de vestimenta rígido. Ven tal como estás: nuestro equipo de Protocolo te recibirá con cariño desde la entrada para ayudarte a ubicarte y sentirte como en casa.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Hay un espacio para mis hijos durante la reunión? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            ¡Sí! Contamos con <strong>Cuna Profética</strong>, nuestro ministerio infantil donde los niños aprenden la Palabra de Dios de forma alegre, creativa y segura mientras los padres participan de la reunión general.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Cómo puedo crecer espiritualmente o estudiar la Biblia? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            Puedes leer nuestra <a href="/biblia">Santa Biblia Digital</a> (con notas y comentarios de Biblia Plenitud) y sumarte a la <a href="/discipulado">Escuela de Discipulado</a>, que en marzo 2027 inicia modalidad híbrida semipresencial con niveles progresivos (Corderitos, Teknión, Neaniskos y Érgates).
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Cómo puedo servir o integrarme en un área de servicio? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            Contamos con distintas áreas de servicio: <strong>Adoración, Danza y Corros, Multimedia, Protocolo, Seguridad, Intercesión, Aseo, Mantenimiento, Cuna Profética y Evangelismo</strong>. Puedes acercarte los domingos o escribirnos por <a href="https://wa.me/56944574436" target="_blank" rel="noopener">WhatsApp</a> para conversar con nosotros.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Puedo pedir consejería pastoral u oración? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            Por supuesto. Desde el botón <strong>Consejería</strong> en el menú principal puedes solicitar una conversación confidencial con el Pastor Christopher o la Pastora Jocelyn. También puedes dejarnos tu motivo de oración en la sección de <a href="/#ubicacion">Ubicación y Oración</a>.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>¿Cómo puedo diezmar, ofrendar o apoyar la obra? <i class="ri-arrow-down-s-line"></i></summary>
+          <div class="faq-body">
+            Dar es siempre voluntario y nacido del corazón. Puedes revisar los datos bancarios provisorios de nuestra tesorería (con total transparencia sobre la gestión de la cuenta oficial de la iglesia) en nuestra página de <a href="/donaciones">Donaciones y Ofrendas</a>.
+          </div>
+        </details>
+      </div>
+
+      <div class="cta-box">
+        <h3>¿Te quedó alguna otra pregunta?</h3>
+        <p>Nos encantaría conocerte, responder tus dudas y recibirte este domingo en Las Heras 460, San Felipe.</p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <a href="https://wa.me/56944574436" target="_blank" rel="noopener" class="btn btn-gold"><i class="ri-whatsapp-line"></i> Escribir por WhatsApp</a>
+          <a href="/#ubicacion" class="btn btn-outline" style="background:rgba(255,255,255,0.1); color:#FFF; border-color:rgba(255,255,255,0.28);"><i class="ri-map-pin-line"></i> Ver Ubicación</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    © 2027 Iglesia Familias de Paz. Todos los derechos reservados. · San Felipe, Chile · Cobertura CCINT — Ministerios Ebenezer
+  </footer>
+</body>
+</html>

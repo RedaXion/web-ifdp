@@ -41,16 +41,18 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: hidden; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip;
+      padding-top: 86px;
       width: 100%;
       -webkit-font-smoothing: antialiased;
     }
+    section[id], div[id] { scroll-margin-top: 96px; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
 
@@ -63,11 +65,15 @@
 
     /* ==================== HEADER / NAVBAR ==================== */
     .header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 200;
-      background: rgba(255, 255, 255, 0.94);
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       transition: box-shadow 0.25s ease;
     }
@@ -100,7 +106,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 14px;
       list-style: none;
     }
     .header-cta {
@@ -110,7 +116,7 @@
       gap: 10px;
     }
     .nav-link {
-      font-size: 0.89rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--navy-2);
       transition: color 0.18s ease;
@@ -823,7 +829,18 @@
       font-size: 1.35rem;
     }
     .sermon-player-info { padding: 22px 26px; }
-    .sermon-list { display: flex; flex-direction: column; gap: 12px; }
+    .sermon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: 615px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(217, 119, 6, 0.45) transparent;
+    }
+    .sermon-list::-webkit-scrollbar { width: 6px; }
+    .sermon-list::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.45); border-radius: 999px; }
     .sermon-item {
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -846,18 +863,18 @@
     /* ==================== REDES SOCIALES Y CONTÁCTANOS ==================== */
     .social-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
       margin-bottom: 36px;
     }
     .social-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 24px 20px;
+      padding: 20px 18px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       box-shadow: var(--shadow-sm);
       transition: all 0.22s ease;
     }
@@ -867,18 +884,89 @@
       border-color: var(--gold);
     }
     .social-icon-box {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.65rem;
-      color: #FFFFFF;
       flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
     }
-    .social-card h4 { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: 2px; }
-    .social-card span { font-size: 0.84rem; color: var(--muted); display: block; }
+    .social-icon-box svg { width: 28px; height: 28px; display: block; }
+    .social-card h4 { font-size: 1.02rem; font-weight: 800; color: var(--navy); margin-bottom: 2px; }
+    .social-card span { font-size: 0.82rem; color: var(--muted); display: block; }
+
+    /* Quiero ser parte & Donaciones preview */
+    .join-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .join-video-slot {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .join-video-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: blur(1px);
+    }
+    .join-video-overlay {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 20px;
+    }
+    .join-play-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.92);
+      color: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 12px;
+      box-shadow: 0 0 0 12px rgba(245, 158, 11, 0.22);
+    }
+    .donate-banner {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 55%, #FEF3C7 100%);
+      border: 1.5px solid #FDE68A;
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .donate-banner img {
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(217, 119, 6, 0.25);
+    }
 
     /* Pastores + Cobertura 2-card gallery */
     .leaders-grid {
@@ -892,7 +980,7 @@
       background: var(--navy);
       box-shadow: var(--shadow-md);
       position: relative;
-      min-height: 360px;
+      min-height: 440px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -903,6 +991,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
     }
     .leader-card-placeholder {
       position: absolute;
@@ -919,13 +1008,14 @@
     .leader-card-caption {
       position: relative;
       z-index: 2;
-      margin: 14px;
-      background: rgba(15, 23, 42, 0.88);
+      margin: 10px 12px;
+      background: rgba(15, 23, 42, 0.90);
       backdrop-filter: blur(10px);
       color: #FFFFFF;
-      padding: 14px 16px;
-      border-radius: 14px;
-      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.32;
     }
 
     /* ==================== UBICACIÓN Y CONTACTO / ORACIÓN ==================== */
@@ -1002,7 +1092,11 @@
 
     @media (max-width: 960px) {
       .container { width: 100%; max-width: 100%; padding: 0 16px; }
-      .hero-grid, .family-grid, .sermons-layout, .contact-grid, .cuna-feature, .footer-grid, .leaders-grid { grid-template-columns: 1fr; }
+      .hero-grid, .family-grid, .sermons-layout, .contact-grid, .cuna-feature, .footer-grid, .leaders-grid, .join-grid, .donate-banner { grid-template-columns: 1fr; }
+      body { padding-top: 66px; }
+      .join-grid { padding: 22px 18px; }
+      .donate-banner { padding: 22px 18px; }
+      .leader-card { min-height: 390px; }
       .activities-grid, .areas-grid, .social-grid, .life-gallery { grid-template-columns: 1fr; }
       .activity-card.featured { grid-column: span 1; }
       .activity-card { min-height: 0; padding: 22px 18px; }
@@ -1081,6 +1175,7 @@
           </div>
         </li>
         <li><a href="javascript:void(0)" onclick="if(window.ifdpOpenCounselingModal) window.ifdpOpenCounselingModal();" class="nav-link"><i class="ri-hand-heart-line" style="color:var(--gold-deep);"></i> Consejería</a></li>
+        <li><a href="/donaciones" class="nav-link">Donaciones</a></li>
         <li><a href="#contactanos" class="nav-link">Contáctanos</a></li>
         <li><a href="javascript:void(0)" onclick="if(window.ifdpOpenSmartProfile) window.ifdpOpenSmartProfile();" class="nav-link" style="color:var(--navy); font-weight:800;"><i class="ri-user-smile-line" style="color:#0284C7;"></i> Perfil</a></li>
       </ul>
@@ -1108,9 +1203,9 @@
               <h1 class="hero-title">IGLESIA FAMILIAS DE PAZ</h1>
               <p class="hero-subtitle">"Miles vienen caminando a casa, y los estamos esperando"</p>
               <div class="hero-actions">
-                <a href="#ubicacion" class="btn btn-gold"><i class="ri-map-pin-user-line"></i> Quiero Visitarlos</a>
+                <a href="#quiero-ser-parte" class="btn btn-gold"><i class="ri-heart-add-line"></i> Quiero ser parte</a>
+                <a href="#ubicacion" class="btn btn-glass"><i class="ri-map-pin-user-line"></i> Quiero Visitarlos</a>
                 <a href="/discipulado" class="btn btn-glass"><i class="ri-graduation-cap-line"></i> Escuela de Discipulado</a>
-                <a href="https://www.youtube.com/@iglesiafamiliasdepaz" target="_blank" rel="noopener" class="btn btn-glass"><i class="ri-youtube-fill"></i> YouTube</a>
               </div>
             </div>
 
@@ -1137,6 +1232,34 @@
             <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
             <span class="ifdp-marquee-item white">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
             <span class="ifdp-marquee-item orange">Creemos en nuevos comienzos <span class="ifdp-marquee-dot">✦</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIERO SER PARTE (VIDEO INVITACIÓN + PREGUNTAS FRECUENTES) -->
+    <section class="section" id="quiero-ser-parte" style="padding-top: 26px; padding-bottom: 18px;">
+      <div class="container">
+        <div class="join-grid">
+          <div class="join-video-slot">
+            <img src="images/web-2027/congregacion-real.jpeg" alt="Invitación Iglesia Familias de Paz">
+            <div class="join-video-overlay">
+              <div class="join-play-ring"><i class="ri-video-add-fill"></i></div>
+              <div style="font-size:0.78rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#FCD34D; margin-bottom:4px;">Video de Invitación · Próximamente</div>
+              <p style="font-size:0.9rem; color:#E2E8F0; max-width:340px; margin:0 auto;">Muy pronto aquí encontrarás un mensaje especial de bienvenida grabado por nuestros pastores.</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="hero-pill" style="margin-bottom:12px;"><i class="ri-home-heart-line"></i> Bienvenido a Casa</span>
+            <h2 style="font-size:clamp(1.65rem, 2.8vw, 2.3rem); font-weight:800; line-height:1.15; margin-bottom:12px;">¿Te gustaría ser parte de esta familia?</h2>
+            <p style="color:#CBD5E1; font-size:0.96rem; margin-bottom:22px;">
+              No importa tu historia ni en qué etapa estés: en <strong>Iglesia Familias de Paz</strong> tenemos un lugar para ti y tu familia. Revisa nuestras preguntas frecuentes para conocer nuestra visión, misión, en qué creemos y cómo dar tu primer paso.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <a href="/preguntas" class="btn btn-gold"><i class="ri-questionnaire-line"></i> Preguntas Frecuentes</a>
+              <a href="#ubicacion" class="btn btn-glass"><i class="ri-map-pin-2-line"></i> Cómo Llegar</a>
+            </div>
           </div>
         </div>
       </div>
@@ -1302,21 +1425,21 @@
           <div class="leaders-grid">
             <!-- Nuestros Pastores -->
             <div class="leader-card">
-              <img src="images/web-2027/pastores-2027-crop.jpg?v=2" alt="Pastores Christopher Rodríguez y Jocelyn Valdenegro" style="object-position: center 4%;">
+              <img src="images/web-2027/pastores-2027-crop.jpg?v=3" alt="Pastores Christopher Rodríguez y Jocelyn Valdenegro" style="object-position: center top;">
               <div class="leader-card-caption">
-                <span style="display:inline-block; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#FCD34D; margin-bottom:3px;">Nuestros Pastores</span><br>
+                <span style="display:inline-block; font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#FCD34D; margin-bottom:2px;">Nuestros Pastores</span><br>
                 <strong>Christopher Rodríguez &amp; Jocelyn Valdenegro</strong><br>
-                <span style="color:#CBD5E1; font-size:0.8rem;">Iglesia Familias de Paz · San Felipe</span>
+                <span style="color:#CBD5E1; font-size:0.74rem;">Iglesia Familias de Paz · San Felipe</span>
               </div>
             </div>
 
             <!-- Cobertura Apostólica: Apóstol Billy Bunster & Pastora Claudia de Bunster -->
             <div class="leader-card">
-              <img src="images/web-2027/cobertura-clean.jpg" alt="Apóstol Billy Bunster y Pastora Claudia de Bunster — Cobertura Apostólica CCINT" style="object-position: center 15%;">
+              <img src="images/web-2027/cobertura-clean.jpg" alt="Apóstol Billy Bunster y Pastora Claudia de Bunster — Cobertura Apostólica CCINT" style="object-position: center top;">
               <div class="leader-card-caption">
-                <span style="display:inline-block; font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#FCD34D; margin-bottom:3px;">Cobertura Apostólica · CCINT</span><br>
+                <span style="display:inline-block; font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#FCD34D; margin-bottom:2px;">Cobertura Apostólica · CCINT</span><br>
                 <strong>Apóstol Billy Bunster &amp; Pastora Claudia de Bunster</strong><br>
-                <span style="color:#CBD5E1; font-size:0.8rem;">Centro Cristiano Internacional · Ministerios Ebenezer</span>
+                <span style="color:#CBD5E1; font-size:0.74rem;">Centro Cristiano Internacional · Ministerios Ebenezer</span>
               </div>
             </div>
           </div>
@@ -1369,12 +1492,12 @@
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-music-2-fill"></i></div>
-              <h3>Área de Adoración</h3>
+              <h3>Adoración</h3>
               <p>Guiamos a la congregación a la presencia de Dios a través de la alabanza y adoración con excelencia y sensibilidad espiritual.</p>
             </div>
           </div>
           <div class="area-card">
-            <img class="area-bg-img" src="images/web-2027/danza-real.jpeg" alt="Danza Ruaj y Coros IFDP">
+            <img class="area-bg-img" src="images/web-2027/danza-real.jpeg" alt="Danza Ruahj y Corros IFDP">
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-sparkling-2-fill"></i></div>
@@ -1383,29 +1506,29 @@
             </div>
           </div>
           <div class="area-card">
-            <img class="area-bg-img" src="images/web-2027/reunion-general.jpeg" alt="Área de Multimedia">
+            <img class="area-bg-img" src="images/web-2027/reunion-general.jpeg" alt="Multimedia">
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-camera-lens-fill"></i></div>
-              <h3>Área de Multimedia</h3>
+              <h3>Multimedia</h3>
               <p>Sonido, proyección, fotografía, transmisión en vivo y contenido digital para llevar el mensaje a miles de hogares.</p>
             </div>
           </div>
           <div class="area-card">
-            <img class="area-bg-img" src="images/web-2027/visita-apostolica.jpeg" alt="Área de Protocolo">
+            <img class="area-bg-img" src="images/web-2027/visita-apostolica.jpeg" alt="Protocolo">
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-user-smile-fill"></i></div>
-              <h3>Área de Protocolo</h3>
+              <h3>Protocolo</h3>
               <p>Recibimos a cada visitante y miembro con calidez, orientación y orden para que desde la puerta se sientan en casa.</p>
             </div>
           </div>
           <div class="area-card">
-            <img class="area-bg-img" src="images/web-2027/servicio-adoracion.jpeg" alt="Área de Seguridad">
+            <img class="area-bg-img" src="images/web-2027/servicio-adoracion.jpeg" alt="Seguridad">
             <div class="area-scrim"></div>
             <div class="area-content">
               <div class="area-icon"><i class="ri-shield-check-fill"></i></div>
-              <h3>Área de Seguridad</h3>
+              <h3>Seguridad</h3>
               <p>Cuidamos el entorno, accesos y bienestar de las familias durante cada reunión presencial y evento especial.</p>
             </div>
           </div>
@@ -1517,6 +1640,28 @@
       </div>
     </section>
 
+    <!-- SECCIÓN DE DONACIONES / OFRENDAS -->
+    <section class="section" id="donaciones" style="padding-top: 34px; padding-bottom: 12px;">
+      <div class="container">
+        <div class="donate-banner">
+          <div>
+            <span class="section-eyebrow" style="margin-bottom:8px;"><i class="ri-hand-heart-fill"></i> Generosidad y Transparencia</span>
+            <h2 class="section-title" style="margin-bottom:10px;">Siembra en esta Casa</h2>
+            <p style="color:#475569; font-size:0.96rem; margin-bottom:12px;">
+              Cada diezmo, ofrenda y siembra nos ayuda a sostener la casa del Señor, cuidar a las familias y seguir avanzando en nuestra ciudad.
+            </p>
+            <div style="background:#FFF; border:1px solid #FDE68A; border-left:4px solid #D97706; border-radius:12px; padding:12px 14px; font-size:0.86rem; color:#78350F; margin-bottom:18px;">
+              <strong>Aviso con total transparencia:</strong> actualmente estamos gestionando la cuenta bancaria oficial con el RUT de la iglesia. Mientras tanto, las transferencias se reciben de manera <strong>provisoria</strong> en la cuenta personal de nuestra tesorera <strong>Danitza Valdenegro</strong> (Banco Estado).
+            </div>
+            <a href="/donaciones" class="btn btn-gold"><i class="ri-bank-card-line"></i> Ver Datos para Transferir</a>
+          </div>
+          <a href="/donaciones" aria-label="Ver datos bancarios para donaciones">
+            <img src="images/web-2027/datos-bancarios.jpg" alt="Datos bancarios Iglesia Familias de Paz — Danitza Valdenegro Banco Estado">
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTÁCTANOS Y REDES SOCIALES -->
     <section class="section" id="contactanos" style="padding-bottom: 18px;">
       <div class="container">
@@ -1528,7 +1673,9 @@
 
         <div class="social-grid">
           <a href="https://www.youtube.com/@iglesiafamiliasdepaz" target="_blank" rel="noopener" class="social-card">
-            <div class="social-icon-box" style="background: linear-gradient(135deg, #EF4444, #B91C1C);"><i class="ri-youtube-fill"></i></div>
+            <div class="social-icon-box" style="background:#FF0000;">
+              <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </div>
             <div>
               <h4>YouTube</h4>
               <span>Prédicas, Cultos en Vivo y Podcast</span>
@@ -1536,7 +1683,9 @@
           </a>
 
           <a href="https://www.instagram.com/iglesiafamiliasdepaz/" target="_blank" rel="noopener" class="social-card">
-            <div class="social-icon-box" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);"><i class="ri-instagram-line"></i></div>
+            <div class="social-icon-box" style="background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FDF497 5%, #FD5949 45%, #D6249F 60%, #285AEB 90%);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.4" r="1.1" fill="#FFFFFF" stroke="none"/></svg>
+            </div>
             <div>
               <h4>Instagram</h4>
               <span>@iglesiafamiliasdepaz</span>
@@ -1544,15 +1693,53 @@
           </a>
 
           <a href="https://www.tiktok.com/@iglesiafamiliasdepaz?_r=1&_t=ZS-98svCKEJf4n" target="_blank" rel="noopener" class="social-card">
-            <div class="social-icon-box" style="background: linear-gradient(135deg, #111827, #374151);"><i class="ri-tiktok-fill"></i></div>
+            <div class="social-icon-box" style="background:#010101;">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16.6 5.8A4.28 4.28 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .54.04.8.12V9.7a5.7 5.7 0 0 0-.8-.06 5.7 5.7 0 1 0 5.7 5.7V9.04a7.3 7.3 0 0 0 4.3 1.4V7.35a4.28 4.28 0 0 1-3.2-1.55z" fill="#25F4EE" transform="translate(-0.7 -0.4)"/>
+                <path d="M16.6 5.8A4.28 4.28 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .54.04.8.12V9.7a5.7 5.7 0 0 0-.8-.06 5.7 5.7 0 1 0 5.7 5.7V9.04a7.3 7.3 0 0 0 4.3 1.4V7.35a4.28 4.28 0 0 1-3.2-1.55z" fill="#FE2C55" transform="translate(0.7 0.4)"/>
+                <path d="M16.6 5.8A4.28 4.28 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .54.04.8.12V9.7a5.7 5.7 0 0 0-.8-.06 5.7 5.7 0 1 0 5.7 5.7V9.04a7.3 7.3 0 0 0 4.3 1.4V7.35a4.28 4.28 0 0 1-3.2-1.55z" fill="#FFFFFF"/>
+              </svg>
+            </div>
             <div>
               <h4>TikTok</h4>
-              <span>Mensajes breves y momentos</span>
+              <span>@iglesiafamiliasdepaz</span>
+            </div>
+          </a>
+
+          <a href="https://www.facebook.com/iglesiafamiliasdepaz" target="_blank" rel="noopener" class="social-card">
+            <div class="social-icon-box" style="background:#1877F2;">
+              <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.02 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8v8.44C19.61 23.09 24 18.09 24 12.07z"/></svg>
+            </div>
+            <div>
+              <h4>Facebook</h4>
+              <span>Iglesia Familias de Paz</span>
+            </div>
+          </a>
+
+          <a href="https://x.com/iglesiafdp" target="_blank" rel="noopener" class="social-card">
+            <div class="social-icon-box" style="background:#000000;">
+              <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </div>
+            <div>
+              <h4>X</h4>
+              <span>Síguenos en X</span>
+            </div>
+          </a>
+
+          <a href="https://www.threads.net/@iglesiafamiliasdepaz" target="_blank" rel="noopener" class="social-card">
+            <div class="social-icon-box" style="background:#000000;">
+              <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32l-1.757-1.18c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z"/></svg>
+            </div>
+            <div>
+              <h4>Threads</h4>
+              <span>@iglesiafamiliasdepaz</span>
             </div>
           </a>
 
           <a href="https://wa.me/56944574436" target="_blank" rel="noopener" class="social-card">
-            <div class="social-icon-box" style="background: linear-gradient(135deg, #22C55E, #15803D);"><i class="ri-whatsapp-fill"></i></div>
+            <div class="social-icon-box" style="background:#25D366;">
+              <svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 7c0 5.46-4.44 9.89-9.87 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+            </div>
             <div>
               <h4>WhatsApp</h4>
               <span>+56 9 4457 4436 · Escríbenos</span>
@@ -1618,20 +1805,25 @@
             <li><a href="#predicaciones">Últimas Predicaciones</a></li>
             <li><a href="/biblia">Santa Biblia Digital</a></li>
             <li><a href="/discipulado">Escuela de Discipulado</a></li>
+            <li><a href="/donaciones">Donaciones y Ofrendas</a></li>
+            <li><a href="/preguntas">Preguntas Frecuentes</a></li>
           </ul>
         </div>
         <div>
           <h4>Conéctate</h4>
           <ul>
-            <li><a href="https://www.youtube.com/@iglesiafamiliasdepaz" target="_blank" rel="noopener"><i class="ri-youtube-fill"></i> YouTube Oficial</a></li>
-            <li><a href="https://www.instagram.com/iglesiafamiliasdepaz/" target="_blank" rel="noopener"><i class="ri-instagram-line"></i> Instagram</a></li>
-            <li><a href="https://www.tiktok.com/@iglesiafamiliasdepaz?_r=1&_t=ZS-98svCKEJf4n" target="_blank" rel="noopener"><i class="ri-tiktok-line"></i> TikTok</a></li>
-            <li><a href="https://wa.me/56944574436" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i> WhatsApp Iglesia</a></li>
+            <li><a href="https://www.youtube.com/@iglesiafamiliasdepaz" target="_blank" rel="noopener">YouTube Oficial</a></li>
+            <li><a href="https://www.instagram.com/iglesiafamiliasdepaz/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@iglesiafamiliasdepaz?_r=1&_t=ZS-98svCKEJf4n" target="_blank" rel="noopener">TikTok</a></li>
+            <li><a href="https://www.facebook.com/iglesiafamiliasdepaz" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://x.com/iglesiafdp" target="_blank" rel="noopener">X</a></li>
+            <li><a href="https://www.threads.net/@iglesiafamiliasdepaz" target="_blank" rel="noopener">Threads</a></li>
+            <li><a href="https://wa.me/56944574436" target="_blank" rel="noopener">WhatsApp Iglesia</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2027 Iglesia Familias de Paz · San Felipe, Chile</span>
+        <span>© 2027 Iglesia Familias de Paz. Todos los derechos reservados. · San Felipe, Chile</span>
         <span style="display:inline-flex; align-items:center; gap:14px;">
           <span>Cobertura Centro Cristiano Internacional (CCINT) · Ministerios Ebenezer</span>
           <a href="/admin" title="Administración" aria-label="Administración" style="color:rgba(148,163,184,0.45); font-size:1.08rem; line-height:1; transition:color 0.2s;" onmouseover="this.style.color='#FCD34D'" onmouseout="this.style.color='rgba(148,163,184,0.45)'"><i class="ri-settings-3-line"></i></a>

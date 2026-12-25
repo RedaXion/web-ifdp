@@ -61,7 +61,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { overflow-x: hidden; max-width: 100%; }
+    html, body { overflow-x: clip; max-width: 100%; }
     body {
       background: var(--bg);
       color: var(--ink);
@@ -292,39 +292,53 @@
     }
     .bible-3col {
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr) 310px;
+      grid-template-columns: 310px minmax(0, 1fr) 360px;
       gap: 20px;
-      max-width: 1460px;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 18px 20px 100px 20px;
+      padding: 16px 20px 80px 20px;
       align-items: start;
     }
     .bible-3col .reader-wrap {
-      max-width: 780px;
+      max-width: 790px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 8px 80px 8px;
+      padding: 10px 8px 110px 8px;
     }
     .bible-side {
       position: sticky;
-      top: 76px;
+      top: 66px;
+      height: calc(100vh - 80px);
+      max-height: calc(100vh - 80px);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
-      max-height: calc(100vh - 96px);
       overflow-y: auto;
-      box-shadow: 0 4px 18px rgba(15,23,42,0.04);
+      box-shadow: 0 8px 28px rgba(15,23,42,0.06);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148,163,184,0.5) transparent;
     }
+    .bible-side::-webkit-scrollbar { width: 6px; }
+    .bible-side::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.5); border-radius: 999px; }
     .bible-side h4 {
-      font-size: 0.86rem;
+      position: sticky;
+      top: -16px;
+      background: var(--surface);
+      z-index: 5;
+      padding: 12px 0 10px 0;
+      margin: -16px 0 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
       font-weight: 800;
-      margin: 0 0 10px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: var(--ink);
     }
+    .side-mobile-close, .side-mobile-expand { display: none; }
+    .mobile-side-bar { display: none; }
+    .mobile-side-backdrop { display: none; }
     .side-note-card {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -336,11 +350,98 @@
     }
     .side-note-card:hover { border-color: var(--gold); }
     @media (max-width: 1120px) {
-      .bible-3col { grid-template-columns: 1fr; padding: 12px 14px 110px 14px; }
-      .bible-side { position: static; max-height: none; }
-      .bible-side.left { order: 2; }
-      .bible-3col .reader-wrap { order: 1; }
-      .bible-side.right { order: 3; }
+      .bible-3col { grid-template-columns: 1fr; padding: 12px 14px 120px 14px; }
+      .bible-3col .reader-wrap { order: 1; padding-bottom: 130px; }
+      body.split-plenitud-open .bible-3col .reader-wrap { padding-bottom: 56vh; }
+      body.split-plenitud-expanded .bible-3col .reader-wrap { padding-bottom: 84vh; }
+
+      /* Botonera flotante en móvil para Notas (ventana) y Plenitud (pantalla dividida) */
+      .mobile-side-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 190;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px;
+        box-shadow: 0 10px 28px rgba(15,23,42,0.18);
+      }
+      .mobile-side-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        padding: 8px 14px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mobile-side-btn.active-notes { background: #D97706; color: #FFF; }
+      .mobile-side-btn.active-plenitud { background: #0284C7; color: #FFF; }
+
+      .mobile-side-backdrop.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,0.45);
+        z-index: 230;
+      }
+
+      .bible-side {
+        display: none;
+        position: fixed;
+        left: 0; right: 0;
+        height: auto;
+        max-height: none;
+        z-index: 240;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -10px 36px rgba(15,23,42,0.22);
+      }
+      .side-mobile-close, .side-mobile-expand {
+        display: inline-flex;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--bg-soft);
+        color: var(--ink);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      /* NOTAS: ventana modal flotante */
+      .bible-side.left.mobile-open {
+        display: block;
+        left: 50%;
+        top: 50%;
+        right: auto;
+        transform: translate(-50%, -50%);
+        width: min(94vw, 460px);
+        max-height: 82vh;
+        border-radius: 20px;
+      }
+      /* PLENITUD: pantalla dividida abajo (Biblia arriba visible) */
+      .bible-side.right.mobile-open {
+        display: block;
+        bottom: 0;
+        height: 48vh;
+        border-top: 3px solid #0284C7;
+      }
+      .bible-side.right.mobile-open.expanded {
+        height: 80vh;
+      }
+      body.split-plenitud-open .nav-fab { bottom: calc(48vh + 12px); }
+      body.split-plenitud-expanded .nav-fab { bottom: calc(80vh + 12px); }
     }
     @media (max-width: 720px) {
       html, body { max-width: 100vw; overflow-x: hidden; }
@@ -398,8 +499,14 @@
   <!-- LAYOUT 3 COLUMNAS -->
   <div class="bible-3col">
     <!-- LADO IZQUIERDO: TODAS MIS NOTAS Y RESALTADOS -->
-    <aside class="bible-side left">
-      <h4><span><i class="ri-sticky-note-fill" style="color:#D97706;"></i> Mis Notas</span><button type="button" class="icon-btn" style="width:28px; height:28px; font-size:0.9rem;" onclick="refreshSidePanels()" title="Actualizar"><i class="ri-refresh-line"></i></button></h4>
+    <aside class="bible-side left" id="leftSidePanel">
+      <h4>
+        <span><i class="ri-sticky-note-fill" style="color:#D97706;"></i> Mis Notas</span>
+        <span style="display:inline-flex; gap:6px; align-items:center;">
+          <button type="button" class="icon-btn" style="width:28px; height:28px; font-size:0.9rem;" onclick="refreshSidePanels()" title="Actualizar"><i class="ri-refresh-line"></i></button>
+          <button type="button" class="side-mobile-close" onclick="closeMobileSidePanels()" aria-label="Cerrar notas"><i class="ri-close-line"></i></button>
+        </span>
+      </h4>
       <div id="leftNotesPane"><p style="font-size:0.8rem; color:var(--ink-muted);">Inicia sesión para ver y guardar tus notas personales.</p></div>
     </aside>
 
@@ -413,10 +520,23 @@
     </main>
 
     <!-- LADO DERECHO: COMENTARIOS DE LA BIBLIA PLENITUD -->
-    <aside class="bible-side right">
-      <h4><span><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Comentarios Biblia Plenitud</span></h4>
+    <aside class="bible-side right" id="rightSidePanel">
+      <h4>
+        <span><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Comentarios Biblia Plenitud</span>
+        <span style="display:inline-flex; gap:6px; align-items:center;">
+          <button type="button" class="side-mobile-expand" id="plenitudExpandBtn" onclick="togglePlenitudExpand()" title="Ampliar o reducir"><i class="ri-expand-up-down-line"></i></button>
+          <button type="button" class="side-mobile-close" onclick="closeMobileSidePanels()" aria-label="Cerrar comentarios"><i class="ri-close-line"></i></button>
+        </span>
+      </h4>
       <div id="rightCommentsPane" style="font-size:0.82rem; line-height:1.55;"><p style="font-size:0.8rem; color:var(--ink-muted);">Cargando comentario de Biblia Plenitud...</p></div>
     </aside>
+  </div>
+
+  <div id="mobileSideBackdrop" class="mobile-side-backdrop" onclick="closeMobileSidePanels()"></div>
+  <div class="mobile-side-bar" id="mobileSideBar">
+    <button type="button" class="mobile-side-btn" id="mobNotesBtn" onclick="toggleMobileSide('notes')"><i class="ri-sticky-note-fill" style="color:#D97706;"></i> Notas</button>
+    <span style="width:1px; height:20px; background:var(--border);"></span>
+    <button type="button" class="mobile-side-btn" id="mobPlenitudBtn" onclick="toggleMobileSide('plenitud')"><i class="ri-book-mark-fill" style="color:#0284C7;"></i> Plenitud</button>
   </div>
 
   <!-- BOTONES ANTERIOR / SIGUIENTE CAPÍTULO -->
@@ -1153,6 +1273,48 @@
       }
       applyVisualPrefs();
       await loadChapter(state.book, state.chapter);
+    }
+
+    function closeMobileSidePanels() {
+      document.getElementById('leftSidePanel')?.classList.remove('mobile-open');
+      const rp = document.getElementById('rightSidePanel');
+      if (rp) rp.classList.remove('mobile-open', 'expanded');
+      document.getElementById('mobileSideBackdrop')?.classList.remove('show');
+      document.getElementById('mobNotesBtn')?.classList.remove('active-notes');
+      document.getElementById('mobPlenitudBtn')?.classList.remove('active-plenitud');
+      document.body.classList.remove('split-plenitud-open', 'split-plenitud-expanded');
+    }
+
+    function toggleMobileSide(which) {
+      const left = document.getElementById('leftSidePanel');
+      const right = document.getElementById('rightSidePanel');
+      const bd = document.getElementById('mobileSideBackdrop');
+      const bN = document.getElementById('mobNotesBtn');
+      const bP = document.getElementById('mobPlenitudBtn');
+      if (which === 'notes') {
+        const wasOpen = left?.classList.contains('mobile-open');
+        closeMobileSidePanels();
+        if (!wasOpen) {
+          left?.classList.add('mobile-open');
+          bd?.classList.add('show');
+          bN?.classList.add('active-notes');
+        }
+      } else {
+        const wasOpen = right?.classList.contains('mobile-open');
+        closeMobileSidePanels();
+        if (!wasOpen) {
+          right?.classList.add('mobile-open');
+          bP?.classList.add('active-plenitud');
+          document.body.classList.add('split-plenitud-open');
+        }
+      }
+    }
+
+    function togglePlenitudExpand() {
+      const right = document.getElementById('rightSidePanel');
+      if (!right) return;
+      const isExp = right.classList.toggle('expanded');
+      document.body.classList.toggle('split-plenitud-expanded', isExp);
     }
 
     init();

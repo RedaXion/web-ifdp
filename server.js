@@ -140,7 +140,7 @@ function getYoutubeId(url) {
 // Filtra automáticamente SOLO predicaciones (excluye En Vivo, Podcasts y Shorts)
 // --------------------------------------------------------------------------
 const YT_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UCcgpamwj34bvCGeYdbRsHMw';
-const YT_PLAYLIST_ID = process.env.YOUTUBE_PREDICACIONES_PLAYLIST_ID || '';
+const YT_PLAYLIST_ID = process.env.YOUTUBE_PREDICACIONES_PLAYLIST_ID || 'PLEG4s6HcHwsX-75dvyfti24gml4Dq9y3O';
 let ytSermonsCache = { ts: 0, items: [] };
 
 const FALLBACK_SERMONS = [
@@ -274,7 +274,7 @@ app.get('/api/youtube/predicaciones', async (req, res) => {
           url: `https://www.youtube.com/watch?v=${videoId}`
         });
       }
-      if (sermons.length >= 6) break;
+      if (sermons.length >= 12) break;
     }
 
     const finalItems = sermons.length > 0 ? sermons : FALLBACK_SERMONS;
@@ -2204,6 +2204,14 @@ app.get('/danza', (req, res) => {
 
 app.get('/biblia', (req, res) => {
   res.sendFile(path.join(__dirname, 'biblia.html'));
+});
+
+app.get('/donaciones', (req, res) => {
+  res.sendFile(path.join(__dirname, 'donaciones.html'));
+});
+
+app.get('/preguntas', (req, res) => {
+  res.sendFile(path.join(__dirname, 'preguntas.html'));
 });
 
 // --------------------------------------------------------------------------

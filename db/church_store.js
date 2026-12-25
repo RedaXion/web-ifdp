@@ -522,17 +522,17 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     if (data.password && data.password.trim()) {
       const hash = bcrypt.hashSync(data.password, 10);
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20 WHERE id=$21`,
-        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20, foto_url=$21 WHERE id=$22`,
+        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
       );
     } else {
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, contacto_emergencia_nombre=$18, contacto_emergencia_telefono=$19 WHERE id=$20`,
-        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, contacto_emergencia_nombre=$18, contacto_emergencia_telefono=$19, foto_url=$20 WHERE id=$21`,
+        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
       );
     }
     if (Array.isArray(data.ministryIds)) await syncUserMinistries(id, data.ministryIds);
-    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono });
+    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url });
   }
 
   const db = loadLocal();
