@@ -161,11 +161,11 @@
     .group-jubilo { background: var(--gold-soft); color: var(--gold-deep); }
     .group-adoracion { background: var(--purple-soft); color: var(--purple); }
 
-    .table-wrap { width: 100%; overflow-x: auto; padding: 0 22px 20px 22px; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
-    th, td { padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .table-wrap { width: 100%; overflow-x: auto; padding: 0 18px 18px 18px; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th, td { padding: 8px 9px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
     th {
-      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em;
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em;
       color: var(--muted); font-weight: 800; background: #F8FAFC;
     }
     tr:last-child td { border-bottom: none; }
@@ -217,7 +217,12 @@
       .area-hero { padding: 22px 18px; }
       .area-hero h1 { font-size: 1.4rem; }
       .service-head { padding: 16px 16px; }
-      .table-wrap { padding: 0 12px 16px 12px; }
+      .table-wrap { padding: 0 8px 12px 8px; }
+      table { min-width: 490px; }
+      th, td { padding: 6px 5px; font-size: 0.71rem; }
+      th { font-size: 0.62rem; }
+      .key-pill { font-size: 0.69rem; padding: 2px 6px; }
+      .sec-yes, .sec-no, .tipo-pill { font-size: 0.62rem; padding: 2px 6px; }
       .group-label { margin: 14px 12px 8px 12px; }
       .login-shell { margin: 24px auto; padding: 28px 20px; }
       #welcomeName { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
@@ -399,7 +404,7 @@
           return;
         }
         board.innerHTML = team.map(m => {
-          const av = m.fotoUrl || '/images/avatar-lego-hombre.svg';
+          const av = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
           const lastFecha = m.registros && m.registros.length ? m.registros[0].fecha : '';
           return `
             <div class="reh-card ${m.ensayoCumplido ? 'done' : ''}">
@@ -642,6 +647,7 @@
         document.getElementById('adminJumpBox').style.display = 'block';
       }
       window.ifdpCheckPushButton(document.getElementById('pushBtn'));
+      if (window.ifdpSyncPushSubscription) window.ifdpSyncPushSubscription();
       if (window.ifdpMountLeaderNoteBox && (user.role === 'admin' || user.isSuperAdmin || user.permisoAdoracionLider)) {
         window.ifdpMountLeaderNoteBox('adoracionLeaderNoteBox', 'adoracion', 'Área de Adoración');
       }

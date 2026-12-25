@@ -1160,6 +1160,7 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
     minMembers = (db.ministry_members || []).map(mm => ({ user_id: mm.user_id, slug: mMap.get(mm.ministry_id) || '' }));
   }
 
+  const totalAllSubs = subs.length;
   if (targetScope === 'user' && targetUserId) {
     subs = subs.filter(s => s.user_id === targetUserId);
   } else if (targetScope && targetScope !== 'all') {
@@ -1185,11 +1186,20 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
 
   const payload = JSON.stringify({ title: titulo, body: mensaje, url, icon: '/images/logos-2027/app-icon-512.png' });
   let sent = 0;
+  let failed = 0;
+  let lastError = '';
   for (const s of subs) {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
+      await webpush.sendNotification(
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        payload,
+        { TTL: 86400, urgency: 'high' }
+      );
       sent++;
     } catch (err) {
+      failed++;
+      lastError = `${err.statusCode || 'ERR'}: ${err.body || err.message || 'desconocido'}`;
+      console.warn('⚠️ Push send error:', err.statusCode, err.body || err.message, 'endpoint:', (s.endpoint || '').slice(0, 60));
       if (err.statusCode === 410 || err.statusCode === 404) {
         if (hasPostgres) await pool.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [s.endpoint]).catch(() => {});
       }
@@ -1207,7 +1217,7 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
     db.notification_logs.push({ id: logId, dedup_key: dedupKey, titulo, mensaje, enviados: sent, target_scope: targetScope, sent_at: new Date().toISOString() });
     saveLocal(db);
   }
-  return { sent, totalSubs: subs.length, targetScope };
+  return { sent, failed, totalSubs: subs.length, totalAllSubs, targetScope, lastError };
 }
 
 async function getNotificationStats() {

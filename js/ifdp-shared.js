@@ -92,7 +92,7 @@
 
         <div id="ifdpProfPane">
           <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
-            <img id="ifdpProfAvatarPreview" src="/images/avatar-lego-hombre.svg" style="width:66px; height:66px; border-radius:50%; object-fit:cover; border:2px solid #E2E8F0; background:#F8FAFC;">
+            <img id="ifdpProfAvatarPreview" src="/images/logos-2027/avatar-lego-hombre.svg" style="width:66px; height:66px; border-radius:50%; object-fit:cover; border:2px solid #E2E8F0; background:#F8FAFC;">
             <div>
               <label style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px; background:#0F172A; color:#FFF; font-size:0.8rem; font-weight:700; cursor:pointer;">
                 <i class="ri-camera-line"></i> Subir Foto
@@ -271,7 +271,7 @@
     document.getElementById('ifdpProfEmergNom').value = user.contactoEmergenciaNombre || '';
     document.getElementById('ifdpProfEmergTel').value = user.contactoEmergenciaTelefono || '';
     document.getElementById('ifdpProfEmail').value = user.email || '';
-    const fallbackAvatar = user.sexo === 'F' ? '/images/avatar-lego-mujer.svg' : '/images/avatar-lego-hombre.svg';
+    const fallbackAvatar = user.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg';
     document.getElementById('ifdpProfAvatarPreview').src = user.fotoUrl || fallbackAvatar;
     document.getElementById('ifdpSelfProfileModal').style.display = 'flex';
     window.ifdpSwitchProfTab(openTab);
@@ -581,6 +581,7 @@
     document.getElementById('ifdpPushDismissBtn').onclick = () => {
       try { localStorage.setItem('ifdp_push_prompt_dismissed_at', String(Date.now())); } catch (_) {}
       bar.remove();
+      setTimeout(() => { if (window.ifdpMaybeShowLoginDisclaimer) window.ifdpMaybeShowLoginDisclaimer(); }, 350);
     };
     const allowBtn = document.getElementById('ifdpPushAllowBtn');
     if (allowBtn) {
@@ -589,6 +590,7 @@
         allowBtn.textContent = 'Activando...';
         await window.ifdpEnablePush(document.getElementById('pushBtn'));
         bar.remove();
+        setTimeout(() => { if (window.ifdpMaybeShowLoginDisclaimer) window.ifdpMaybeShowLoginDisclaimer(); }, 350);
       };
     }
   }
@@ -633,11 +635,142 @@
       // Si ya concedió permiso, sincronizar silenciosamente la suscripción con el usuario actual (si inició sesión)
       if (Notification.permission === 'granted') {
         await window.ifdpSyncPushSubscription();
+        setTimeout(() => { if (window.ifdpMaybeShowLoginDisclaimer) window.ifdpMaybeShowLoginDisclaimer(); }, 400);
         return;
       }
-      if (Notification.permission === 'denied') return;
-      if (recentlyDismissed) return;
+      if (Notification.permission === 'denied') {
+        setTimeout(() => { if (window.ifdpMaybeShowLoginDisclaimer) window.ifdpMaybeShowLoginDisclaimer(); }, 400);
+        return;
+      }
+      if (recentlyDismissed) {
+        setTimeout(() => { if (window.ifdpMaybeShowLoginDisclaimer) window.ifdpMaybeShowLoginDisclaimer(); }, 400);
+        return;
+      }
       showPushPromptBanner('prompt');
+    } catch (_) {}
+  };
+
+  // ========================================================================
+  // MODAL DE INICIO DE SESIÓN GLOBAL + DISCLAIMER PARA INVITAR A INICIAR SESIÓN
+  // ========================================================================
+  window.ifdpOpenLoginModal = function (onSuccess) {
+    let m = document.getElementById('ifdpQuickLoginModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'ifdpQuickLoginModal';
+      m.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,0.62); backdrop-filter:blur(5px); z-index:2650; justify-content:center; align-items:center; padding:16px;';
+      m.innerHTML = `
+        <div style="background:#FFF; color:#0F172A; border-radius:22px; width:100%; max-width:410px; padding:26px; box-shadow:0 24px 60px rgba(0,0,0,0.32); font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/images/logos-2027/apple-touch-icon.png" style="width:36px; height:36px; border-radius:9px;">
+              <h3 style="margin:0; font-size:1.15rem; font-weight:800;">Iniciar Sesión</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('ifdpQuickLoginModal').style.display='none'" style="background:none; border:none; font-size:1.6rem; color:#64748B; cursor:pointer;">&times;</button>
+          </div>
+          <p style="font-size:0.84rem; color:#64748B; margin:0 0 14px 0;">Accede a tu perfil, turnos, consejería, resaltados de Biblia y notificaciones personalizadas.</p>
+          <form id="ifdpQuickLoginForm">
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Usuario o Nombre</label>
+              <input id="ifdpQLUser" type="text" required placeholder="Ej: Juan Pérez" style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:11px; font-family:inherit; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Contraseña</label>
+              <input id="ifdpQLPass" type="password" required placeholder="••••••••" style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:11px; font-family:inherit; box-sizing:border-box;">
+            </div>
+            <div id="ifdpQLErr" style="display:none; color:#DC2626; font-size:0.82rem; font-weight:700; margin-bottom:10px;"></div>
+            <button type="submit" id="ifdpQLSubmit" style="width:100%; background:#0F172A; color:#FFF; border:none; padding:11px; border-radius:12px; font-weight:800; font-size:0.9rem; cursor:pointer;">Entrar</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(m);
+      m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+    }
+    const form = document.getElementById('ifdpQuickLoginForm');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('ifdpQLSubmit');
+      const err = document.getElementById('ifdpQLErr');
+      err.style.display = 'none';
+      btn.disabled = true; btn.textContent = 'Ingresando...';
+      try {
+        const r = await fetch('/api/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({
+            username: document.getElementById('ifdpQLUser').value.trim().replace(/\s+/g, ' '),
+            password: document.getElementById('ifdpQLPass').value
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.success) throw new Error(d.error || 'Usuario o contraseña incorrectos');
+        m.style.display = 'none';
+        const ld = document.getElementById('ifdpLoginDisclaimer');
+        if (ld) ld.remove();
+        await window.ifdpSyncPushSubscription();
+        if (typeof onSuccess === 'function') onSuccess(d.user);
+        else window.ifdpOpenProfileModal(d.user);
+      } catch (ex) {
+        err.style.display = 'block';
+        err.textContent = ex.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    };
+    m.style.display = 'flex';
+  };
+
+  window.ifdpOpenSmartProfile = async function () {
+    try {
+      const r = await fetch('/api/me', { credentials: 'include' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.authenticated && d.user) {
+          window.ifdpOpenProfileModal(d.user);
+          return;
+        }
+      }
+    } catch (_) {}
+    window.ifdpOpenLoginModal();
+  };
+
+  window.ifdpMaybeShowLoginDisclaimer = async function () {
+    // Solo mostrar en la página principal (y no si ya hay otro banner abierto)
+    if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return;
+    if (document.getElementById('ifdpPushPromptBanner')) return;
+    if (document.getElementById('ifdpLoginDisclaimer')) return;
+    try {
+      const lastD = Number(localStorage.getItem('ifdp_login_disc_dismissed_at') || '0');
+      if (lastD && (Date.now() - lastD) < 2 * 24 * 60 * 60 * 1000) return;
+      const r = await fetch('/api/me', { credentials: 'include' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.authenticated) return;
+      }
+      const bar = document.createElement('div');
+      bar.id = 'ifdpLoginDisclaimer';
+      bar.style.cssText = 'position:fixed; left:16px; right:16px; bottom:18px; max-width:440px; margin:0 auto; z-index:2350; background:#FFFFFF; color:#0F172A; border:1.5px solid #E2E8F0; border-radius:18px; padding:14px 16px; box-shadow:0 16px 40px rgba(15,23,42,0.18); font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;';
+      bar.innerHTML = `
+        <div style="display:flex; gap:12px; align-items:center;">
+          <img src="/images/logos-2027/avatar-lego-hombre.svg" style="width:42px; height:42px; border-radius:50%; background:#F1F5F9; border:1px solid #E2E8F0; flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:0.9rem; margin-bottom:2px;">Inicia sesión para una mejor experiencia</div>
+            <div style="font-size:0.78rem; color:#64748B; line-height:1.35;">Recibe avisos personalizados, guarda tu Biblia, revisa turnos y accede a Consejería.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+          <button type="button" id="ifdpLDDismiss" style="background:transparent; color:#64748B; border:1px solid #CBD5E1; padding:6px 12px; border-radius:999px; font-weight:700; font-size:0.78rem; cursor:pointer;">Luego</button>
+          <button type="button" id="ifdpLDLogin" style="background:#0F172A; color:#FFF; border:none; padding:6px 15px; border-radius:999px; font-weight:800; font-size:0.78rem; cursor:pointer;">Iniciar sesión</button>
+        </div>
+      `;
+      document.body.appendChild(bar);
+      document.getElementById('ifdpLDDismiss').onclick = () => {
+        try { localStorage.setItem('ifdp_login_disc_dismissed_at', String(Date.now())); } catch (_) {}
+        bar.remove();
+      };
+      document.getElementById('ifdpLDLogin').onclick = () => {
+        bar.remove();
+        window.ifdpOpenLoginModal();
+      };
     } catch (_) {}
   };
 

@@ -100,7 +100,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 18px;
       list-style: none;
     }
     .header-cta {
@@ -110,7 +110,7 @@
       gap: 10px;
     }
     .nav-link {
-      font-size: 0.96rem;
+      font-size: 0.89rem;
       font-weight: 600;
       color: var(--navy-2);
       transition: color 0.18s ease;
@@ -964,7 +964,11 @@
       .panel-card { padding: 22px 18px; }
       .sermon-player-info { padding: 18px 16px; }
       .sermon-play-btn { width: 64px; height: 64px; font-size: 1.85rem; }
-      .wa-float { right: 14px; bottom: 14px; padding: 10px 16px; font-size: 0.84rem; }
+      .wa-float { right: 12px; bottom: 82px; padding: 9px 14px; font-size: 0.8rem; }
+      .section { padding: 38px 0; }
+      .section-title { font-size: 1.55rem; }
+      .hero-section { padding: 12px 0 14px 0; }
+      .header-inner { padding: 8px 0; display: flex; justify-content: space-between; gap: 10px; }
       .nav-menu {
         display: none;
         position: absolute;
@@ -973,14 +977,15 @@
         right: 0;
         background: #FFFFFF;
         flex-direction: column;
-        padding: 20px;
+        padding: 18px 20px;
         border-bottom: 1px solid var(--border);
         box-shadow: var(--shadow-lg);
-        gap: 14px;
+        gap: 12px;
+        max-height: 82vh;
+        overflow-y: auto;
       }
       .nav-menu.active { display: flex; }
       .dropdown-menu { position: static; box-shadow: none; border: 1px solid var(--border); margin-top: 8px; min-width: 0; width: 100%; }
-      .header-inner { display: flex; justify-content: space-between; gap: 12px; }
       .header-cta .btn-gold { display: none; }
       .mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
     }
@@ -1014,11 +1019,11 @@
           <div class="dropdown-menu">
             <a href="/discipulado"><i class="ri-graduation-cap-line"></i> Portal Estudiantes</a>
             <a href="/discipulado/paidagogos"><i class="ri-book-open-line"></i> Portal Paidagogos</a>
-            <a href="/admin"><i class="ri-dashboard-line"></i> Dashboard General</a>
           </div>
         </li>
         <li><a href="javascript:void(0)" onclick="if(window.ifdpOpenCounselingModal) window.ifdpOpenCounselingModal();" class="nav-link"><i class="ri-hand-heart-line" style="color:var(--gold-deep);"></i> Consejería</a></li>
         <li><a href="#contactanos" class="nav-link">Contáctanos</a></li>
+        <li><a href="javascript:void(0)" onclick="if(window.ifdpOpenSmartProfile) window.ifdpOpenSmartProfile();" class="nav-link" style="color:var(--navy); font-weight:800;"><i class="ri-user-smile-line" style="color:#0284C7;"></i> Perfil</a></li>
       </ul>
 
       <div class="header-cta">
@@ -1531,7 +1536,10 @@
       </div>
       <div class="footer-bottom">
         <span>© 2027 Iglesia Familias de Paz · San Felipe, Chile</span>
-        <span>Cobertura Centro Cristiano Internacional (CCINT) · Ministerios Ebenezer</span>
+        <span style="display:inline-flex; align-items:center; gap:14px;">
+          <span>Cobertura Centro Cristiano Internacional (CCINT) · Ministerios Ebenezer</span>
+          <a href="/admin" title="Administración" aria-label="Administración" style="color:rgba(148,163,184,0.45); font-size:1.08rem; line-height:1; transition:color 0.2s;" onmouseover="this.style.color='#FCD34D'" onmouseout="this.style.color='rgba(148,163,184,0.45)'"><i class="ri-settings-3-line"></i></a>
+        </span>
       </div>
     </div>
   </footer>

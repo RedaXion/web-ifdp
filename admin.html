@@ -1908,6 +1908,7 @@
 
       applyHubPermissions(user);
       window.ifdpCheckPushButton(document.getElementById('pushBtn'));
+      if (window.ifdpSyncPushSubscription) window.ifdpSyncPushSubscription();
 
       if (isFullAdmin) {
         loadOverview();
@@ -3405,7 +3406,7 @@
         return (m.nombre || '').toLowerCase().includes(q) || (m.rut || '').toLowerCase().includes(q) || (m.username || '').toLowerCase().includes(q) || mins.includes(q);
       });
       grid.innerHTML = filtered.map(m => {
-        const av = m.fotoUrl || (m.sexo === 'F' ? '/images/avatar-lego-mujer.svg' : '/images/avatar-lego-hombre.svg');
+        const av = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
         const minBadges = (m.ministerios || []).map(mm => `<span class="min-badge" style="background:${escW(mm.color || '#0F172A')};">${escW(mm.nombre)}${mm.esLider ? ' ★' : ''}</span>`).join('');
         const perms = [
           m.permisoFinanzas ? '<span class="perm-badge" style="background:#DCFCE7; color:#166534;">Finanzas</span>' : '',
@@ -3874,7 +3875,10 @@
       });
       if (res.ok) {
         const d = await res.json();
-        alert(`Notificación procesada (${d.sent || 0} de ${d.totalSubs || 0} dispositivos).`);
+        const extra = d.totalSubs === 0
+          ? `\n\n⚠️ Hay ${d.totalAllSubs || 0} dispositivo(s) suscritos en total, pero 0 vinculados a ese destinatario. Pídele que abra la app, inicie sesión y acepte las notificaciones.`
+          : (d.failed ? `\n\n❌ Fallidos: ${d.failed}. Detalle: ${d.lastError || 'Revisa logs'}` : '');
+        alert(`Notificación enviada: ${d.sent || 0} de ${d.totalSubs || 0} dispositivo(s).${extra}`);
         loadNotifications();
       } else alert('Error al enviar notificación.');
     });
@@ -3985,9 +3989,12 @@
       document.getElementById('cunaSessionForm').reset();
       document.getElementById('csFecha').value = new Date().toISOString().slice(0, 10);
       document.getElementById('csServiceId').innerHTML = '<option value="">-- Ninguna --</option>' + (cunaData.services || []).map(s => `<option value="${s.id}">${escW(s.fecha)} · ${escW(s.titulo)}</option>`).join('');
-      document.getElementById('csMaestrosChecks').innerHTML = (cunaData.members || []).map(m => `
-        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="cs-m-cb" value="${m.id}" data-nom="${escW(m.nombre)}" style="width:auto;"> ${escW(m.nombre)}</label>
-      `).join('');
+      const cunaPool = cunaData.cunaMembers || [];
+      document.getElementById('csMaestrosChecks').innerHTML = cunaPool.length
+        ? cunaPool.map(m => `
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="cs-m-cb" value="${m.id}" data-nom="${escW(m.nombre)}" style="width:auto;"> ${escW(m.nombre)}</label>
+          `).join('')
+        : '<span style="font-size:0.8rem; color:#B45309;">Aún no hay hermanos asignados al ministerio <strong>Cuna Profética</strong>. Agrégalos desde <strong>Hermandad</strong> u <strong>Organigrama</strong>.</span>';
       document.getElementById('cunaSessionModal').style.display = 'flex';
     }
 

@@ -188,16 +188,24 @@ async function seedExtraModulesIfEmpty() {
 // CUNA PROFÉTICA
 // ==========================================================================
 async function listCunaOverview() {
-  let children = [], sessions = [], att = [], services = [], users = [];
+  let children = [], sessions = [], att = [], services = [], users = [], cunaUsers = [];
   if (hasPostgres) {
-    const [cR, sR, aR, svR, uR] = await Promise.all([
+    const [cR, sR, aR, svR, uR, cuR] = await Promise.all([
       pool.query('SELECT * FROM cuna_children ORDER BY activo DESC, nombre ASC'),
       pool.query('SELECT * FROM cuna_sessions ORDER BY fecha DESC'),
       pool.query('SELECT * FROM cuna_attendance'),
       pool.query('SELECT id, fecha, tipo_reunion, titulo FROM worship_services ORDER BY fecha DESC LIMIT 24'),
-      pool.query('SELECT id, nombre FROM users ORDER BY nombre ASC')
+      pool.query('SELECT id, nombre FROM users ORDER BY nombre ASC'),
+      pool.query(`
+        SELECT DISTINCT u.id, u.nombre
+        FROM users u
+        LEFT JOIN ministry_members mm ON mm.user_id = u.id
+        LEFT JOIN ministries m ON m.id = mm.ministry_id
+        WHERE m.slug = 'cuna-profetica' OR u.permiso_cuna_lider = TRUE
+        ORDER BY u.nombre ASC
+      `)
     ]);
-    children = cR.rows; sessions = sR.rows; att = aR.rows; services = svR.rows; users = uR.rows;
+    children = cR.rows; sessions = sR.rows; att = aR.rows; services = svR.rows; users = uR.rows; cunaUsers = cuR.rows;
   } else {
     const db = loadLocal();
     children = db.cuna_children.slice().sort((a, b) => Number(b.activo !== false) - Number(a.activo !== false) || a.nombre.localeCompare(b.nombre));
@@ -205,6 +213,9 @@ async function listCunaOverview() {
     att = db.cuna_attendance;
     services = db.worship_services.slice().sort((a, b) => normDate(b.fecha).localeCompare(normDate(a.fecha))).slice(0, 24);
     users = db.users.map(u => ({ id: u.id, nombre: u.nombre }));
+    const cunaMinIds = new Set((db.ministries || []).filter(m => m.slug === 'cuna-profetica').map(m => m.id));
+    const cunaMemberIds = new Set((db.ministry_members || []).filter(mm => cunaMinIds.has(mm.ministry_id)).map(mm => mm.user_id));
+    cunaUsers = db.users.filter(u => cunaMemberIds.has(u.id) || u.permiso_cuna_lider).map(u => ({ id: u.id, nombre: u.nombre }));
   }
 
   const mappedChildren = children.map(c => ({
@@ -260,7 +271,8 @@ async function listCunaOverview() {
     children: mappedChildren,
     sessions: mappedSessions,
     services: services.map(s => ({ id: s.id, fecha: normDate(s.fecha), tipoReunion: s.tipo_reunion, titulo: s.titulo })),
-    members: users.map(u => ({ id: u.id, nombre: u.nombre }))
+    members: users.map(u => ({ id: u.id, nombre: u.nombre })),
+    cunaMembers: cunaUsers.map(u => ({ id: u.id, nombre: u.nombre }))
   };
 }
 
