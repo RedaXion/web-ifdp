@@ -55,6 +55,9 @@
     .hub-tab.active.tab-hermandad { background: linear-gradient(135deg, #0284C7, #1D4ED8); color: #FFFFFF; }
     .hub-tab.active.tab-org { background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #FFFFFF; }
     .hub-tab.active.tab-notif { background: linear-gradient(135deg, #D97706, #B45309); color: #FFFFFF; }
+    .hub-tab.active.tab-cuna { background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFFFFF; }
+    .hub-tab.active.tab-evang { background: linear-gradient(135deg, #0D9488, #0F766E); color: #FFFFFF; }
+    .hub-tab.active.tab-rep { background: linear-gradient(135deg, #1E293B, #4338CA); color: #FFFFFF; }
 
     /* Estilos nuevos módulos */
     .fin-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:20px; }
@@ -217,6 +220,9 @@
         <button class="hub-tab tab-finance" id="hubTabFinanzas" onclick="switchAdminModule('finanzas')"><i class="ri-money-dollar-circle-line"></i> Finanzas</button>
         <button class="hub-tab tab-hermandad" id="hubTabHermandad" onclick="switchAdminModule('hermandad')"><i class="ri-contacts-book-2-line"></i> Hermandad</button>
         <button class="hub-tab tab-org" id="hubTabOrganigrama" onclick="switchAdminModule('organigrama')"><i class="ri-node-tree"></i> Organigrama</button>
+        <button class="hub-tab tab-cuna" id="hubTabCuna" onclick="switchAdminModule('cuna')"><i class="ri-seedling-line"></i> Cuna Profética</button>
+        <button class="hub-tab tab-evang" id="hubTabEvangelismo" onclick="switchAdminModule('evangelismo')"><i class="ri-compass-3-line"></i> Evangelismo</button>
+        <button class="hub-tab tab-rep" id="hubTabReportes" onclick="switchAdminModule('reportes')"><i class="ri-file-pdf-2-line"></i> Reportes IA</button>
         <button class="hub-tab tab-notif" id="hubTabNotificaciones" onclick="switchAdminModule('notificaciones')"><i class="ri-notification-3-line"></i> Notificaciones</button>
       </nav>
 
@@ -314,6 +320,33 @@
               <p style="font-size:0.88rem; color:var(--text-secondary);">Mapa visual estilo N8N para designar directores, hermanos, funciones y publicar avisos por ministerio.</p>
             </div>
             <span style="color:#7C3AED; font-weight:800; font-size:0.88rem;">Abrir Organigrama <i class="ri-arrow-right-line"></i></span>
+          </div>
+
+          <div class="hub-module-card" id="hubCardCuna" onclick="switchAdminModule('cuna')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#F59E0B,#D97706);"><i class="ri-seedling-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Cuna Profética</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Registro de niños, alergias, apoderados, lecciones, turnos de tías y asistencia por reunión.</p>
+            </div>
+            <span style="color:#D97706; font-weight:800; font-size:0.88rem;">Abrir Cuna Profética <i class="ri-arrow-right-line"></i></span>
+          </div>
+
+          <div class="hub-module-card" id="hubCardEvangelismo" onclick="switchAdminModule('evangelismo')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#0D9488,#0F766E);"><i class="ri-compass-3-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Ministerio de Evangelismo</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Salidas, campañas, decisiones de fe y embudo de seguimiento desde el primer contacto hasta Discipulado.</p>
+            </div>
+            <span style="color:#0F766E; font-weight:800; font-size:0.88rem;">Abrir Evangelismo <i class="ri-arrow-right-line"></i></span>
+          </div>
+
+          <div class="hub-module-card" id="hubCardReportes" onclick="switchAdminModule('reportes')">
+            <div>
+              <div class="hub-module-icon" style="background:linear-gradient(135deg,#0F172A,#4338CA);"><i class="ri-file-pdf-2-fill"></i></div>
+              <h3 style="margin:14px 0 6px 0;">Reportes Pastorales IA (PDF)</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary);">Reportes semanales y mensuales con gráficos, alertas críticas, proyecciones y sugerencias pastorales descargables en PDF.</p>
+            </div>
+            <span style="color:#4338CA; font-weight:800; font-size:0.88rem;">Abrir Reportes IA <i class="ri-arrow-right-line"></i></span>
           </div>
         </div>
 
@@ -580,7 +613,112 @@
         </div>
       </section>
 
-      <!-- ========== MÓDULO 8: NOTIFICACIONES PUSH ========== -->
+      <!-- ========== MÓDULO 8: CUNA PROFÉTICA ========== -->
+      <section id="moduleCuna" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#FEF3C7; color:#B45309;"><i class="ri-seedling-line"></i> Ministerio Infantil</span>
+            <h2>Dashboard de Cuna Profética</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Control de niños inscritos, alergias, turnos de maestros, lecciones y asistencia por sesión.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="openCunaSessionModal()" class="btn btn-outline" style="border-color:#D97706; color:#B45309;"><i class="ri-calendar-event-line"></i> + Nueva Sesión</button>
+            <button onclick="openCunaChildModal()" class="btn btn-primary" style="background:#D97706; border-color:#D97706;"><i class="ri-user-add-line"></i> + Registrar Niño</button>
+          </div>
+        </div>
+        <div class="fin-kpis" id="cunaKpis"></div>
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h3 style="margin-bottom:12px;"><i class="ri-team-line" style="color:#D97706;"></i> Niños Registrados</h3>
+            <div class="w-table-wrap" id="cunaChildrenTable"></div>
+          </div>
+          <div class="admin-card">
+            <h3 style="margin-bottom:12px;"><i class="ri-calendar-check-line" style="color:#D97706;"></i> Sesiones y Asistencia</h3>
+            <div id="cunaSessionsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 9: MINISTERIO DE EVANGELISMO ========== -->
+      <section id="moduleEvangelismo" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#CCFBF1; color:#0F766E;"><i class="ri-compass-3-line"></i> Alcance y Seguimiento</span>
+            <h2>Dashboard de Ministerio de Evangelismo</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Registra salidas evangelísticas, decisiones de fe y el seguimiento de cada nueva vida.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="openEvangActModal()" class="btn btn-outline" style="border-color:#0D9488; color:#0F766E;"><i class="ri-map-pin-add-line"></i> + Nueva Salida</button>
+            <button onclick="openEvangContactModal()" class="btn btn-primary" style="background:#0D9488; border-color:#0D9488;"><i class="ri-user-heart-line"></i> + Nuevo Contacto</button>
+          </div>
+        </div>
+        <div class="fin-kpis" id="evangKpis"></div>
+        <div class="admin-card" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0;"><i class="ri-user-follow-line" style="color:#0D9488;"></i> Seguimiento de Contactos y Nuevas Vidas</h3>
+            <select id="evangFilterEstado" onchange="renderEvangelismContacts()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-size:0.82rem;">
+              <option value="">Todos los estados</option>
+              <option value="nuevo">Nuevo (Sin contactar)</option>
+              <option value="contactado">Contactado</option>
+              <option value="visito">Visitó la iglesia</option>
+              <option value="discipulado">En Discipulado</option>
+              <option value="bautizado">Bautizado</option>
+            </select>
+          </div>
+          <div class="w-table-wrap" id="evangContactsTable"></div>
+        </div>
+        <div class="admin-card">
+          <h3 style="margin-bottom:12px;"><i class="ri-megaphone-line" style="color:#0D9488;"></i> Salidas y Campañas Realizadas</h3>
+          <div class="w-table-wrap" id="evangActivitiesTable"></div>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 10: REPORTES PASTORALES CON IA + PDF ========== -->
+      <section id="moduleReportes" style="display:none;">
+        <div class="admin-hero-bar">
+          <div>
+            <span class="section-badge" style="background:#E0E7FF; color:#3730A3;"><i class="ri-sparkling-line"></i> Inteligencia Pastoral</span>
+            <h2>Reportes Semanales y Mensuales (PDF + IA)</h2>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Analiza Discipulado, Finanzas, Adoración, Danza Ruaj, Cuna Profética y Evangelismo con gráficos, alertas críticas, proyecciones y sugerencias.</p>
+          </div>
+          <div class="admin-action-btns">
+            <button onclick="generateReportNow('semanal')" id="btnGenWeekly" class="btn btn-outline" style="border-color:#4338CA; color:#4338CA;"><i class="ri-calendar-event-line"></i> Generar Semanal</button>
+            <button onclick="generateReportNow('mensual')" id="btnGenMonthly" class="btn btn-primary" style="background:#4338CA; border-color:#4338CA;"><i class="ri-file-pdf-2-line"></i> Generar Mensual</button>
+          </div>
+        </div>
+
+        <!-- Configuración Secreta de API IA -->
+        <div class="admin-card" style="margin-bottom:20px; border-left:4px solid #4338CA;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;">
+            <div>
+              <h3 style="margin:0 0 4px 0;"><i class="ri-key-2-line" style="color:#4338CA;"></i> API de Inteligencia Artificial (Almacenamiento Cifrado)</h3>
+              <p style="font-size:0.82rem; color:var(--text-secondary); margin:0;">Tu clave se guarda cifrada (AES-256) y nunca se expone al navegador. Mientras no ingreses una, los reportes se generan igualmente con analítica local.</p>
+              <div id="aiConfigStatus" style="margin-top:8px; font-size:0.82rem; font-weight:700;"></div>
+            </div>
+            <form id="aiConfigForm" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="aiProviderSelect" style="padding:9px 10px; border-radius:10px; border:1px solid var(--border-light); font-weight:700;">
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI (GPT)</option>
+              </select>
+              <input type="password" id="aiApiKeyInput" placeholder="Pega tu API Key aquí..." style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-light); min-width:230px;" required>
+              <button type="submit" class="btn btn-primary" style="background:#0F172A;">Guardar Secreta</button>
+              <button type="button" onclick="clearAIKey()" class="btn btn-outline" style="color:#DC2626; border-color:#FECACA;">Quitar</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h3 style="margin-bottom:12px;"><i class="ri-history-line" style="color:#4338CA;"></i> Histórico de Reportes</h3>
+            <div id="reportsList" style="display:flex; flex-direction:column; gap:10px; max-height:560px; overflow-y:auto;"></div>
+          </div>
+          <div class="admin-card" id="reportDetailPane">
+            <p style="color:var(--text-secondary); text-align:center; padding:40px 12px;">Genera un reporte o selecciona uno del histórico para ver gráficos, alertas críticas, sugerencias y descargar el PDF oficial.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MÓDULO 11: NOTIFICACIONES PUSH ========== -->
       <section id="moduleNotificaciones" style="display:none;">
         <div class="admin-hero-bar">
           <div>
@@ -591,12 +729,15 @@
         <div class="admin-grid">
           <div class="admin-card">
             <h3 style="margin-bottom:10px;"><i class="ri-timer-flash-line" style="color:#EA580C;"></i> Automatizaciones Activas (Hora Chile)</h3>
-            <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:0.88rem; color:#334155;">
-              <li style="background:#FEF3C7; padding:10px 12px; border-radius:10px;"><strong>Lunes 09:00 AM:</strong> Lista semanal de Adoración y Danza Ruaj (Miércoles + Domingo).</li>
-              <li style="background:#E0F2FE; padding:10px 12px; border-radius:10px;"><strong>Martes y Sábado 10:00 AM (1 día antes):</strong> "Yo me alegré con los que me decían: A la casa de Jehová iremos..."</li>
-              <li style="background:#DCFCE7; padding:10px 12px; border-radius:10px;"><strong>Miércoles 18:00 y Domingo 08:00 (2 hrs antes):</strong> Recordatorio de reunión presencial y YouTube.</li>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:9px; font-size:0.85rem; color:#334155;">
+              <li style="background:#FCE7F3; padding:9px 12px; border-radius:10px;"><strong>Domingo 21:00 y Lunes 08:30 (Danza Ruaj):</strong> Recordatorio para cargar indicaciones de danza en el dashboard.</li>
+              <li style="background:#FEF3C7; padding:9px 12px; border-radius:10px;"><strong>Lunes 09:00 AM (Todos):</strong> Lista semanal de Adoración/Danza y aviso de revisar listas y envíos.</li>
+              <li style="background:#EDE9FE; padding:9px 12px; border-radius:10px;"><strong>Día 25 (10:00) y 28 (19:00) de cada mes (Admin):</strong> Recordatorio mensual para enviar la lista de alabanzas.</li>
+              <li style="background:#E0E7FF; padding:9px 12px; border-radius:10px;"><strong>Lunes 07:30 y Día 1 (08:00) (Pastor):</strong> Generación automática de Reportes IA (Semanal y Mensual) + aviso PDF.</li>
+              <li style="background:#E0F2FE; padding:9px 12px; border-radius:10px;"><strong>Martes y Sábado 10:00 AM (1 día antes):</strong> "Yo me alegré con los que me decían: A la casa de Jehová iremos..."</li>
+              <li style="background:#DCFCE7; padding:9px 12px; border-radius:10px;"><strong>Miércoles 18:00 y Domingo 08:00 (2 hrs antes):</strong> Recordatorio de reunión presencial y YouTube.</li>
             </ul>
-            <div style="margin-top:16px; background:#0F172A; color:#FFF; padding:14px 16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="margin-top:14px; background:#0F172A; color:#FFF; padding:14px 16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">
               <span>Dispositivos suscritos</span>
               <strong id="notifSubCount" style="font-size:1.5rem; color:#34D399;">0</strong>
             </div>
@@ -604,6 +745,17 @@
           <div class="admin-card">
             <h3 style="margin-bottom:12px;"><i class="ri-send-plane-line" style="color:#0284C7;"></i> Enviar Aviso Manual / Prueba</h3>
             <form id="manualPushForm">
+              <div class="form-group">
+                <label>Destinatario</label>
+                <select id="pushTargetScope">
+                  <option value="all">Toda la congregación (Todos)</option>
+                  <option value="admin">Solo Pastor / Admin</option>
+                  <option value="danza_lider">Danza Ruaj (Líderes y equipo)</option>
+                  <option value="adoracion">Área de Adoración</option>
+                  <option value="cuna_lider">Cuna Profética</option>
+                  <option value="evangelismo_lider">Evangelismo</option>
+                </select>
+              </div>
               <div class="form-group">
                 <label>Título</label>
                 <input type="text" id="pushTitle" value="Iglesia Familias de Paz" required>
@@ -618,6 +770,7 @@
                   <option value="/">Inicio (ifdp.cl)</option>
                   <option value="/adoracion">Área de Adoración</option>
                   <option value="/danza">Danza y Coros</option>
+                  <option value="/admin">Dashboard General</option>
                   <option value="/discipulado">Escuela de Discipulado</option>
                 </select>
               </div>
@@ -631,6 +784,119 @@
         </div>
       </section>
 
+    </div>
+
+    <!-- MODALES CUNA PROFÉTICA -->
+    <div id="cunaChildModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto;">
+        <h3 id="cunaChildModalTitle" style="margin-bottom:12px;">Registrar Niño</h3>
+        <form id="cunaChildForm">
+          <input type="hidden" id="ccId">
+          <div class="form-group"><label>Nombre del Niño/a</label><input id="ccNombre" required></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Edad</label><input type="number" id="ccEdad" min="0" max="15"></div>
+            <div class="form-group"><label>Grupo / Sala</label>
+              <select id="ccGrupo"><option value="Bebés (0-2)">Bebés (0-2)</option><option value="Corderitos (3-5)">Corderitos (3-5)</option><option value="Exploradores (6-9)">Exploradores (6-9)</option><option value="Pre-Adolescentes (10-12)">Pre-Adolescentes (10-12)</option></select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Apoderado</label><input id="ccApoderado" placeholder="Nombre mamá/papá"></div>
+            <div class="form-group"><label>Teléfono Emergencia</label><input id="ccTelefono" placeholder="+56 9..."></div>
+          </div>
+          <div class="form-group"><label>Alergias / Cuidados especiales</label><input id="ccAlergias" placeholder="Ej: Ninguna / Alergia maní"></div>
+          <div class="form-group"><label>Notas</label><textarea id="ccNotas" rows="2"></textarea></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('cunaChildModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#D97706;">Guardar Niño</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="cunaSessionModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:480px;">
+        <h3 style="margin-bottom:12px;">Nueva Sesión de Cuna Profética</h3>
+        <form id="cunaSessionForm">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Fecha</label><input type="date" id="csFecha" required></div>
+            <div class="form-group"><label>Reunión vinculada</label><select id="csServiceId"><option value="">-- Ninguna --</option></select></div>
+          </div>
+          <div class="form-group"><label>Título</label><input id="csTitulo" value="Cuna Profética" required></div>
+          <div class="form-group"><label>Tías / Maestros de turno</label><input id="csMaestros" placeholder="Ej: Hna. Marta, Hna. Sofía"></div>
+          <div class="form-group"><label>Lección Bíblica</label><input id="csLeccion" placeholder="Ej: El Buen Pastor"></div>
+          <div class="form-group"><label>Notas</label><textarea id="csNotas" rows="2"></textarea></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('cunaSessionModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#D97706;">Crear Sesión</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="cunaAttModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:480px; max-height:85vh; overflow-y:auto;">
+        <h3 id="cunaAttTitle" style="margin-bottom:10px;">Asistencia Infantil</h3>
+        <div id="cunaAttBody"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" onclick="document.getElementById('cunaAttModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+          <button type="button" onclick="saveCunaAttModal()" class="btn btn-primary" style="background:#D97706;">Guardar Lista</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALES EVANGELISMO -->
+    <div id="evangActModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:480px;">
+        <h3 style="margin-bottom:12px;">Nueva Salida / Campaña de Evangelismo</h3>
+        <form id="evangActForm">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Fecha</label><input type="date" id="eaFecha" required></div>
+            <div class="form-group"><label>Tipo</label>
+              <select id="eaTipo"><option value="callejero">Callejero</option><option value="puertas">Puerta a Puerta</option><option value="campana">Campaña / Evento</option><option value="digital">Digital</option><option value="otro">Otro</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>Título</label><input id="eaTitulo" placeholder="Ej: Evangelismo Plaza de San Felipe" required></div>
+          <div class="form-group"><label>Lugar / Sector</label><input id="eaLugar" placeholder="Ej: Plaza de Armas"></div>
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+            <div class="form-group"><label>Participantes</label><input id="eaParticipantes" placeholder="Nombres del equipo"></div>
+            <div class="form-group"><label>Contactos logrados</label><input type="number" id="eaContactos" min="0" value="0"></div>
+          </div>
+          <div class="form-group"><label>Notas</label><textarea id="eaNotas" rows="2"></textarea></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('evangActModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#0D9488;">Guardar Salida</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="evangContactModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:2200; padding:16px;">
+      <div style="background:white; padding:24px; border-radius:16px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto;">
+        <h3 style="margin-bottom:12px;">Registrar Nuevo Contacto</h3>
+        <form id="evangContactForm">
+          <div class="form-group"><label>Nombre</label><input id="ecNombre" required></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Teléfono / WhatsApp</label><input id="ecTelefono" placeholder="+56 9..."></div>
+            <div class="form-group"><label>Sector / Barrio</label><input id="ecSector"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Fecha Contacto</label><input type="date" id="ecFecha" required></div>
+            <div class="form-group"><label>Estado Inicial</label>
+              <select id="ecEstado"><option value="nuevo">Nuevo</option><option value="contactado">Contactado</option><option value="visito">Visitó iglesia</option><option value="discipulado">En Discipulado</option><option value="bautizado">Bautizado</option></select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Salida relacionada</label><select id="ecActivityId"><option value="">-- Ninguna --</option></select></div>
+            <div class="form-group"><label>Responsable seguimiento</label><select id="ecRespId"><option value="">-- Sin asignar --</option></select></div>
+          </div>
+          <div class="form-group"><label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="ecDecision" style="width:auto;"> Hizo decisión de fe por Cristo</label></div>
+          <div class="form-group"><label>Notas / Motivo de oración</label><textarea id="ecNotas" rows="2"></textarea></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('evangContactModal').style.display='none'" class="btn btn-outline">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background:#0D9488;">Guardar Contacto</button>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- MODAL REGISTRAR MOVIMIENTO FINANCIERO -->
@@ -781,6 +1047,8 @@
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermDanza"> Líder Danza Ruaj</label>
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermAdor"> Líder Adoración</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermCuna"> Líder Cuna Profética</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="hmPermEvang"> Líder Evangelismo</label>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" onclick="document.getElementById('hermanoModal').style.display='none'" class="btn btn-outline">Cancelar</button>
@@ -1339,7 +1607,8 @@
     function canEnterHub(u) {
       if (!u) return false;
       const email = (u.email || '').toLowerCase();
-      return u.role === 'admin' || u.isSuperAdmin || email === 'chris.rodval@gmail.com' || Boolean(u.permisoFinanzas);
+      return u.role === 'admin' || u.isSuperAdmin || email === 'chris.rodval@gmail.com'
+        || Boolean(u.permisoFinanzas) || Boolean(u.permisoCunaLider) || Boolean(u.permisoEvangelismoLider);
     }
 
     async function checkAuth() {
@@ -1394,6 +1663,8 @@
       isFullAdmin = Boolean(user.role === 'admin' || user.isSuperAdmin || email === 'chris.rodval@gmail.com');
       const canFin = isFullAdmin || Boolean(user.permisoFinanzas);
       const canDanza = isFullAdmin || Boolean(user.permisoDanzaLider);
+      const canCuna = isFullAdmin || Boolean(user.permisoCunaLider);
+      const canEvang = isFullAdmin || Boolean(user.permisoEvangelismoLider);
 
       const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? '' : 'none'; };
       show('hubTabDiscipulado', isFullAdmin);
@@ -1408,6 +1679,12 @@
       show('hubCardHermandad', isFullAdmin);
       show('hubTabOrganigrama', isFullAdmin);
       show('hubCardOrganigrama', isFullAdmin);
+      show('hubTabCuna', canCuna);
+      show('hubCardCuna', canCuna);
+      show('hubTabEvangelismo', canEvang);
+      show('hubCardEvangelismo', canEvang);
+      show('hubTabReportes', isFullAdmin);
+      show('hubCardReportes', isFullAdmin);
       show('hubTabNotificaciones', isFullAdmin);
       show('generalAttendanceSection', isFullAdmin);
     }
@@ -1427,9 +1704,10 @@
         loadStats();
         loadWorshipAdmin();
       } else {
-        // Usuario no-admin con permiso de finanzas (ej: Danitza)
         await loadWorshipServicesForLimitedUser();
         if (user.permisoFinanzas) switchAdminModule('finanzas');
+        else if (user.permisoCunaLider) switchAdminModule('cuna');
+        else if (user.permisoEvangelismoLider) switchAdminModule('evangelismo');
         else if (user.permisoDanzaLider) switchAdminModule('danza');
       }
     }
@@ -2224,6 +2502,9 @@
         finanzas: ['moduleFinanzas', 'hubTabFinanzas'],
         hermandad: ['moduleHermandad', 'hubTabHermandad'],
         organigrama: ['moduleOrganigrama', 'hubTabOrganigrama'],
+        cuna: ['moduleCuna', 'hubTabCuna'],
+        evangelismo: ['moduleEvangelismo', 'hubTabEvangelismo'],
+        reportes: ['moduleReportes', 'hubTabReportes'],
         notificaciones: ['moduleNotificaciones', 'hubTabNotificaciones']
       };
       Object.entries(mods).forEach(([k, [secId, tabId]]) => {
@@ -2240,6 +2521,9 @@
       if (mod === 'finanzas') loadFinance();
       if (mod === 'hermandad' && isFullAdmin) loadHermandad();
       if (mod === 'organigrama' && isFullAdmin) loadOrgChart();
+      if (mod === 'cuna') loadCuna();
+      if (mod === 'evangelismo') loadEvangelism();
+      if (mod === 'reportes' && isFullAdmin) loadReportsModule();
       if (mod === 'notificaciones' && isFullAdmin) loadNotifications();
     }
 
@@ -2929,6 +3213,8 @@
         document.getElementById('hmPermFinanzas').checked = Boolean(m.permisoFinanzas);
         document.getElementById('hmPermDanza').checked = Boolean(m.permisoDanzaLider);
         document.getElementById('hmPermAdor').checked = Boolean(m.permisoAdoracionLider);
+        document.getElementById('hmPermCuna').checked = Boolean(m.permisoCunaLider);
+        document.getElementById('hmPermEvang').checked = Boolean(m.permisoEvangelismoLider);
       } else {
         document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
         document.getElementById('hmId').value = '';
@@ -2954,7 +3240,9 @@
         esNuevo: document.getElementById('hmEsNuevo').checked,
         permisoFinanzas: document.getElementById('hmPermFinanzas').checked,
         permisoDanzaLider: document.getElementById('hmPermDanza').checked,
-        permisoAdoracionLider: document.getElementById('hmPermAdor').checked
+        permisoAdoracionLider: document.getElementById('hmPermAdor').checked,
+        permisoCunaLider: document.getElementById('hmPermCuna').checked,
+        permisoEvangelismoLider: document.getElementById('hmPermEvang').checked
       };
       const res = await fetch(id ? `/api/admin/hermandad/${id}` : '/api/admin/hermandad', {
         method: id ? 'PUT' : 'POST',
@@ -3189,7 +3477,8 @@
         body: JSON.stringify({
           titulo: document.getElementById('pushTitle').value.trim(),
           mensaje: document.getElementById('pushBody').value.trim(),
-          url: document.getElementById('pushUrl').value
+          url: document.getElementById('pushUrl').value,
+          targetScope: document.getElementById('pushTargetScope').value
         })
       });
       if (res.ok) {
@@ -3198,6 +3487,446 @@
         loadNotifications();
       } else alert('Error al enviar notificación.');
     });
+
+    // =========================================================================
+    // CUNA PROFÉTICA
+    // =========================================================================
+    let cunaData = { summary: {}, children: [], sessions: [], services: [] };
+    let currentCunaAttSessionId = null;
+
+    async function loadCuna() {
+      const res = await fetch('/api/cuna/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      cunaData = await res.json();
+      const s = cunaData.summary || {};
+      document.getElementById('cunaKpis').innerHTML = `
+        <div class="fin-kpi"><div class="lbl">Niños Activos</div><div class="val" style="color:#D97706;">${s.totalNinos || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Sesiones</div><div class="val" style="color:#0284C7;">${s.totalSesiones || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Prom. Asistencia</div><div class="val" style="color:#16A34A;">${s.promedioAsistencia || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Con Alergias</div><div class="val" style="color:#DC2626;">${s.conAlergias || 0}</div></div>
+      `;
+      document.getElementById('cunaChildrenTable').innerHTML = (cunaData.children || []).length ? `
+        <table class="w-table" style="min-width:520px;">
+          <thead><tr><th>Niño/a</th><th>Edad / Grupo</th><th>Apoderado / Tel.</th><th>Alergias</th><th></th></tr></thead>
+          <tbody>
+            ${cunaData.children.map(c => `
+              <tr>
+                <td><strong>${escW(c.nombre)}</strong></td>
+                <td>${c.edad ?? '—'} años · <span style="font-size:0.75rem; color:#B45309; font-weight:700;">${escW(c.grupo)}</span></td>
+                <td>${escW(c.apoderadoNombre || '—')}<div style="font-size:0.72rem; color:#64748B;">${escW(c.telefonoEmergencia || '')}</div></td>
+                <td>${c.alergias ? `<span style="background:#FEE2E2; color:#991B1B; padding:2px 7px; border-radius:6px; font-size:0.72rem; font-weight:700;">${escW(c.alergias)}</span>` : 'Ninguna'}</td>
+                <td style="white-space:nowrap;">
+                  <button class="w-icon-btn" onclick="openCunaChildModal('${c.id}')"><i class="ri-edit-line"></i></button>
+                  <button class="w-icon-btn danger" onclick="deleteCunaChild('${c.id}')"><i class="ri-delete-bin-line"></i></button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p style="color:var(--text-secondary);">Aún no hay niños registrados.</p>';
+
+      document.getElementById('cunaSessionsList').innerHTML = (cunaData.sessions || []).length ? cunaData.sessions.map(ss => `
+        <div style="border:1px solid var(--border-light); border-left:4px solid #D97706; border-radius:12px; padding:12px 14px; background:#FFFBEB;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>${escW(ss.fecha)} · ${escW(ss.titulo)}</strong>
+              <div style="font-size:0.78rem; color:#475569;">Lección: ${escW(ss.leccion || 'Por definir')} · Turno: ${escW(ss.maestros || 'Por confirmar')}</div>
+              <div style="font-size:0.75rem; font-weight:700; color:#166534; margin-top:3px;">Asistencia: ${ss.presentes} presente(s)</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary" style="padding:5px 11px; font-size:0.76rem; background:#D97706;" onclick="openCunaAttModal('${ss.id}')">Pasar Lista</button>
+              <button class="w-icon-btn danger" onclick="deleteCunaSession('${ss.id}')"><i class="ri-delete-bin-line"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--text-secondary);">Aún no hay sesiones creadas.</p>';
+    }
+
+    function openCunaChildModal(id) {
+      document.getElementById('cunaChildForm').reset();
+      if (id) {
+        const c = cunaData.children.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('cunaChildModalTitle').textContent = 'Editar Niño';
+        document.getElementById('ccId').value = c.id;
+        document.getElementById('ccNombre').value = c.nombre;
+        document.getElementById('ccEdad').value = c.edad ?? '';
+        document.getElementById('ccGrupo').value = c.grupo;
+        document.getElementById('ccApoderado').value = c.apoderadoNombre || '';
+        document.getElementById('ccTelefono').value = c.telefonoEmergencia || '';
+        document.getElementById('ccAlergias').value = c.alergias || '';
+        document.getElementById('ccNotas').value = c.notas || '';
+      } else {
+        document.getElementById('cunaChildModalTitle').textContent = 'Registrar Niño';
+        document.getElementById('ccId').value = '';
+      }
+      document.getElementById('cunaChildModal').style.display = 'flex';
+    }
+
+    document.getElementById('cunaChildForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('ccId').value;
+      const payload = {
+        nombre: document.getElementById('ccNombre').value.trim(),
+        edad: document.getElementById('ccEdad').value,
+        grupo: document.getElementById('ccGrupo').value,
+        apoderadoNombre: document.getElementById('ccApoderado').value.trim(),
+        telefonoEmergencia: document.getElementById('ccTelefono').value.trim(),
+        alergias: document.getElementById('ccAlergias').value.trim(),
+        notas: document.getElementById('ccNotas').value.trim()
+      };
+      const res = await fetch(id ? `/api/cuna/children/${id}` : '/api/cuna/children', {
+        method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('cunaChildModal').style.display = 'none'; loadCuna(); }
+    });
+
+    async function deleteCunaChild(id) {
+      if (!confirm('¿Eliminar este niño de Cuna Profética?')) return;
+      await fetch('/api/cuna/children/' + id, { method: 'DELETE', credentials: 'include' });
+      loadCuna();
+    }
+
+    function openCunaSessionModal() {
+      document.getElementById('cunaSessionForm').reset();
+      document.getElementById('csFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('csServiceId').innerHTML = '<option value="">-- Ninguna --</option>' + (cunaData.services || []).map(s => `<option value="${s.id}">${escW(s.fecha)} · ${escW(s.titulo)}</option>`).join('');
+      document.getElementById('cunaSessionModal').style.display = 'flex';
+    }
+
+    document.getElementById('cunaSessionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        fecha: document.getElementById('csFecha').value,
+        serviceId: document.getElementById('csServiceId').value || null,
+        titulo: document.getElementById('csTitulo').value.trim(),
+        maestros: document.getElementById('csMaestros').value.trim(),
+        leccion: document.getElementById('csLeccion').value.trim(),
+        notas: document.getElementById('csNotas').value.trim()
+      };
+      const res = await fetch('/api/cuna/sessions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('cunaSessionModal').style.display = 'none'; loadCuna(); }
+    });
+
+    async function deleteCunaSession(id) {
+      if (!confirm('¿Eliminar esta sesión?')) return;
+      await fetch('/api/cuna/sessions/' + id, { method: 'DELETE', credentials: 'include' });
+      loadCuna();
+    }
+
+    function openCunaAttModal(sessionId) {
+      currentCunaAttSessionId = sessionId;
+      const ss = cunaData.sessions.find(x => x.id === sessionId);
+      if (!ss) return;
+      document.getElementById('cunaAttTitle').textContent = `Asistencia · ${ss.fecha} (${ss.titulo})`;
+      const active = (cunaData.children || []).filter(c => c.activo);
+      document.getElementById('cunaAttBody').innerHTML = active.length ? active.map(c => {
+        const rec = (ss.attendance || []).find(a => a.childId === c.id);
+        const checked = rec ? rec.status === 'presente' : false;
+        return `<label style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid #F1F5F9; cursor:pointer;">
+          <span><strong>${escW(c.nombre)}</strong> <small style="color:#64748B;">(${escW(c.grupo)})</small></span>
+          <input type="checkbox" class="cuna-att-cb" data-cid="${c.id}" ${checked ? 'checked' : ''} style="width:18px; height:18px;">
+        </label>`;
+      }).join('') : '<p style="color:var(--text-secondary);">Registra niños primero.</p>';
+      document.getElementById('cunaAttModal').style.display = 'flex';
+    }
+
+    async function saveCunaAttModal() {
+      const entries = Array.from(document.querySelectorAll('.cuna-att-cb')).map(cb => ({
+        childId: cb.getAttribute('data-cid'),
+        status: cb.checked ? 'presente' : 'ausente'
+      }));
+      const res = await fetch(`/api/cuna/sessions/${currentCunaAttSessionId}/attendance`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ entries })
+      });
+      if (res.ok) { document.getElementById('cunaAttModal').style.display = 'none'; loadCuna(); }
+    }
+
+    // =========================================================================
+    // MINISTERIO DE EVANGELISMO
+    // =========================================================================
+    let evangData = { summary: {}, activities: [], contacts: [], members: [] };
+
+    async function loadEvangelism() {
+      const res = await fetch('/api/evangelism/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      evangData = await res.json();
+      const s = evangData.summary || {};
+      document.getElementById('evangKpis').innerHTML = `
+        <div class="fin-kpi"><div class="lbl">Salidas</div><div class="val" style="color:#0D9488;">${s.totalSalidas || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Total Contactos</div><div class="val" style="color:#0284C7;">${s.totalContactos || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Decisiones de Fe</div><div class="val" style="color:#EA580C;">${s.decisionesFe || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Sin Seguimiento</div><div class="val" style="color:#DC2626;">${s.sinSeguimiento || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">En Discipulado</div><div class="val" style="color:#7C3AED;">${s.enDiscipulado || 0}</div></div>
+        <div class="fin-kpi"><div class="lbl">Tasa Integración</div><div class="val" style="color:#16A34A;">${s.tasaIntegracion || 0}%</div></div>
+      `;
+      renderEvangelismContacts();
+      document.getElementById('evangActivitiesTable').innerHTML = (evangData.activities || []).length ? `
+        <table class="w-table" style="min-width:600px;">
+          <thead><tr><th>Fecha</th><th>Título</th><th>Tipo</th><th>Lugar</th><th>Participantes</th><th>Contactos</th><th></th></tr></thead>
+          <tbody>
+            ${evangData.activities.map(a => `
+              <tr>
+                <td><strong>${escW(a.fecha)}</strong></td>
+                <td><strong>${escW(a.titulo)}</strong></td>
+                <td>${escW(a.tipo)}</td>
+                <td>${escW(a.lugar || '—')}</td>
+                <td>${escW(a.participantes || '—')}</td>
+                <td><strong>${a.contactosLogrados}</strong></td>
+                <td><button class="w-icon-btn danger" onclick="deleteEvangAct('${a.id}')"><i class="ri-delete-bin-line"></i></button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p style="color:var(--text-secondary);">Aún no hay salidas registradas.</p>';
+    }
+
+    function renderEvangelismContacts() {
+      const f = document.getElementById('evangFilterEstado').value;
+      const list = (evangData.contacts || []).filter(c => !f || c.estado === f);
+      document.getElementById('evangContactsTable').innerHTML = list.length ? `
+        <table class="w-table" style="min-width:680px;">
+          <thead><tr><th>Fecha</th><th>Nombre</th><th>Tel. / Sector</th><th>Decisión Fe</th><th>Estado</th><th>Responsable</th><th></th></tr></thead>
+          <tbody>
+            ${list.map(c => `
+              <tr>
+                <td>${escW(c.fechaContacto)}</td>
+                <td><strong>${escW(c.nombre)}</strong><div style="font-size:0.72rem; color:#64748B;">${escW(c.notas || '')}</div></td>
+                <td>${escW(c.telefono || '—')}<div style="font-size:0.72rem; color:#64748B;">${escW(c.sector || '')}</div></td>
+                <td>${c.decisionFe ? '<span style="background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">Sí</span>' : '—'}</td>
+                <td>
+                  <select onchange="updateEvangContactStatus('${c.id}', this.value)" style="padding:5px 8px; border-radius:6px; border:1px solid var(--border-light); font-size:0.8rem; font-weight:700;">
+                    <option value="nuevo" ${c.estado==='nuevo'?'selected':''}>Nuevo</option>
+                    <option value="contactado" ${c.estado==='contactado'?'selected':''}>Contactado</option>
+                    <option value="visito" ${c.estado==='visito'?'selected':''}>Visitó</option>
+                    <option value="discipulado" ${c.estado==='discipulado'?'selected':''}>Discipulado</option>
+                    <option value="bautizado" ${c.estado==='bautizado'?'selected':''}>Bautizado</option>
+                  </select>
+                </td>
+                <td>${escW(c.responsableNombre || 'Sin asignar')}</td>
+                <td><button class="w-icon-btn danger" onclick="deleteEvangContact('${c.id}')"><i class="ri-delete-bin-line"></i></button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p style="color:var(--text-secondary);">Sin contactos registrados.</p>';
+    }
+
+    async function updateEvangContactStatus(id, estado) {
+      await fetch(`/api/evangelism/contacts/${id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ estado })
+      });
+      loadEvangelism();
+    }
+
+    function openEvangActModal() {
+      document.getElementById('evangActForm').reset();
+      document.getElementById('eaFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('evangActModal').style.display = 'flex';
+    }
+
+    document.getElementById('evangActForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        fecha: document.getElementById('eaFecha').value,
+        tipo: document.getElementById('eaTipo').value,
+        titulo: document.getElementById('eaTitulo').value.trim(),
+        lugar: document.getElementById('eaLugar').value.trim(),
+        participantes: document.getElementById('eaParticipantes').value.trim(),
+        contactosLogrados: Number(document.getElementById('eaContactos').value || 0),
+        notas: document.getElementById('eaNotas').value.trim()
+      };
+      const res = await fetch('/api/evangelism/activities', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('evangActModal').style.display = 'none'; loadEvangelism(); }
+    });
+
+    async function deleteEvangAct(id) {
+      if (!confirm('¿Eliminar esta salida?')) return;
+      await fetch('/api/evangelism/activities/' + id, { method: 'DELETE', credentials: 'include' });
+      loadEvangelism();
+    }
+
+    function openEvangContactModal() {
+      document.getElementById('evangContactForm').reset();
+      document.getElementById('ecFecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('ecActivityId').innerHTML = '<option value="">-- Ninguna --</option>' + (evangData.activities || []).map(a => `<option value="${a.id}">${escW(a.fecha)} · ${escW(a.titulo)}</option>`).join('');
+      document.getElementById('ecRespId').innerHTML = '<option value="">-- Sin asignar --</option>' + (evangData.members || []).map(m => `<option value="${m.id}">${escW(m.nombre)}</option>`).join('');
+      document.getElementById('evangContactModal').style.display = 'flex';
+    }
+
+    document.getElementById('evangContactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: document.getElementById('ecNombre').value.trim(),
+        telefono: document.getElementById('ecTelefono').value.trim(),
+        sector: document.getElementById('ecSector').value.trim(),
+        fechaContacto: document.getElementById('ecFecha').value,
+        estado: document.getElementById('ecEstado').value,
+        activityId: document.getElementById('ecActivityId').value || null,
+        responsableUserId: document.getElementById('ecRespId').value || null,
+        decisionFe: document.getElementById('ecDecision').checked,
+        notas: document.getElementById('ecNotas').value.trim()
+      };
+      const res = await fetch('/api/evangelism/contacts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
+      });
+      if (res.ok) { document.getElementById('evangContactModal').style.display = 'none'; loadEvangelism(); }
+    });
+
+    async function deleteEvangContact(id) {
+      if (!confirm('¿Eliminar este contacto?')) return;
+      await fetch('/api/evangelism/contacts/' + id, { method: 'DELETE', credentials: 'include' });
+      loadEvangelism();
+    }
+
+    // =========================================================================
+    // REPORTES PASTORALES CON IA + PDF
+    // =========================================================================
+    let reportsCache = [];
+    let selectedReportId = null;
+
+    async function loadReportsModule() {
+      const [cfgRes, repRes] = await Promise.all([
+        fetch('/api/admin/ai-config', { credentials: 'include' }),
+        fetch('/api/admin/reports', { credentials: 'include' })
+      ]);
+      if (cfgRes.ok) renderAIConfigStatus(await cfgRes.json());
+      if (repRes.ok) {
+        reportsCache = (await repRes.json()).reports || [];
+        renderReportsList();
+        if (!selectedReportId && reportsCache.length) selectedReportId = reportsCache[0].id;
+        if (selectedReportId) renderReportDetail(selectedReportId);
+      }
+    }
+
+    function renderAIConfigStatus(cfg) {
+      const el = document.getElementById('aiConfigStatus');
+      if (!el) return;
+      if (cfg.configured) {
+        el.innerHTML = `<span style="color:#166534; background:#DCFCE7; padding:3px 10px; border-radius:999px;">✓ IA Activa (${escW(cfg.provider.toUpperCase())}) · Clave: ${escW(cfg.maskedKey)} (${cfg.source === 'env' ? 'Railway Env' : 'Bóveda Cifrada'})</span>`;
+        document.getElementById('aiProviderSelect').value = cfg.provider === 'openai' ? 'openai' : 'gemini';
+      } else {
+        el.innerHTML = `<span style="color:#B45309; background:#FEF3C7; padding:3px 10px; border-radius:999px;">Modo Analítica Local (agrega tu API Key de Gemini u OpenAI para potenciar el análisis IA)</span>`;
+      }
+    }
+
+    document.getElementById('aiConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/admin/ai-config', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({
+          provider: document.getElementById('aiProviderSelect').value,
+          apiKey: document.getElementById('aiApiKeyInput').value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById('aiApiKeyInput').value = '';
+        renderAIConfigStatus(await res.json());
+        alert('API Key guardada de forma cifrada.');
+      } else {
+        const er = await res.json().catch(() => ({}));
+        alert(er.error || 'Error al guardar API Key.');
+      }
+    });
+
+    async function clearAIKey() {
+      if (!confirm('¿Quitar la API Key guardada en la bóveda cifrada?')) return;
+      const res = await fetch('/api/admin/ai-config', { method: 'DELETE', credentials: 'include' });
+      if (res.ok) renderAIConfigStatus(await res.json());
+    }
+
+    async function generateReportNow(tipo) {
+      const btn = document.getElementById(tipo === 'mensual' ? 'btnGenMonthly' : 'btnGenWeekly');
+      const oldTxt = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ri-loader-4-line"></i> Analizando...';
+      try {
+        const res = await fetch('/api/admin/reports/generate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({ tipo })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          selectedReportId = d.report.id;
+          await loadReportsModule();
+        } else alert('Error al generar reporte.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldTxt;
+      }
+    }
+
+    function renderReportsList() {
+      const box = document.getElementById('reportsList');
+      if (!box) return;
+      box.innerHTML = reportsCache.length ? reportsCache.map(r => `
+        <div onclick="selectedReportId='${r.id}'; renderReportsList(); renderReportDetail('${r.id}');" style="cursor:pointer; border:1.5px solid ${r.id === selectedReportId ? '#4338CA' : 'var(--border-light)'}; background:${r.id === selectedReportId ? '#EEF2FF' : '#FFF'}; border-radius:12px; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:0.88rem; color:#0F172A;">${escW(r.titulo)}</strong>
+            <span style="font-size:0.68rem; font-weight:800; text-transform:uppercase; padding:2px 7px; border-radius:999px; background:${r.tipo === 'mensual' ? '#EDE9FE' : '#E0F2FE'}; color:${r.tipo === 'mensual' ? '#6D28D9' : '#0369A1'};">${escW(r.tipo)}</span>
+          </div>
+          <div style="font-size:0.74rem; color:#64748B; margin-top:4px; display:flex; justify-content:space-between;">
+            <span>${r.aiUsed ? 'IA ' + escW(r.aiProvider) : 'Analítica local'} · ${(r.alertasCriticas || []).length} alerta(s)</span>
+            <a href="/api/admin/reports/${r.id}/pdf" onclick="event.stopPropagation();" style="color:#4338CA; font-weight:800;">PDF ↓</a>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--text-secondary);">Aún no hay reportes generados.</p>';
+    }
+
+    function renderReportDetail(id) {
+      const r = reportsCache.find(x => x.id === id);
+      const pane = document.getElementById('reportDetailPane');
+      if (!r || !pane) return;
+      const snap = r.snapshot || {};
+      const alertas = r.alertasCriticas || [];
+      pane.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0;">${escW(r.titulo)}</h3>
+            <div style="font-size:0.78rem; color:#64748B;">${r.aiUsed ? `Generado con IA (${escW(r.aiProvider.toUpperCase())})` : 'Analítica inteligente local'} · ${new Date(r.createdAt).toLocaleString('es-CL')}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a href="/api/admin/reports/${r.id}/pdf" class="btn btn-primary" style="background:#4338CA; padding:8px 14px; font-size:0.82rem;"><i class="ri-download-2-line"></i> Descargar PDF</a>
+            <button onclick="deleteReport('${r.id}')" class="w-icon-btn danger"><i class="ri-delete-bin-line"></i></button>
+          </div>
+        </div>
+        <div style="background:#EFF6FF; border-radius:12px; padding:12px 14px; font-size:0.88rem; color:#1E293B; margin-bottom:14px;">${escW(r.resumenEjecutivo)}</div>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; font-size:0.8rem;">
+          <div style="background:#F8FAFC; padding:8px 10px; border-radius:10px;"><strong>Hermandad:</strong> ${snap.hermandadTotal || 0}</div>
+          <div style="background:#F8FAFC; padding:8px 10px; border-radius:10px;"><strong>Asist. Disc.:</strong> ${snap.discipulado?.promedioAsistenciaPct || 0}%</div>
+          <div style="background:#F8FAFC; padding:8px 10px; border-radius:10px;"><strong>Ingresos:</strong> $${Number(snap.finanzas?.ingresos || 0).toLocaleString('es-CL')}</div>
+        </div>
+        <h4 style="font-size:0.9rem; color:#991B1B; margin:12px 0 6px 0;"><i class="ri-error-warning-line"></i> Alertas Críticas</h4>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
+          ${alertas.map(a => `
+            <div style="padding:8px 10px; border-radius:8px; font-size:0.82rem; border-left:4px solid ${a.nivel==='alta'?'#DC2626':(a.nivel==='media'?'#D97706':'#16A34A')}; background:${a.nivel==='alta'?'#FEE2E2':(a.nivel==='media'?'#FEF3C7':'#DCFCE7')};">
+              <strong>[${escW(a.area || 'General')}]</strong> ${escW(a.mensaje)}
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.82rem;">
+          <div>
+            <h4 style="margin:0 0 6px 0;">Proyecciones</h4>
+            <ul style="padding-left:16px; color:#334155;">${(r.proyecciones || []).map(p => `<li style="margin-bottom:4px;">${escW(p)}</li>`).join('')}</ul>
+          </div>
+          <div>
+            <h4 style="margin:0 0 6px 0;">Sugerencias Pastorales</h4>
+            <ul style="padding-left:16px; color:#334155;">${(r.sugerencias || []).map(s => `<li style="margin-bottom:4px;">${escW(s)}</li>`).join('')}</ul>
+          </div>
+        </div>
+      `;
+    }
+
+    async function deleteReport(id) {
+      if (!confirm('¿Eliminar este reporte?')) return;
+      await fetch('/api/admin/reports/' + id, { method: 'DELETE', credentials: 'include' });
+      selectedReportId = null;
+      loadReportsModule();
+    }
 
     checkAuth();
     setInterval(() => { if (isFullAdmin) loadStats(); }, 30000); // auto-refresh cada 30s solo admin

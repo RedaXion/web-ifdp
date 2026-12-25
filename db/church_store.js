@@ -71,7 +71,9 @@ function mapUser(u) {
     esNuevo: Boolean(u.es_nuevo || u.esNuevo),
     permisoFinanzas: Boolean(u.permiso_finanzas || u.permisoFinanzas),
     permisoDanzaLider: Boolean(u.permiso_danza_lider || u.permisoDanzaLider),
-    permisoAdoracionLider: Boolean(u.permiso_adoracion_lider || u.permisoAdoracionLider)
+    permisoAdoracionLider: Boolean(u.permiso_adoracion_lider || u.permisoAdoracionLider),
+    permisoCunaLider: Boolean(u.permiso_cuna_lider || u.permisoCunaLider),
+    permisoEvangelismoLider: Boolean(u.permiso_evangelismo_lider || u.permisoEvangelismoLider)
   };
 }
 
@@ -268,13 +270,15 @@ async function createHermano(data) {
     permiso_finanzas: Boolean(data.permisoFinanzas),
     permiso_danza_lider: Boolean(data.permisoDanzaLider),
     permiso_adoracion_lider: Boolean(data.permisoAdoracionLider),
+    permiso_cuna_lider: Boolean(data.permisoCunaLider),
+    permiso_evangelismo_lider: Boolean(data.permisoEvangelismoLider),
     foto_url: data.fotoUrl || null
   };
   if (hasPostgres) {
     await pool.query(
-      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, foto_url)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
-      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.foto_url]
+      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, foto_url)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.foto_url]
     );
   } else {
     const db = loadLocal();
@@ -313,20 +317,22 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     const permiso_finanzas = data.permisoFinanzas !== undefined ? Boolean(data.permisoFinanzas) : Boolean(c.permiso_finanzas);
     const permiso_danza_lider = data.permisoDanzaLider !== undefined ? Boolean(data.permisoDanzaLider) : Boolean(c.permiso_danza_lider);
     const permiso_adoracion_lider = data.permisoAdoracionLider !== undefined ? Boolean(data.permisoAdoracionLider) : Boolean(c.permiso_adoracion_lider);
+    const permiso_cuna_lider = data.permisoCunaLider !== undefined ? Boolean(data.permisoCunaLider) : Boolean(c.permiso_cuna_lider);
+    const permiso_evangelismo_lider = data.permisoEvangelismoLider !== undefined ? Boolean(data.permisoEvangelismoLider) : Boolean(c.permiso_evangelismo_lider);
 
     if (data.password && data.password.trim()) {
       const hash = bcrypt.hashSync(data.password, 10);
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15 WHERE id=$16`,
-        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17 WHERE id=$18`,
+        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, id]
       );
     } else {
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14 WHERE id=$15`,
-        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16 WHERE id=$17`,
+        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, id]
       );
     }
-    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider });
+    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider });
   }
 
   const db = loadLocal();
@@ -348,6 +354,8 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     if (data.permisoFinanzas !== undefined) u.permiso_finanzas = Boolean(data.permisoFinanzas);
     if (data.permisoDanzaLider !== undefined) u.permiso_danza_lider = Boolean(data.permisoDanzaLider);
     if (data.permisoAdoracionLider !== undefined) u.permiso_adoracion_lider = Boolean(data.permisoAdoracionLider);
+    if (data.permisoCunaLider !== undefined) u.permiso_cuna_lider = Boolean(data.permisoCunaLider);
+    if (data.permisoEvangelismoLider !== undefined) u.permiso_evangelismo_lider = Boolean(data.permisoEvangelismoLider);
     if (data.password && data.password.trim()) u.password_hash = bcrypt.hashSync(data.password, 10);
   }
   saveLocal(db);
@@ -820,7 +828,7 @@ async function savePushSubscription(userId, sub) {
   }
 }
 
-async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null }) {
+async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, targetScope = 'all' }) {
   const webpush = await getWebPush();
   await ensureVapidKeys();
   if (dedupKey) {
@@ -834,10 +842,29 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null }
   }
 
   let subs = [];
+  let users = [];
   if (hasPostgres) {
     subs = (await pool.query('SELECT * FROM push_subscriptions')).rows;
+    if (targetScope !== 'all') {
+      users = (await pool.query('SELECT id, role, email, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider FROM users')).rows;
+    }
   } else {
-    subs = loadLocal().push_subscriptions;
+    const db = loadLocal();
+    subs = db.push_subscriptions;
+    users = db.users;
+  }
+
+  if (targetScope && targetScope !== 'all') {
+    const allowedUserIds = new Set();
+    for (const u of users) {
+      const isAdmin = u.role === 'admin' || (u.email || '').toLowerCase() === 'chris.rodval@gmail.com';
+      if (targetScope === 'admin' && isAdmin) allowedUserIds.add(u.id);
+      else if (targetScope === 'danza_lider' && (isAdmin || u.permiso_danza_lider || u.role === 'danza')) allowedUserIds.add(u.id);
+      else if (targetScope === 'adoracion' && (isAdmin || u.permiso_adoracion_lider || u.role === 'adoracion')) allowedUserIds.add(u.id);
+      else if (targetScope === 'cuna_lider' && (isAdmin || u.permiso_cuna_lider)) allowedUserIds.add(u.id);
+      else if (targetScope === 'evangelismo_lider' && (isAdmin || u.permiso_evangelismo_lider)) allowedUserIds.add(u.id);
+    }
+    subs = subs.filter(s => s.user_id && allowedUserIds.has(s.user_id));
   }
 
   const payload = JSON.stringify({ title: titulo, body: mensaje, url, icon: '/images/logos-2027/app-icon-512.png' });
@@ -853,18 +880,18 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null }
     }
   }
 
-  const logId = 'nl_' + Date.now();
+  const logId = 'nl_' + Date.now() + '_' + Math.floor(Math.random() * 100);
   if (hasPostgres) {
     await pool.query(
-      'INSERT INTO notification_logs (id, dedup_key, titulo, mensaje, enviados) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (dedup_key) DO NOTHING',
-      [logId, dedupKey, titulo, mensaje, sent]
+      'INSERT INTO notification_logs (id, dedup_key, titulo, mensaje, enviados, target_scope) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (dedup_key) DO NOTHING',
+      [logId, dedupKey, titulo, mensaje, sent, targetScope]
     );
   } else {
     const db = loadLocal();
-    db.notification_logs.push({ id: logId, dedup_key: dedupKey, titulo, mensaje, enviados: sent, sent_at: new Date().toISOString() });
+    db.notification_logs.push({ id: logId, dedup_key: dedupKey, titulo, mensaje, enviados: sent, target_scope: targetScope, sent_at: new Date().toISOString() });
     saveLocal(db);
   }
-  return { sent, totalSubs: subs.length };
+  return { sent, totalSubs: subs.length, targetScope };
 }
 
 async function getNotificationStats() {
@@ -880,7 +907,7 @@ async function getNotificationStats() {
 }
 
 // Programador automático en hora Chile (America/Santiago)
-function startNotificationScheduler(listServicesFn) {
+function startNotificationScheduler(listServicesFn, generateReportFn) {
   setInterval(async () => {
     try {
       const now = new Date();
@@ -891,11 +918,66 @@ function startNotificationScheduler(listServicesFn) {
       }).formatToParts(now);
       const get = t => (parts.find(p => p.type === t) || {}).value;
       const dateKey = `${get('year')}-${get('month')}-${get('day')}`;
+      const dayNum = Number(get('day'));
       const weekday = get('weekday'); // Mon, Tue, Wed, Thu, Fri, Sat, Sun
       const hh = Number(get('hour'));
       const mm = Number(get('minute'));
 
-      // 1. Lunes 09:00 AM -> Lista semanal de Adoración y Danza (Miércoles + Domingo)
+      // 0a. Lunes 07:30 AM -> Reporte Pastoral Semanal (IA) + notificación al pastor
+      if (weekday === 'Mon' && hh === 7 && mm >= 30 && mm < 32 && generateReportFn) {
+        const dedup = `${dateKey}_weekly_report`;
+        const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
+        if (!already) {
+          await generateReportFn({ tipo: 'semanal' });
+          await sendBroadcastPush({
+            titulo: '📊 Reporte Pastoral Semanal listo (PDF)',
+            mensaje: 'Ya está disponible el análisis semanal con gráficos, alertas y sugerencias en /admin → Reportes IA.',
+            url: '/admin',
+            targetScope: 'admin',
+            dedupKey: dedup
+          });
+        }
+      }
+
+      // 0b. Día 1 de cada mes 08:00 AM -> Reporte Pastoral Mensual (IA) + notificación al pastor
+      if (dayNum === 1 && hh === 8 && mm < 2 && generateReportFn) {
+        const dedup = `${dateKey}_monthly_report`;
+        const already = (await getNotificationStats()).logs.some(l => l.dedup_key === dedup);
+        if (!already) {
+          await generateReportFn({ tipo: 'mensual' });
+          await sendBroadcastPush({
+            titulo: '📑 Reporte Pastoral Mensual listo (PDF)',
+            mensaje: 'Ya puedes revisar y descargar el reporte mensual ejecutivo en /admin → Reportes IA.',
+            url: '/admin',
+            targetScope: 'admin',
+            dedupKey: dedup
+          });
+        }
+      }
+
+      // 1a. Domingo 21:00 PM -> Recordatorio a Danza Ruaj para cargar indicaciones
+      if (weekday === 'Sun' && hh === 21 && mm < 2) {
+        await sendBroadcastPush({
+          titulo: '💃 Danza Ruaj: Carga las indicaciones de la semana',
+          mensaje: 'Recuerda ingresar al dashboard de Danza Ruaj para definir Libre/Coreografía, notas y videos de esta semana.',
+          url: '/danza',
+          targetScope: 'danza_lider',
+          dedupKey: `${dateKey}_danza_sun_night`
+        });
+      }
+
+      // 1b. Lunes 08:30 AM -> Recordatorio matutino a Danza Ruaj
+      if (weekday === 'Mon' && hh === 8 && mm >= 30 && mm < 32) {
+        await sendBroadcastPush({
+          titulo: '🌅 Recordatorio Danza Ruaj',
+          mensaje: 'Buenos días. Verifica que las indicaciones de danza para miércoles y domingo ya estén listas en el dashboard.',
+          url: '/danza',
+          targetScope: 'danza_lider',
+          dedupKey: `${dateKey}_danza_mon_morning`
+        });
+      }
+
+      // 2. Lunes 09:00 AM -> Lista semanal de Adoración y Danza (Miércoles + Domingo)
       if (weekday === 'Mon' && hh === 9 && mm < 2) {
         const services = await listServicesFn();
         const upcoming = services.filter(s => s.fecha >= dateKey).sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -904,32 +986,46 @@ function startNotificationScheduler(listServicesFn) {
         const summary = [
           mie ? `Miércoles (${mie.fecha}): ${(mie.items || []).length} alabanzas` : null,
           dom ? `Domingo (${dom.fecha}): ${(dom.items || []).length} alabanzas` : null
-        ].filter(Boolean).join(' · ') || 'Revisa la programación actualizada en la app.';
+        ].filter(Boolean).join(' · ') || 'Revisa las listas y envíos actualizados en la app.';
         await sendBroadcastPush({
           titulo: '🎵 Lista semanal de Adoración y Danza Ruaj',
-          mensaje: summary,
+          mensaje: `${summary}. Recuerda revisar las listas y confirmar tu ensayo.`,
           url: '/adoracion',
+          targetScope: 'all',
           dedupKey: `${dateKey}_monday_list`
         });
       }
 
-      // 2. Un día antes de la reunión (Martes 10:00 AM y Sábado 10:00 AM)
+      // 2b. Recordatorio mensual a Christopher/Admin para armar la lista mensual de alabanzas (día 25 y día 28)
+      if ((dayNum === 25 && hh === 10 && mm < 2) || (dayNum === 28 && hh === 19 && mm < 2)) {
+        await sendBroadcastPush({
+          titulo: '📅 Recordatorio mensual: Enviar lista de alabanzas',
+          mensaje: 'Se acerca el próximo mes. Recuerda armar y publicar la programación mensual de Adoración en el Dashboard General.',
+          url: '/admin',
+          targetScope: 'admin',
+          dedupKey: `${dateKey}_monthly_worship_list_reminder`
+        });
+      }
+
+      // 3. Un día antes de la reunión (Martes 10:00 AM y Sábado 10:00 AM)
       const reminderText = 'Yo me alegré con los que me decían: A la casa de Jehová iremos. Reunión miércoles 8 PM o domingo 10 AM. Te esperamos.';
       if ((weekday === 'Tue' || weekday === 'Sat') && hh === 10 && mm < 2) {
         await sendBroadcastPush({
           titulo: '🙏 Mañana nos vemos en Iglesia Familias de Paz',
           mensaje: reminderText,
           url: '/',
+          targetScope: 'all',
           dedupKey: `${dateKey}_1day_reminder`
         });
       }
 
-      // 3. Dos horas antes de la reunión (Miércoles 18:00 y Domingo 08:00)
+      // 4. Dos horas antes de la reunión (Miércoles 18:00 y Domingo 08:00)
       if (((weekday === 'Wed' && hh === 18) || (weekday === 'Sun' && hh === 8)) && mm < 2) {
         await sendBroadcastPush({
           titulo: '⏰ ¡En 2 horas tenemos reunión!',
           mensaje: reminderText,
           url: '/',
+          targetScope: 'all',
           dedupKey: `${dateKey}_2hr_reminder`
         });
       }

@@ -244,3 +244,90 @@ INSERT INTO users (id, nombre, username, email, password_hash, role, nivel)
 VALUES ('u_admin_chris', 'Christopher Rodríguez Valdenegro', 'Christopher Rodval', 'chris.rodval@gmail.com', '$2a$10$2DXYvFZJroFsUFLBWpqy8e9IH4b54Mhu3esyo0zaEJslKYbBq1Vni', 'admin', 'Admin')
 ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, nombre = EXCLUDED.nombre, role = 'admin', email = EXCLUDED.email;
 
+-- ==========================================================================
+-- CUNA PROFÉTICA (Ministerio Infantil)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS cuna_children (
+    id VARCHAR(50) PRIMARY KEY,
+    nombre VARCHAR(180) NOT NULL,
+    edad INTEGER,
+    grupo VARCHAR(60) DEFAULT 'Corderitos',
+    apoderado_nombre VARCHAR(180),
+    apoderado_user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    telefono_emergencia VARCHAR(60),
+    alergias TEXT,
+    notas TEXT,
+    activo BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cuna_sessions (
+    id VARCHAR(50) PRIMARY KEY,
+    service_id VARCHAR(50) REFERENCES worship_services(id) ON DELETE SET NULL,
+    fecha DATE NOT NULL,
+    titulo VARCHAR(180),
+    maestros TEXT,
+    leccion VARCHAR(220),
+    notas TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cuna_attendance (
+    id VARCHAR(60) PRIMARY KEY,
+    session_id VARCHAR(50) REFERENCES cuna_sessions(id) ON DELETE CASCADE,
+    child_id VARCHAR(50) REFERENCES cuna_children(id) ON DELETE CASCADE,
+    status VARCHAR(20) NOT NULL DEFAULT 'presente',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(session_id, child_id)
+);
+
+-- ==========================================================================
+-- MINISTERIO DE EVANGELISMO
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS evangelism_activities (
+    id VARCHAR(50) PRIMARY KEY,
+    fecha DATE NOT NULL,
+    titulo VARCHAR(180) NOT NULL,
+    tipo VARCHAR(40) DEFAULT 'callejero',
+    lugar VARCHAR(180),
+    responsable_user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    participantes TEXT,
+    contactos_logrados INTEGER DEFAULT 0,
+    notas TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS evangelism_contacts (
+    id VARCHAR(50) PRIMARY KEY,
+    activity_id VARCHAR(50) REFERENCES evangelism_activities(id) ON DELETE SET NULL,
+    nombre VARCHAR(180) NOT NULL,
+    telefono VARCHAR(60),
+    sector VARCHAR(140),
+    fecha_contacto DATE NOT NULL,
+    estado VARCHAR(40) DEFAULT 'nuevo',
+    decision_fe BOOLEAN DEFAULT FALSE,
+    responsable_user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    notas TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==========================================================================
+-- REPORTES PASTORALES CON IA (Semanal y Mensual)
+-- ==========================================================================
+CREATE TABLE IF NOT EXISTS pastoral_reports (
+    id VARCHAR(60) PRIMARY KEY,
+    tipo VARCHAR(20) NOT NULL,
+    periodo_inicio DATE NOT NULL,
+    periodo_fin DATE NOT NULL,
+    titulo VARCHAR(220) NOT NULL,
+    ai_provider VARCHAR(40),
+    ai_used BOOLEAN DEFAULT FALSE,
+    resumen_ejecutivo TEXT,
+    alertas_criticas TEXT,
+    sugerencias TEXT,
+    proyecciones TEXT,
+    snapshot_json TEXT,
+    created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

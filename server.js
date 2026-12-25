@@ -8,6 +8,7 @@ const fs = require('fs'); // file system utilities
 const { pool, initDB } = require('./db/pg');
 const worshipStore = require('./db/worship_store');
 const churchStore = require('./db/church_store');
+const extraStore = require('./db/ministries_extra_store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -385,6 +386,30 @@ function authDanzaLeader(req, res, next) {
     return next();
   }
   return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Líder de Danza Ruaj.' });
+}
+
+function authCunaLeader(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoCunaLider) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Cuna Profética.' });
+}
+
+function authEvangelismoLeader(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoEvangelismoLider) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Ministerio de Evangelismo.' });
 }
 
 // --------------------------------------------------------------------------
@@ -1570,13 +1595,235 @@ app.post('/api/admin/notifications/send', authRole(['admin']), async (req, res) 
   const titulo = (req.body.titulo || 'Iglesia Familias de Paz').trim();
   const mensaje = (req.body.mensaje || '').trim();
   const url = req.body.url || '/';
+  const targetScope = req.body.targetScope || 'all';
   if (!mensaje) return res.status(400).json({ error: 'El mensaje es obligatorio' });
   try {
-    const result = await churchStore.sendBroadcastPush({ titulo, mensaje, url, dedupKey: null });
+    const result = await churchStore.sendBroadcastPush({ titulo, mensaje, url, dedupKey: null, targetScope });
     res.json({ success: true, ...result });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al enviar notificación push' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - CUNA PROFÉTICA
+// --------------------------------------------------------------------------
+app.get('/api/cuna/overview', authCunaLeader, async (req, res) => {
+  try {
+    res.json(await extraStore.listCunaOverview());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Cuna Profética' });
+  }
+});
+
+app.post('/api/cuna/children', authCunaLeader, async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) return res.status(400).json({ error: 'El nombre del niño es obligatorio' });
+  try {
+    const child = await extraStore.createCunaChild(req.body);
+    res.json({ success: true, child });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar niño' });
+  }
+});
+
+app.put('/api/cuna/children/:id', authCunaLeader, async (req, res) => {
+  try {
+    const child = await extraStore.updateCunaChild(req.params.id, req.body);
+    if (!child) return res.status(404).json({ error: 'Registro no encontrado' });
+    res.json({ success: true, child });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar niño' });
+  }
+});
+
+app.delete('/api/cuna/children/:id', authCunaLeader, async (req, res) => {
+  try {
+    await extraStore.deleteCunaChild(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar niño' });
+  }
+});
+
+app.post('/api/cuna/sessions', authCunaLeader, async (req, res) => {
+  try {
+    const session = await extraStore.createCunaSession(req.body);
+    res.json({ success: true, session });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear sesión de Cuna Profética' });
+  }
+});
+
+app.delete('/api/cuna/sessions/:id', authCunaLeader, async (req, res) => {
+  try {
+    await extraStore.deleteCunaSession(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar sesión' });
+  }
+});
+
+app.post('/api/cuna/sessions/:id/attendance', authCunaLeader, async (req, res) => {
+  try {
+    await extraStore.saveCunaAttendance(req.params.id, req.body.entries || []);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al guardar asistencia infantil' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - MINISTERIO DE EVANGELISMO
+// --------------------------------------------------------------------------
+app.get('/api/evangelism/overview', authEvangelismoLeader, async (req, res) => {
+  try {
+    res.json(await extraStore.listEvangelismOverview());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Evangelismo' });
+  }
+});
+
+app.post('/api/evangelism/activities', authEvangelismoLeader, async (req, res) => {
+  if (!req.body.titulo || !req.body.titulo.trim()) return res.status(400).json({ error: 'El título es obligatorio' });
+  try {
+    const activity = await extraStore.createEvangelismActivity(req.body);
+    res.json({ success: true, activity });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar salida de evangelismo' });
+  }
+});
+
+app.delete('/api/evangelism/activities/:id', authEvangelismoLeader, async (req, res) => {
+  try {
+    await extraStore.deleteEvangelismActivity(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar salida' });
+  }
+});
+
+app.post('/api/evangelism/contacts', authEvangelismoLeader, async (req, res) => {
+  if (!req.body.nombre || !req.body.nombre.trim()) return res.status(400).json({ error: 'El nombre del contacto es obligatorio' });
+  try {
+    const contact = await extraStore.createEvangelismContact(req.body);
+    res.json({ success: true, contact });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar contacto' });
+  }
+});
+
+app.put('/api/evangelism/contacts/:id', authEvangelismoLeader, async (req, res) => {
+  try {
+    const contact = await extraStore.updateEvangelismContact(req.params.id, req.body);
+    if (!contact) return res.status(404).json({ error: 'Contacto no encontrado' });
+    res.json({ success: true, contact });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al actualizar contacto' });
+  }
+});
+
+app.delete('/api/evangelism/contacts/:id', authEvangelismoLeader, async (req, res) => {
+  try {
+    await extraStore.deleteEvangelismContact(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar contacto' });
+  }
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - REPORTES PASTORALES CON IA + PDF (Exclusivo Admin / Pastor)
+// --------------------------------------------------------------------------
+app.get('/api/admin/ai-config', authRole(['admin']), async (req, res) => {
+  try {
+    res.json(await extraStore.getAIConfigStatus());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al consultar configuración IA' });
+  }
+});
+
+app.put('/api/admin/ai-config', authRole(['admin']), async (req, res) => {
+  try {
+    const status = await extraStore.saveAIConfig({
+      provider: req.body.provider || 'gemini',
+      apiKey: req.body.apiKey
+    });
+    res.json({ success: true, ...status });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'Error al guardar API Key de IA' });
+  }
+});
+
+app.delete('/api/admin/ai-config', authRole(['admin']), async (req, res) => {
+  try {
+    res.json({ success: true, ...(await extraStore.clearAIConfig()) });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al eliminar API Key' });
+  }
+});
+
+app.get('/api/admin/reports', authRole(['admin']), async (req, res) => {
+  try {
+    res.json({ reports: await extraStore.listPastoralReports() });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al listar reportes' });
+  }
+});
+
+app.post('/api/admin/reports/generate', authRole(['admin']), async (req, res) => {
+  try {
+    const tipo = req.body.tipo === 'mensual' ? 'mensual' : 'semanal';
+    const report = await extraStore.generatePastoralReport({
+      tipo,
+      periodoInicio: req.body.periodoInicio || undefined,
+      periodoFin: req.body.periodoFin || undefined,
+      createdBy: req.session.user.id
+    });
+    res.json({ success: true, report });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al generar el reporte pastoral' });
+  }
+});
+
+app.get('/api/admin/reports/:id/pdf', authRole(['admin']), async (req, res) => {
+  try {
+    const report = await extraStore.getPastoralReportById(req.params.id);
+    if (!report) return res.status(404).json({ error: 'Reporte no encontrado' });
+    const pdfBuf = await extraStore.buildReportPdfBuffer(report);
+    const filename = `reporte-ifdp-${report.tipo}-${report.periodoFin || 'actual'}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(pdfBuf);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al generar PDF del reporte' });
+  }
+});
+
+app.delete('/api/admin/reports/:id', authRole(['admin']), async (req, res) => {
+  try {
+    await extraStore.deletePastoralReport(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar reporte' });
   }
 });
 
@@ -1609,8 +1856,12 @@ app.get('/danza', (req, res) => {
 initDB()
   .then(() => worshipStore.seedWorshipIfEmpty())
   .then(() => churchStore.seedChurchModulesIfEmpty())
+  .then(() => extraStore.seedExtraModulesIfEmpty())
   .then(() => {
-    churchStore.startNotificationScheduler(() => worshipStore.listServices());
+    churchStore.startNotificationScheduler(
+      () => worshipStore.listServices(),
+      (opts) => extraStore.generatePastoralReport(opts)
+    );
     app.listen(PORT, () => {
       console.log(`====================================================`);
       console.log(`Servidor Iglesia Familias de Paz ejecutándose (Postgres)`);
