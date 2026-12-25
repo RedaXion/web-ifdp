@@ -534,6 +534,117 @@
     loadNotes();
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => window.ifdpRegisterSW());
-  else window.ifdpRegisterSW();
+  // ========================================================================
+  // AUTO-PROMPT DE NOTIFICACIONES PUSH AL ENTRAR / DESCARGAR LA APP
+  // ========================================================================
+  function isIosSafariNotStandalone() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    return isIOS && !isStandalone;
+  }
+
+  function showPushPromptBanner(mode) {
+    if (document.getElementById('ifdpPushPromptBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'ifdpPushPromptBanner';
+    bar.style.cssText = 'position:fixed; left:16px; right:16px; bottom:18px; max-width:440px; margin:0 auto; z-index:2400; background:#0F172A; color:#FFF; border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:16px 18px; box-shadow:0 20px 50px rgba(0,0,0,0.38); font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;';
+    if (mode === 'ios_install') {
+      bar.innerHTML = `
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <img src="/images/logos-2027/apple-touch-icon.png" style="width:44px; height:44px; border-radius:11px; flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">Activa tus notificaciones en iPhone</div>
+            <div style="font-size:0.81rem; color:#CBD5E1; line-height:1.4;">En iPhone primero toca <strong>Compartir (↑) → Agregar a pantalla de inicio</strong>, y al abrir la app te pediremos permiso para enviarte avisos de reuniones y turnos.</div>
+            <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+              <button type="button" id="ifdpPushDismissBtn" style="background:rgba(255,255,255,0.12); color:#FFF; border:none; padding:7px 14px; border-radius:999px; font-weight:700; font-size:0.8rem; cursor:pointer;">Entendido</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      bar.innerHTML = `
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <img src="/images/logos-2027/apple-touch-icon.png" style="width:44px; height:44px; border-radius:11px; flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:0.96rem; margin-bottom:4px;">¿Permitir notificaciones de IFDP?</div>
+            <div style="font-size:0.81rem; color:#CBD5E1; line-height:1.4;">Te avisaremos de las reuniones (miércoles 8 PM y domingo 10 AM), turnos y listas semanales.</div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap;">
+              <button type="button" id="ifdpPushDismissBtn" style="background:transparent; color:#CBD5E1; border:1px solid rgba(255,255,255,0.22); padding:8px 14px; border-radius:999px; font-weight:700; font-size:0.8rem; cursor:pointer;">Ahora no</button>
+              <button type="button" id="ifdpPushAllowBtn" style="background:linear-gradient(135deg,#F59E0B,#EA580C); color:#FFF; border:none; padding:8px 16px; border-radius:999px; font-weight:800; font-size:0.82rem; cursor:pointer;">Sí, activar avisos</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    document.body.appendChild(bar);
+    document.getElementById('ifdpPushDismissBtn').onclick = () => {
+      try { localStorage.setItem('ifdp_push_prompt_dismissed_at', String(Date.now())); } catch (_) {}
+      bar.remove();
+    };
+    const allowBtn = document.getElementById('ifdpPushAllowBtn');
+    if (allowBtn) {
+      allowBtn.onclick = async () => {
+        allowBtn.disabled = true;
+        allowBtn.textContent = 'Activando...';
+        await window.ifdpEnablePush(document.getElementById('pushBtn'));
+        bar.remove();
+      };
+    }
+  }
+
+  window.ifdpSyncPushSubscription = async function () {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = await window.ifdpRegisterSW();
+      if (!reg) return;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const keyRes = await fetch('/api/push/public-key');
+        const { publicKey } = await keyRes.json();
+        if (!publicKey) return;
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey)
+        });
+      }
+      await fetch('/api/push/subscribe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ subscription: sub })
+      });
+    } catch (_) {}
+  };
+
+  window.ifdpMaybePromptPush = async function () {
+    try {
+      const lastDismiss = Number(localStorage.getItem('ifdp_push_prompt_dismissed_at') || '0');
+      const threeDays = 3 * 24 * 60 * 60 * 1000;
+      const recentlyDismissed = lastDismiss && (Date.now() - lastDismiss) < threeDays;
+
+      // Caso iPhone / iPad Safari sin instalar como app
+      if (isIosSafariNotStandalone()) {
+        if (!recentlyDismissed) showPushPromptBanner('ios_install');
+        return;
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+
+      // Si ya concedió permiso, sincronizar silenciosamente la suscripción con el usuario actual (si inició sesión)
+      if (Notification.permission === 'granted') {
+        await window.ifdpSyncPushSubscription();
+        return;
+      }
+      if (Notification.permission === 'denied') return;
+      if (recentlyDismissed) return;
+      showPushPromptBanner('prompt');
+    } catch (_) {}
+  };
+
+  const _bootIFDP = () => {
+    window.ifdpRegisterSW();
+    setTimeout(() => { window.ifdpMaybePromptPush(); }, 1200);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootIFDP);
+  else _bootIFDP();
 })();
