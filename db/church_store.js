@@ -131,13 +131,33 @@ async function seedChurchModulesIfEmpty() {
       );
 
       // Seed Aislación Térmica project
-      const pCnt = await pool.query('SELECT COUNT(*) FROM finance_projects');
-      if (parseInt(pCnt.rows[0].count, 10) === 0) {
-        await pool.query(
-          `INSERT INTO finance_projects (id, nombre, descripcion, meta_monto, estado)
-           VALUES ('fp_aislacion', 'Aislación Térmica', 'Proyecto prioritario de aislación térmica del templo en Las Heras 460, San Felipe.', 5000000, 'activo')
-           ON CONFLICT (id) DO NOTHING`
-        );
+      await pool.query(
+        `INSERT INTO finance_projects (id, nombre, descripcion, meta_monto, estado)
+         VALUES ('fp_aislacion', 'Aislación Térmica', 'Proyecto prioritario de aislación térmica del templo en Las Heras 460, San Felipe.', 5000000, 'activo')
+         ON CONFLICT (id) DO NOTHING`
+      );
+
+      // Importación única (idempotente) del Excel FINANZAS IFDP 2026 (728 movimientos exactos)
+      const f26Cnt = await pool.query("SELECT COUNT(*) FROM finance_transactions WHERE id LIKE 'fin26_%'");
+      if (parseInt(f26Cnt.rows[0].count, 10) === 0) {
+        const seedPath = path.join(__dirname, 'seed_finances_2026.json');
+        if (fs.existsSync(seedPath)) {
+          const rows = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+          const uAll = await pool.query('SELECT id, nombre FROM users');
+          const normStr = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+          const uByName = new Map(uAll.rows.map(u => [normStr(u.nombre), u.id]));
+          for (const tx of rows) {
+            const donorKey = normStr(tx.donor_name);
+            const matchedUserId = donorKey && uByName.has(donorKey) ? uByName.get(donorKey) : null;
+            await pool.query(
+              `INSERT INTO finance_transactions (id, fecha, tipo, categoria, ambito, evento_nombre, project_id, user_id, monto, descripcion)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+               ON CONFLICT (id) DO NOTHING`,
+              [tx.id, tx.fecha, tx.tipo, tx.categoria, tx.ambito || 'reunion', tx.evento_nombre || null, tx.project_id || null, matchedUserId, tx.monto, tx.descripcion || '']
+            );
+          }
+          console.log(`✅ Finanzas 2026 importadas desde Excel (${rows.length} movimientos).`);
+        }
       }
 
       // Seed Ministries org chart

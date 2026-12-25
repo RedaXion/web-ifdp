@@ -1837,8 +1837,34 @@
   </footer>
 
   <!-- Botón flotante Ovejita de la Paz -> La Carrera de la Fe IFDP -->
-  <a href="/juego" title="La Carrera de la Fe IFDP" aria-label="Jugar La Carrera de la Fe IFDP" style="position:fixed; left:16px; bottom:18px; z-index:990; width:56px; height:56px; border-radius:50%; background:#FFFFFF; border:2px solid #F59E0B; box-shadow:0 8px 22px rgba(15,23,42,0.26); display:flex; align-items:center; justify-content:center; padding:4px; transition:transform 0.2s ease;" onmouseover="this.style.transform='scale(1.1) rotate(-4deg)'" onmouseout="this.style.transform='scale(1)'">
-    <img src="images/game/ovejita-ifdp.png" alt="Ovejita de la Paz" style="width:100%; height:100%; object-fit:contain; image-rendering:pixelated;">
+  <style>
+    .ovejita-float-wrap {
+      position: fixed; left: 16px; bottom: 18px; z-index: 990;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ovejita-float-btn {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #FFFFFF; border: 2px solid #F59E0B;
+      box-shadow: 0 8px 22px rgba(15,23,42,0.26);
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+      transition: transform 0.2s ease; flex-shrink: 0;
+    }
+    .ovejita-float-wrap:hover .ovejita-float-btn { transform: scale(1.1) rotate(-4deg); }
+    .ovejita-float-btn img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    .ovejita-bubble {
+      background: #FFFFFF; color: #0F172A;
+      border: 2px solid #F59E0B; border-radius: 14px;
+      padding: 8px 12px; font-size: 0.8rem; font-weight: 800;
+      box-shadow: 0 8px 22px rgba(15,23,42,0.2);
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transform: translateX(-8px) scale(0.95);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .ovejita-float-wrap:hover .ovejita-bubble { opacity: 1; transform: translateX(0) scale(1); }
+  </style>
+  <a href="/juego" class="ovejita-float-wrap" title="Hola, soy ovejita de paz. ¿Jugamos?" aria-label="Hola, soy ovejita de paz. ¿Jugamos?">
+    <span class="ovejita-float-btn"><img src="images/game/ovejita-ifdp.png" alt="Ovejita de la Paz"></span>
+    <span class="ovejita-bubble">Hola, soy ovejita de paz. ¿Jugamos?</span>
   </a>
 
   <a href="https://wa.me/56944574436" target="_blank" rel="noopener" class="wa-float">

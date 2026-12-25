@@ -3824,7 +3824,7 @@
         const hombres = hermandadList.filter(x => x.sexo !== 'F').length;
         const nuevos = hermandadList.filter(x => x.esNuevo).length;
         const ninos = hermandadList.filter(x => Number(x.edad) >= 4 && Number(x.edad) <= 11).length;
-        const enDisc = hermandadList.filter(x => x.role === 'student' || x.role === 'paidagogo').length;
+        const enDisc = hermandadList.filter(x => x.role === 'student' && x.nivel && String(x.nivel).trim() !== '').length;
         const conEmerg = hermandadList.filter(x => (x.contactoEmergenciaNombre || '').trim() || (x.contactoEmergenciaTelefono || '').trim()).length;
         statsEl.innerHTML = `
           <div class="fin-kpi"><div class="lbl">Total Hermandad</div><div class="val" style="color:#0F172A;">${total}</div></div>

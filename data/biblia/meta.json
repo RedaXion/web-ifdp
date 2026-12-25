@@ -79,6 +79,46 @@
       "default": false,
       "requiresAuth": true,
       "versesCount": 31102
+    },
+    {
+      "code": "nrv2000",
+      "abbr": "NRV2000",
+      "name": "Nueva Reina-Valera 2000",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "bad",
+      "abbr": "BAD",
+      "name": "Biblia al Día",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31049
+    },
+    {
+      "code": "cantaro",
+      "abbr": "CÁNTARO",
+      "name": "Biblia del Cántaro (1602)",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "rv1862",
+      "abbr": "RV1862",
+      "name": "Reina-Valera 1862",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "kjv",
+      "abbr": "KJV",
+      "name": "King James Version (English)",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
     }
   ],
   "books": [

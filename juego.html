@@ -266,24 +266,21 @@
       osc.connect(gain); gain.connect(actx.destination);
       osc.start(); osc.stop(actx.currentTime + dur);
     }
-    // Sonido de salto clásico estilo Mario Bros (dos etapas ascendentes bouncy)
+    // Sonido de salto clásico estilo Mario Bros (WAV pre-generado instantáneo + fallback)
+    const marioJumpWav = new Audio('/audio/game/jump-mario.wav');
+    marioJumpWav.preload = 'auto';
+    marioJumpWav.volume = 0.65;
     const sfxJump = () => {
       if (!sfxOn) return;
-      ensureAudioCtx();
-      if (!actx) return;
-      if (actx.state === 'suspended') actx.resume();
-      const t = actx.currentTime;
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(196, t);
-      osc.frequency.exponentialRampToValueAtTime(392, t + 0.055);
-      osc.frequency.exponentialRampToValueAtTime(784, t + 0.145);
-      gain.gain.setValueAtTime(0.085, t);
-      gain.gain.setValueAtTime(0.095, t + 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.165);
-      osc.connect(gain); gain.connect(actx.destination);
-      osc.start(t); osc.stop(t + 0.17);
+      try {
+        const s = marioJumpWav.cloneNode(true);
+        s.volume = 0.65;
+        s.play().catch(() => {
+          playTone(220, 920, 0.15, 'square', 0.1);
+        });
+      } catch (_) {
+        playTone(220, 920, 0.15, 'square', 0.1);
+      }
     };
     const sfxDuck = () => playTone(220, 120, 0.08, 'triangle', 0.05);
     const sfxBless = () => { playTone(523, 784, 0.18, 'triangle', 0.1); setTimeout(() => playTone(659, 1046, 0.25, 'triangle', 0.1), 130); };

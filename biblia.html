@@ -1084,7 +1084,7 @@
       const box = document.getElementById('versionsList');
       const isAuth = Boolean(currentUser);
       const notice = !isAuth
-        ? `<div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); font-size:0.78rem; color:var(--ink);"><strong><i class="ri-lock-line"></i> ¿Quieres más versiones?</strong> Inicia sesión para desbloquear NVI, DHH, BTX3, Biblia de Jerusalén, RV95, Latinoamericana, RV1865 y comentarios Diario Vivir y Matthew Henry.</div>`
+        ? `<div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); font-size:0.78rem; color:var(--ink);"><strong><i class="ri-lock-line"></i> ¿Quieres más versiones?</strong> Inicia sesión para desbloquear NVI, DHH, BTX3, Biblia de Jerusalén, RV95, Latinoamericana, RV1865, NRV2000, Biblia al Día, Biblia del Cántaro, RV1862, KJV (English) y comentarios Diario Vivir y Matthew Henry.</div>`
         : '';
       box.innerHTML = notice + meta.versions.map(v => {
         const locked = Boolean(v.requiresAuth && !isAuth);
