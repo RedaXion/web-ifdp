@@ -1160,7 +1160,8 @@ async function getCafeteriaOverview() {
     const pCompra = Number(prod?.precio_compra || 0);
     const pVenta = Number(prod?.precio_venta || 0);
     const ganancia = pVenta > 0 ? pVenta - pCompra : 0;
-    const margenPct = pVenta > 0 ? Math.round((ganancia / pVenta) * 100) : 0;
+    // Fórmula única y consistente con Compras y Precios: % de ganancia sobre el costo unitario
+    const gananciaPct = pCompra > 0 ? Math.round(((pVenta - pCompra) / pCompra) * 1000) / 10 : 0;
     return {
       id: prod?.id || null,
       nombre: nom,
@@ -1169,7 +1170,8 @@ async function getCafeteriaOverview() {
       precioCompra: pCompra,
       precioVenta: pVenta,
       gananciaUnit: ganancia,
-      margenPct,
+      gananciaPct,
+      margenPct: gananciaPct,
       vendida,
       comprada,
       saldo: comprada - vendida,
@@ -1180,6 +1182,7 @@ async function getCafeteriaOverview() {
   // Filtrar catálogo activo de productos para selectores (sin stock 0 salvo GALLETAS)
   const activeInvNames = new Set(inventory.map(it => it.nombre));
   const activeProducts = products.filter(p => activeInvNames.has(String(p.nombre || '').toUpperCase()));
+  const categories = Array.from(new Set(activeProducts.map(p => (p.categoria || 'Otros').trim()).filter(Boolean))).sort();
 
   const topSelling = inventory
     .filter(it => it.vendida > 0)
@@ -1203,11 +1206,17 @@ async function getCafeteriaOverview() {
       stockValueVenta,
       productosActivos: inventory.length
     },
-    products: activeProducts.map(p => ({
-      id: p.id, nombre: p.nombre, categoria: p.categoria || 'Otros',
-      precioCompra: Number(p.precio_compra || 0), precioVenta: Number(p.precio_venta || 0),
-      proveedor: p.proveedor || ''
-    })),
+    categories,
+    products: activeProducts.map(p => {
+      const pc = Number(p.precio_compra || 0);
+      const pv = Number(p.precio_venta || 0);
+      return {
+        id: p.id, nombre: p.nombre, categoria: p.categoria || 'Otros',
+        precioCompra: pc, precioVenta: pv,
+        gananciaPct: pc > 0 ? Math.round(((pv - pc) / pc) * 1000) / 10 : 0,
+        proveedor: p.proveedor || ''
+      };
+    }),
     inventory,
     topSelling,
     stockAlerts,
@@ -1276,18 +1285,55 @@ async function addCafeteriaPurchase(data, createdBy) {
   const cantidadProducto = cantidadPacks * cantidadPorPack;
   const numeroBoleta = String(data.numeroBoleta || '').trim();
   const medioPago = String(data.medioPago || 'EFECTIVO').toUpperCase();
+  const unitCost = cantidadPorPack > 0 ? Math.round(valorPack / cantidadPorPack) : 0;
+  const isNewProduct = Boolean(data.isNewProduct);
+  const updatePrice = Boolean(data.updatePrice);
+  const categoria = String(data.categoria || '').trim() || 'Otros';
+  const precioVenta = (data.precioVenta !== undefined && data.precioVenta !== null && data.precioVenta !== '')
+    ? Math.max(0, parseInt(data.precioVenta, 10) || 0)
+    : null;
+
   if (hasPostgres) {
     await pool.query(
       `INSERT INTO cafeteria_purchases (id, fecha, producto, cantidad_packs, cantidad_por_pack, valor_pack, monto_total, cantidad_producto, numero_boleta, medio_pago, created_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
       [id, fecha, producto, cantidadPacks, cantidadPorPack, valorPack, montoTotal, cantidadProducto, numeroBoleta, medioPago, createdBy || null]
     );
+    const exR = await pool.query('SELECT * FROM cafeteria_products WHERE UPPER(nombre) = UPPER($1) LIMIT 1', [producto]);
+    if (exR.rows.length === 0) {
+      const pid = 'cp_' + producto.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      await pool.query(
+        `INSERT INTO cafeteria_products (id, nombre, categoria, precio_compra, precio_venta, proveedor, activo)
+         VALUES ($1,$2,$3,$4,$5,'',TRUE)
+         ON CONFLICT (nombre) DO UPDATE SET categoria=EXCLUDED.categoria, precio_compra=EXCLUDED.precio_compra, precio_venta=EXCLUDED.precio_venta, activo=TRUE`,
+        [pid, producto, categoria, unitCost, precioVenta !== null ? precioVenta : 0]
+      );
+    } else if (isNewProduct || updatePrice) {
+      const cur = exR.rows[0];
+      await pool.query(
+        `UPDATE cafeteria_products SET activo=TRUE, categoria=$1, precio_compra=$2, precio_venta=$3 WHERE id=$4`,
+        [data.categoria ? categoria : cur.categoria, unitCost > 0 ? unitCost : cur.precio_compra, precioVenta !== null ? precioVenta : cur.precio_venta, cur.id]
+      );
+    } else if (exR.rows[0].activo === false) {
+      await pool.query('UPDATE cafeteria_products SET activo=TRUE WHERE id=$1', [exR.rows[0].id]);
+    }
   } else {
     const db = loadLocal();
     db.cafeteria_purchases.push({ id, fecha, producto, cantidad_packs: cantidadPacks, cantidad_por_pack: cantidadPorPack, valor_pack: valorPack, monto_total: montoTotal, cantidad_producto: cantidadProducto, numero_boleta: numeroBoleta, medio_pago: medioPago, created_by: createdBy || null });
+    const ex = db.cafeteria_products.find(p => p.nombre.toUpperCase() === producto);
+    if (!ex) {
+      db.cafeteria_products.push({ id: 'cp_' + producto.toLowerCase().replace(/[^a-z0-9]+/g, '_'), nombre: producto, categoria, precio_compra: unitCost, precio_venta: precioVenta !== null ? precioVenta : 0, proveedor: '', activo: true });
+    } else {
+      ex.activo = true;
+      if (isNewProduct || updatePrice) {
+        if (data.categoria) ex.categoria = categoria;
+        if (unitCost > 0) ex.precio_compra = unitCost;
+        if (precioVenta !== null) ex.precio_venta = precioVenta;
+      }
+    }
     saveLocal(db);
   }
-  return { id, fecha, producto, montoTotal, cantidadProducto };
+  return { id, fecha, producto, montoTotal, cantidadProducto, unitCost, precioVenta };
 }
 
 async function deleteCafeteriaPurchase(id) {

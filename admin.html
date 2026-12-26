@@ -782,72 +782,118 @@
             </div>
           </div>
 
-          <!-- TAB 3: COMPRAS + CALCULADORA DE PRECIO POR % GANANCIA -->
+          <!-- TAB 3: UN SOLO RECTÁNGULO GRANDE — COMPRAS Y PRECIOS -->
           <div id="cafPanelCompras" style="display:none;">
-            <!-- CALCULADORA DE PRECIO Y PORCENTAJE DE GANANCIA -->
-            <div class="admin-card" style="margin-bottom:16px; border:2px solid #7C3AED; background:linear-gradient(135deg,#FFFFFF 0%,#F5F3FF 100%);">
-              <h3 style="margin-bottom:6px; color:#5B21B6;"><i class="ri-calculator-line"></i> Calculadora de Precio de Venta (Estimación hacia arriba)</h3>
-              <p style="font-size:0.8rem; color:#475569; margin-bottom:12px;">Ingresa lo que pagaste por unidad, elige el <strong>% de ganancia</strong> deseado y el sistema redondea el precio <strong>hacia arriba</strong> para que ganes siempre sobre ese porcentaje.</p>
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; align-items:stretch;">
+            <div class="admin-card" style="margin-bottom:16px; border:2px solid #0284C7; background:linear-gradient(135deg,#FFFFFF 0%,#F8FAFC 100%);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
-                  <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Costo Unitario ($ CLP)</label>
-                  <input type="number" id="cafCalcCost" min="0" value="400" oninput="cafRecalcPrice()" style="width:100%; padding:10px 12px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:800; font-size:1rem;">
+                  <h3 style="margin:0; color:#0F172A;"><i class="ri-shopping-cart-2-line" style="color:#0284C7;"></i> Registrar Compra y Actualizar Inventario</h3>
+                  <p style="font-size:0.8rem; color:#475569; margin:3px 0 0;">Todo en un solo paso. Si el producto ya existe conserva su precio anterior; si es nuevo calculas el % de ganancia hacia arriba.</p>
                 </div>
-                <div>
-                  <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">% Ganancia Deseado</label>
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <input type="number" id="cafCalcPct" min="0" max="500" value="50" oninput="cafRecalcPrice()" style="width:100%; padding:10px 12px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:800; font-size:1rem;">
-                    <select id="cafCalcRound" onchange="cafRecalcPrice()" title="Redondear hacia arriba al múltiplo" style="padding:10px 8px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:700; background:#FFF;">
-                      <option value="100">↑ $100</option>
-                      <option value="50">↑ $50</option>
-                    </select>
-                  </div>
-                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(30)">30%</button>
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(50)">50%</button>
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(60)">60%</button>
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(80)">80%</button>
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(100)">100%</button>
-                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(150)">150%</button>
-                  </div>
-                </div>
-                <!-- Cuadradito Resultado hacia arriba -->
-                <div style="background:#052E16; border:2px solid #22C55E; border-radius:14px; padding:12px 14px; color:#FFF; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-                  <div style="font-size:0.68rem; font-weight:800; color:#86EFAC; text-transform:uppercase; letter-spacing:0.04em;">Precio Sugerido (↑)</div>
-                  <div id="cafCalcResult" style="font-size:1.7rem; font-weight:800; color:#4ADE80; line-height:1.15;">$600</div>
-                  <div id="cafCalcDetail" style="font-size:0.72rem; color:#DCFCE7; margin-top:2px;">Ganancia: +$200 (50%)</div>
-                </div>
-                <div style="display:flex; flex-direction:column; justify-content:center; gap:7px;">
-                  <button type="button" onclick="cafApplyCalcToProduct()" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED; width:100%;"><i class="ri-price-tag-3-fill"></i> Aplicar a Producto</button>
-                  <span style="font-size:0.7rem; color:#64748B; text-align:center;">Pasa directo al formulario de producto abajo</span>
+                <div style="display:inline-flex; background:#E2E8F0; padding:3px; border-radius:999px; gap:3px;">
+                  <button type="button" id="cafModeExistBtn" onclick="cafSetBuyMode('existing')" style="border:none; background:#0F172A; color:#FFF; padding:7px 14px; border-radius:999px; font-weight:800; font-size:0.78rem; cursor:pointer; font-family:inherit;">Producto Existente</button>
+                  <button type="button" id="cafModeNewBtn" onclick="cafSetBuyMode('new')" style="border:none; background:transparent; color:#334155; padding:7px 14px; border-radius:999px; font-weight:800; font-size:0.78rem; cursor:pointer; font-family:inherit;">+ Producto Nuevo</button>
                 </div>
               </div>
-            </div>
 
-            <div class="admin-card" style="margin-bottom:16px;">
-              <h3 style="margin-bottom:10px;"><i class="ri-truck-line" style="color:#0284C7;"></i> Registrar Compra (Packs)</h3>
-              <form id="cafPurForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(122px, 1fr)); gap:9px; align-items:end;">
-                <div><label style="font-size:0.74rem; font-weight:700;">Fecha</label><input type="date" id="cafPurFecha" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><select id="cafPurProd" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></select></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Packs</label><input type="number" id="cafPurPacks" min="1" value="1" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Unid/Pack</label><input type="number" id="cafPurUnid" min="1" value="12" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Valor Pack</label><input type="number" id="cafPurValor" min="0" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">N° Boleta</label><input type="text" id="cafPurBoleta" placeholder="OFRENDA o N°" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Medio</label><select id="cafPurMedio" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"><option>EFECTIVO</option><option>TRANSFERENCIA</option><option>DEBITO</option><option>OFRENDA</option></select></div>
-                <button type="submit" class="btn btn-primary" style="background:#0284C7; border-color:#0284C7;">+ Compra</button>
-              </form>
-              <div id="cafPurUnitPreview" style="font-size:0.78rem; color:#0369A1; font-weight:700; margin-top:8px;"></div>
-            </div>
+              <form id="cafPurForm" style="display:grid; gap:14px;">
+                <!-- Fila 1: Fecha + Producto + Categoría -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end;">
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Fecha</label>
+                    <input type="date" id="cafPurFecha" required style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF;">
+                  </div>
+                  <div id="cafExistProdWrap">
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Producto Existente</label>
+                    <select id="cafPurProd" onchange="cafOnExistProdChange()" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF; font-weight:700;"></select>
+                  </div>
+                  <div id="cafNewProdWrap" style="display:none;">
+                    <label style="font-size:0.74rem; font-weight:800; color:#5B21B6; display:block; margin-bottom:4px;">Nombre del Producto Nuevo</label>
+                    <input type="text" id="cafPurNewName" placeholder="Ej: ALFAJORES" style="width:100%; padding:9px 11px; border:1.5px solid #A78BFA; border-radius:9px; background:#FFF; font-weight:700;">
+                  </div>
+                  <div id="cafCatWrap" style="display:none;">
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Categoría</label>
+                    <div style="display:flex; gap:6px;">
+                      <select id="cafPurCatSel" onchange="if(this.value==='__new__'){document.getElementById('cafPurCatNew').style.display='block';}else{document.getElementById('cafPurCatNew').style.display='none';}" style="flex:1; padding:9px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF;"></select>
+                      <input type="text" id="cafPurCatNew" placeholder="Nueva cat." style="display:none; flex:1; padding:9px; border:1.5px solid #A78BFA; border-radius:9px; background:#FFF;">
+                    </div>
+                  </div>
+                </div>
 
-            <div class="admin-card" style="margin-bottom:16px;">
-              <h3 style="margin-bottom:10px;"><i class="ri-price-tag-3-line" style="color:#7C3AED;"></i> Guardar / Actualizar Producto y Precio Final</h3>
-              <form id="cafProdForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:9px; align-items:end;">
-                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><input type="text" id="cafProdNom" placeholder="Ej: GALLETAS" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Categoría</label><input type="text" id="cafProdCat" placeholder="Bebidas/Dulces" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Costo Unit.</label><input type="number" id="cafProdCompra" min="0" value="0" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Precio Venta</label><input type="number" id="cafProdVenta" min="0" value="500" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Proveedor</label><input type="text" id="cafProdProv" placeholder="Canario/Kiko" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <button type="submit" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED;">Guardar Precio</button>
+                <!-- Badge info para producto existente -->
+                <div id="cafExistInfoBar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:9px 13px; font-size:0.82rem; color:#1E3A8A;">
+                  <span id="cafExistInfoText">Selecciona un producto existente.</span>
+                  <button type="button" id="cafToggleEditPriceBtn" onclick="cafTogglePriceBox()" class="btn btn-outline" style="padding:5px 12px; font-size:0.76rem; border-color:#7C3AED; color:#6D28D9;"><i class="ri-edit-line"></i> Modificar precio</button>
+                </div>
+
+                <!-- Fila 2: Paquetes, Unidades, Valor -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; align-items:end;">
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Cantidad de Paquetes</label>
+                    <input type="number" id="cafPurPacks" min="1" value="1" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF; font-weight:700;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Unidades por Paquete</label>
+                    <input type="number" id="cafPurUnid" min="1" value="12" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF; font-weight:700;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Costo por Paquete ($)</label>
+                    <input type="number" id="cafPurValor" min="0" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF; font-weight:700;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">N° Boleta</label>
+                    <input type="text" id="cafPurBoleta" placeholder="N° o OFRENDA" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Medio de Pago</label>
+                    <select id="cafPurMedio" style="width:100%; padding:9px 11px; border:1.5px solid #CBD5E1; border-radius:9px; background:#FFF;"><option>EFECTIVO</option><option>TRANSFERENCIA</option><option>DEBITO</option><option>OFRENDA</option></select>
+                  </div>
+                </div>
+
+                <!-- Resumen en vivo de la compra -->
+                <div id="cafPurUnitPreview" style="background:#F1F5F9; border-radius:10px; padding:8px 13px; font-size:0.82rem; font-weight:700; color:#0F172A;">Total unidades: 12 u. · Total compra: $0 · Costo unitario: $0</div>
+
+                <!-- Bloque de precio y % de ganancia (ABIERTO en producto nuevo, OPCIONAL en existente) -->
+                <div id="cafPriceCalcWrap" style="display:none; background:#F5F3FF; border:1.5px solid #A78BFA; border-radius:14px; padding:14px;">
+                  <div style="font-size:0.78rem; font-weight:800; color:#5B21B6; margin-bottom:10px;"><i class="ri-percent-line"></i> Fijar Precio de Venta según % de Ganancia (estimación hacia arriba)</div>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; align-items:stretch;">
+                    <div>
+                      <label style="font-size:0.72rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Costo Unitario ($)</label>
+                      <input type="number" id="cafCalcCost" min="0" value="0" oninput="cafRecalcPrice()" style="width:100%; padding:9px 11px; border:1.5px solid #C4B5FD; border-radius:9px; font-weight:800; background:#FFF;">
+                    </div>
+                    <div>
+                      <label style="font-size:0.72rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">% Ganancia Deseado</label>
+                      <div style="display:flex; gap:5px;">
+                        <input type="number" id="cafCalcPct" min="0" max="500" value="50" oninput="cafRecalcPrice()" style="width:100%; padding:9px; border:1.5px solid #C4B5FD; border-radius:9px; font-weight:800; background:#FFF;">
+                        <select id="cafCalcRound" onchange="cafRecalcPrice()" style="padding:9px 6px; border:1.5px solid #C4B5FD; border-radius:9px; font-weight:700; background:#FFF;">
+                          <option value="100">↑ $100</option>
+                          <option value="50">↑ $50</option>
+                        </select>
+                      </div>
+                      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+                        <button type="button" class="w-icon-btn" style="font-size:0.68rem; padding:2px 6px;" onclick="cafSetPct(30)">30%</button>
+                        <button type="button" class="w-icon-btn" style="font-size:0.68rem; padding:2px 6px;" onclick="cafSetPct(50)">50%</button>
+                        <button type="button" class="w-icon-btn" style="font-size:0.68rem; padding:2px 6px;" onclick="cafSetPct(80)">80%</button>
+                        <button type="button" class="w-icon-btn" style="font-size:0.68rem; padding:2px 6px;" onclick="cafSetPct(100)">100%</button>
+                        <button type="button" class="w-icon-btn" style="font-size:0.68rem; padding:2px 6px;" onclick="cafSetPct(150)">150%</button>
+                      </div>
+                    </div>
+                    <div style="background:#052E16; border:2px solid #22C55E; border-radius:12px; padding:10px; color:#FFF; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                      <div style="font-size:0.64rem; font-weight:800; color:#86EFAC; text-transform:uppercase;">Precio Sugerido (↑)</div>
+                      <div id="cafCalcResult" style="font-size:1.55rem; font-weight:800; color:#4ADE80; line-height:1.1;">$0</div>
+                      <div id="cafCalcDetail" style="font-size:0.69rem; color:#DCFCE7; margin-top:2px;">—</div>
+                    </div>
+                    <div>
+                      <label style="font-size:0.72rem; font-weight:800; color:#166534; display:block; margin-bottom:4px;">Precio Final de Venta ($)</label>
+                      <input type="number" id="cafPurFinalPrice" min="0" value="0" style="width:100%; padding:10px 11px; border:2px solid #16A34A; border-radius:9px; font-weight:800; font-size:1.05rem; color:#14532D; background:#FFF;">
+                      <button type="button" id="cafOnlyPriceBtn" onclick="cafSavePriceOnly()" style="display:none; margin-top:5px; width:100%; padding:5px 8px; border:1px solid #7C3AED; background:#FFF; color:#6D28D9; border-radius:8px; font-size:0.72rem; font-weight:800; cursor:pointer; font-family:inherit;">Solo actualizar precio (sin compra)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#0284C7,#0369A1); border:none; padding:12px 24px; font-size:0.95rem;"><i class="ri-save-3-line"></i> Guardar Compra y Actualizar Inventario</button>
+                </div>
               </form>
             </div>
 
@@ -4282,12 +4328,86 @@
       cafUpdateSaleTotalPreview();
     }
 
-    function cafSetPct(pct) {
-      const el = document.getElementById('cafCalcPct');
-      if (el) { el.value = String(pct); cafRecalcPrice(); }
+    let cafBuyMode = 'existing';
+    let cafEditPriceOpen = false;
+
+    function cafSetBuyMode(mode) {
+      cafBuyMode = mode === 'new' ? 'new' : 'existing';
+      const isNew = cafBuyMode === 'new';
+      document.getElementById('cafModeExistBtn').style.background = isNew ? 'transparent' : '#0F172A';
+      document.getElementById('cafModeExistBtn').style.color = isNew ? '#334155' : '#FFF';
+      document.getElementById('cafModeNewBtn').style.background = isNew ? '#6D28D9' : 'transparent';
+      document.getElementById('cafModeNewBtn').style.color = isNew ? '#FFF' : '#334155';
+      document.getElementById('cafExistProdWrap').style.display = isNew ? 'none' : 'block';
+      document.getElementById('cafNewProdWrap').style.display = isNew ? 'block' : 'none';
+      document.getElementById('cafCatWrap').style.display = isNew ? 'block' : 'none';
+      document.getElementById('cafExistInfoBar').style.display = isNew ? 'none' : 'flex';
+      cafEditPriceOpen = isNew;
+      document.getElementById('cafPriceCalcWrap').style.display = isNew ? 'block' : 'none';
+      const opb = document.getElementById('cafOnlyPriceBtn');
+      if (opb) opb.style.display = 'none';
+      if (isNew) {
+        cafSyncPurUnitCost();
+      } else {
+        cafOnExistProdChange();
+      }
     }
 
-    function cafRecalcPrice() {
+    function cafTogglePriceBox() {
+      cafEditPriceOpen = !cafEditPriceOpen;
+      document.getElementById('cafPriceCalcWrap').style.display = cafEditPriceOpen ? 'block' : 'none';
+      document.getElementById('cafToggleEditPriceBtn').innerHTML = cafEditPriceOpen
+        ? '<i class="ri-close-line"></i> Mantener precio anterior'
+        : '<i class="ri-edit-line"></i> Modificar precio';
+      if (cafEditPriceOpen) {
+        const cur = (cafeteriaData?.products || []).find(p => p.nombre === document.getElementById('cafPurProd').value);
+        if (cur) {
+          document.getElementById('cafCalcCost').value = String(cur.precioCompra || 0);
+          document.getElementById('cafPurFinalPrice').value = String(cur.precioVenta || 0);
+          cafRecalcPrice(true);
+        }
+      }
+      const opb = document.getElementById('cafOnlyPriceBtn');
+      if (opb) opb.style.display = (cafEditPriceOpen && cafBuyMode === 'existing') ? 'block' : 'none';
+    }
+
+    async function cafSavePriceOnly() {
+      const nombre = document.getElementById('cafPurProd')?.value || '';
+      const cur = (cafeteriaData?.products || []).find(p => p.nombre === nombre);
+      if (!nombre) return;
+      const precioCompra = Math.max(0, Number(document.getElementById('cafCalcCost').value || cur?.precioCompra || 0));
+      const precioVenta = Math.max(0, Number(document.getElementById('cafPurFinalPrice').value || 0));
+      const res = await fetch('/api/finance/cafeteria/products', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        body: JSON.stringify({ nombre, categoria: cur?.categoria || 'Otros', precioCompra, precioVenta, proveedor: cur?.proveedor || '' })
+      });
+      if (res.ok) { await loadCafeteria(); alert(`Precio de ${nombre} actualizado a ${fmtCLP(precioVenta)}.`); }
+    }
+
+    function cafOnExistProdChange() {
+      const nom = document.getElementById('cafPurProd')?.value || '';
+      const p = (cafeteriaData?.products || []).find(x => x.nombre === nom);
+      const info = document.getElementById('cafExistInfoText');
+      if (!info) return;
+      if (p) {
+        const pctTxt = p.precioCompra > 0 ? ` (+${p.gananciaPct}% sobre costo)` : '';
+        info.innerHTML = `<strong>${escW(p.nombre)}</strong> · Categoría: <strong>${escW(p.categoria)}</strong> · Costo anterior: <strong>${fmtCLP(p.precioCompra)}</strong> · Precio venta actual: <strong>${fmtCLP(p.precioVenta)}</strong>${pctTxt}`;
+        if (cafEditPriceOpen) {
+          document.getElementById('cafCalcCost').value = String(p.precioCompra || 0);
+          document.getElementById('cafPurFinalPrice').value = String(p.precioVenta || 0);
+          cafRecalcPrice(true);
+        }
+      } else {
+        info.textContent = 'Selecciona un producto existente.';
+      }
+    }
+
+    function cafSetPct(pct) {
+      const el = document.getElementById('cafCalcPct');
+      if (el) { el.value = String(pct); cafRecalcPrice(false); }
+    }
+
+    function cafRecalcPrice(keepManualFinal = false) {
       const cost = Math.max(0, Number(document.getElementById('cafCalcCost')?.value || 0));
       const pct = Math.max(0, Number(document.getElementById('cafCalcPct')?.value || 0));
       const step = Math.max(10, Number(document.getElementById('cafCalcRound')?.value || 100));
@@ -4297,46 +4417,40 @@
       const realPct = cost > 0 ? ((gain / cost) * 100).toFixed(1) : '0';
       const rEl = document.getElementById('cafCalcResult');
       const dEl = document.getElementById('cafCalcDetail');
+      const fEl = document.getElementById('cafPurFinalPrice');
       if (rEl) rEl.textContent = fmtCLP(suggested);
       if (dEl) dEl.textContent = cost > 0 ? `Exacto ${fmtCLP(Math.round(exact))} → +${fmtCLP(gain)} (+${realPct}% real)` : 'Ingresa un costo mayor a 0';
+      if (fEl && !keepManualFinal && suggested > 0) fEl.value = String(suggested);
       return { cost, suggested };
     }
 
     function cafSyncPurUnitCost() {
-      const unid = Number(document.getElementById('cafPurUnid')?.value || 0);
-      const valorPack = Number(document.getElementById('cafPurValor')?.value || 0);
+      const packs = Math.max(1, Number(document.getElementById('cafPurPacks')?.value || 1));
+      const unid = Math.max(0, Number(document.getElementById('cafPurUnid')?.value || 0));
+      const valorPack = Math.max(0, Number(document.getElementById('cafPurValor')?.value || 0));
+      const totalUnid = packs * unid;
+      const totalCompra = packs * valorPack;
+      const unit = (unid > 0 && valorPack > 0) ? Math.round(valorPack / unid) : 0;
       const prev = document.getElementById('cafPurUnitPreview');
-      if (unid > 0 && valorPack > 0) {
-        const unit = Math.round(valorPack / unid);
-        if (prev) prev.textContent = `Costo unitario calculado: ${fmtCLP(unit)} por unidad (enviado a la calculadora arriba)`;
+      if (prev) prev.textContent = `Total unidades: ${totalUnid} u. · Total compra: ${fmtCLP(totalCompra)} · Costo unitario: ${fmtCLP(unit)}`;
+      if (unit > 0 && (cafBuyMode === 'new' || cafEditPriceOpen)) {
         const cEl = document.getElementById('cafCalcCost');
-        if (cEl) { cEl.value = String(unit); cafRecalcPrice(); }
-      } else if (prev) {
-        prev.textContent = '';
+        if (cEl) { cEl.value = String(unit); cafRecalcPrice(false); }
       }
     }
 
-    function cafApplyCalcToProduct() {
-      const { cost, suggested } = cafRecalcPrice();
-      const selNom = document.getElementById('cafPurProd')?.value || '';
-      const nomEl = document.getElementById('cafProdNom');
-      const comEl = document.getElementById('cafProdCompra');
-      const venEl = document.getElementById('cafProdVenta');
-      if (nomEl && !nomEl.value && selNom) nomEl.value = selNom;
-      if (comEl) comEl.value = String(Math.round(cost));
-      if (venEl) venEl.value = String(Math.round(suggested));
-      nomEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function cafEditProductPrice(nom, cost, cat, prov) {
+    function cafEditProductPrice(nom, cost) {
       switchCafTab('compras');
-      document.getElementById('cafProdNom').value = nom || '';
-      document.getElementById('cafProdCat').value = cat || '';
-      document.getElementById('cafProdProv').value = prov || '';
-      document.getElementById('cafProdCompra').value = String(Math.round(cost || 0));
-      document.getElementById('cafCalcCost').value = String(Math.round(cost || 0));
-      cafRecalcPrice();
-      document.getElementById('cafCalcCost').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cafSetBuyMode('existing');
+      const sel = document.getElementById('cafPurProd');
+      if (sel) sel.value = nom || '';
+      cafOnExistProdChange();
+      if (!cafEditPriceOpen) cafTogglePriceBox();
+      if (cost > 0) {
+        document.getElementById('cafCalcCost').value = String(Math.round(cost));
+        cafRecalcPrice(true);
+      }
+      document.getElementById('cafPriceCalcWrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function delCafProduct(id, nom) {
@@ -4400,10 +4514,19 @@
       }
 
       const opts = (cafeteriaData.products || []).map(p => `<option value="${escW(p.nombre)}">${escW(p.nombre)}</option>`).join('');
+      const prevPur = document.getElementById('cafPurProd').value;
       document.getElementById('cafSaleProd').innerHTML = opts;
       document.getElementById('cafPurProd').innerHTML = opts;
+      if (prevPur && (cafeteriaData.products || []).some(p => p.nombre === prevPur)) document.getElementById('cafPurProd').value = prevPur;
+
+      const catOpts = (cafeteriaData.categories || ['Bebidas','Aguas','Helados','Dulces','Galletas','Snacks','Otros'])
+        .map(c => `<option value="${escW(c)}">${escW(c)}</option>`).join('') + '<option value="__new__">+ Nueva categoría...</option>';
+      const catSel = document.getElementById('cafPurCatSel');
+      if (catSel) catSel.innerHTML = catOpts;
+
       cafFillSalePrice();
-      cafRecalcPrice();
+      cafOnExistProdChange();
+      cafRecalcPrice(true);
 
       document.getElementById('cafExtrasTable').innerHTML = (cafeteriaData.extras || []).length ? `
         <table class="w-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th>Finanzas</th><th></th></tr></thead><tbody>
@@ -4433,16 +4556,17 @@
         </tr>`).join('')}</tbody></table>`;
 
       document.getElementById('cafStockTable').innerHTML = `
-        <table class="w-table"><thead><tr><th>Producto</th><th>Costo Unit.</th><th>P. Venta</th><th>Ganancia</th><th>Comp.</th><th>Vend.</th><th>Stock Saldo</th><th>Ventas $</th><th></th></tr></thead><tbody>
+        <table class="w-table"><thead><tr><th>Producto</th><th>Categoría</th><th>Costo Unit.</th><th>P. Venta</th><th>Ganancia % (s/costo)</th><th>Comp.</th><th>Vend.</th><th>Stock Saldo</th><th>Ventas $</th><th></th></tr></thead><tbody>
         ${(cafeteriaData.inventory || []).map(it => `<tr>
-          <td><strong>${escW(it.nombre)}</strong>${it.proveedor ? `<div style="font-size:0.7rem; color:#64748B;">${escW(it.proveedor)}</div>` : ''}</td>
+          <td><strong>${escW(it.nombre)}</strong></td>
+          <td><span style="font-size:0.74rem; background:#F1F5F9; padding:2px 8px; border-radius:999px; font-weight:700;">${escW(it.categoria || 'Otros')}</span></td>
           <td>${fmtCLP(it.precioCompra)}</td><td><strong>${fmtCLP(it.precioVenta)}</strong></td>
-          <td style="color:#16A34A; font-weight:700;">${fmtCLP(it.gananciaUnit)} (${it.margenPct}%)</td>
+          <td style="color:#16A34A; font-weight:700; white-space:nowrap;">${it.precioCompra > 0 ? `+${fmtCLP(it.gananciaUnit)} (+${it.gananciaPct}%)` : fmtCLP(it.gananciaUnit)}</td>
           <td>${it.comprada}</td><td>${it.vendida}</td>
           <td><span style="padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; background:${it.saldo < 0 ? '#FEE2E2' : (it.saldo <= 5 ? '#FEF3C7' : '#DCFCE7')}; color:${it.saldo < 0 ? '#991B1B' : (it.saldo <= 5 ? '#92400E' : '#166534')};">${it.saldo === 0 ? '0 (Galletas)' : it.saldo}</span></td>
           <td style="font-weight:800;">${fmtCLP(it.ingresoProd)}</td>
           <td style="white-space:nowrap;">
-            <button type="button" class="w-icon-btn" onclick="cafEditProductPrice('${escW(it.nombre).replace(/'/g,"\\'")}', ${it.precioCompra || 0}, '${escW(it.categoria || '')}', '${escW(it.proveedor || '')}')" title="Calcular / cambiar precio"><i class="ri-calculator-line"></i></button>
+            <button type="button" class="w-icon-btn" onclick="cafEditProductPrice('${escW(it.nombre).replace(/'/g,"\\'")}', ${it.precioCompra || 0})" title="Modificar precio"><i class="ri-edit-line"></i></button>
             ${it.id && it.nombre !== 'GALLETAS' ? `<button type="button" class="w-icon-btn danger" onclick="delCafProduct('${it.id}','${escW(it.nombre).replace(/'/g,"\\'")}')" title="Quitar del stock"><i class="ri-delete-bin-line"></i></button>` : ''}
           </td>
         </tr>`).join('')}</tbody></table>`;
@@ -4477,11 +4601,26 @@
     });
     document.getElementById('cafPurForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const isNew = cafBuyMode === 'new';
+      const producto = isNew
+        ? (document.getElementById('cafPurNewName').value || '').trim().toUpperCase()
+        : document.getElementById('cafPurProd').value;
+      if (!producto) { alert('Debes ingresar el nombre del producto.'); return; }
+      const catSelVal = document.getElementById('cafPurCatSel')?.value || 'Otros';
+      const categoria = isNew
+        ? (catSelVal === '__new__' ? (document.getElementById('cafPurCatNew').value.trim() || 'Otros') : catSelVal)
+        : undefined;
+      const updatePrice = isNew || cafEditPriceOpen;
+      const precioVenta = updatePrice ? Number(document.getElementById('cafPurFinalPrice').value || 0) : undefined;
       const res = await fetch('/api/finance/cafeteria/purchases', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({
           fecha: document.getElementById('cafPurFecha').value,
-          producto: document.getElementById('cafPurProd').value,
+          producto,
+          isNewProduct: isNew,
+          updatePrice,
+          categoria,
+          precioVenta,
           cantidadPacks: Number(document.getElementById('cafPurPacks').value),
           cantidadPorPack: Number(document.getElementById('cafPurUnid').value),
           valorPack: Number(document.getElementById('cafPurValor').value),
@@ -4489,21 +4628,18 @@
           medioPago: document.getElementById('cafPurMedio').value
         })
       });
-      if (res.ok) { await loadCafeteria(); await loadFinance(); }
-    });
-    document.getElementById('cafProdForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const res = await fetch('/api/finance/cafeteria/products', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-        body: JSON.stringify({
-          nombre: document.getElementById('cafProdNom').value.trim(),
-          categoria: document.getElementById('cafProdCat').value.trim(),
-          precioCompra: Number(document.getElementById('cafProdCompra').value || 0),
-          precioVenta: Number(document.getElementById('cafProdVenta').value || 0),
-          proveedor: document.getElementById('cafProdProv').value.trim()
-        })
-      });
-      if (res.ok) { document.getElementById('cafProdForm').reset(); await loadCafeteria(); }
+      if (res.ok) {
+        document.getElementById('cafPurNewName').value = '';
+        document.getElementById('cafPurBoleta').value = '';
+        document.getElementById('cafPurValor').value = '';
+        cafSetBuyMode('existing');
+        await loadCafeteria();
+        await loadFinance();
+        alert('Compra registrada e inventario actualizado.');
+      } else {
+        const er = await res.json().catch(() => ({}));
+        alert(er.error || 'No se pudo guardar la compra.');
+      }
     });
     async function delCafExtra(id) { if (!confirm('¿Eliminar movimiento extra?')) return; await fetch('/api/finance/cafeteria/extras/' + id, { method: 'DELETE', credentials: 'include' }); await loadCafeteria(); await loadFinance(); }
     async function delCafSale(id) { if (!confirm('¿Eliminar venta?')) return; await fetch('/api/finance/cafeteria/sales/' + id, { method: 'DELETE', credentials: 'include' }); await loadCafeteria(); await loadFinance(); }
