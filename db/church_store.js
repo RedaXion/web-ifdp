@@ -80,7 +80,14 @@ function mapUser(u) {
     permisoSeguridadLider: Boolean(u.permiso_seguridad_lider || u.permisoSeguridadLider),
     permisoCafeteriaLider: Boolean(u.permiso_cafeteria_lider || u.permisoCafeteriaLider),
     contactoEmergenciaNombre: u.contacto_emergencia_nombre || u.contactoEmergenciaNombre || '',
-    contactoEmergenciaTelefono: u.contacto_emergencia_telefono || u.contactoEmergenciaTelefono || ''
+    contactoEmergenciaTelefono: u.contacto_emergencia_telefono || u.contactoEmergenciaTelefono || '',
+    bautizado: Boolean(u.bautizado),
+    fechaBautismo: u.fecha_bautismo ? String(u.fecha_bautismo).slice(0, 10) : (u.fechaBautismo ? String(u.fechaBautismo).slice(0, 10) : ''),
+    vieneOtraIglesia: Boolean(u.viene_otra_iglesia || u.vieneOtraIglesia),
+    iglesiaProcedencia: u.iglesia_procedencia || u.iglesiaProcedencia || '',
+    estadoActivo: (u.estado_activo !== undefined && u.estado_activo !== null)
+      ? Boolean(u.estado_activo)
+      : (u.estadoActivo !== undefined && u.estadoActivo !== null ? Boolean(u.estadoActivo) : true)
   };
 }
 
@@ -678,13 +685,18 @@ async function createHermano(data) {
     permiso_cafeteria_lider: Boolean(data.permisoCafeteriaLider),
     contacto_emergencia_nombre: (data.contactoEmergenciaNombre || '').trim(),
     contacto_emergencia_telefono: (data.contactoEmergenciaTelefono || '').trim(),
+    bautizado: Boolean(data.bautizado),
+    fecha_bautismo: (data.bautizado && data.fechaBautismo) ? String(data.fechaBautismo).slice(0, 10) : null,
+    viene_otra_iglesia: Boolean(data.vieneOtraIglesia),
+    iglesia_procedencia: (data.iglesiaProcedencia || '').trim(),
+    estado_activo: data.estadoActivo === undefined ? true : Boolean(data.estadoActivo),
     foto_url: data.fotoUrl || null
   };
   if (hasPostgres) {
     await pool.query(
-      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
-      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.permiso_seguridad_lider, row.permiso_cafeteria_lider, row.contacto_emergencia_nombre, row.contacto_emergencia_telefono, row.foto_url]
+      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, bautizado, fecha_bautismo, viene_otra_iglesia, iglesia_procedencia, estado_activo, foto_url)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.permiso_seguridad_lider, row.permiso_cafeteria_lider, row.contacto_emergencia_nombre, row.contacto_emergencia_telefono, row.bautizado, row.fecha_bautismo, row.viene_otra_iglesia, row.iglesia_procedencia, row.estado_activo, row.foto_url]
     );
   } else {
     const db = loadLocal();
@@ -762,21 +774,30 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     const permiso_evangelismo_lider = data.permisoEvangelismoLider !== undefined ? Boolean(data.permisoEvangelismoLider) : Boolean(c.permiso_evangelismo_lider);
     const permiso_seguridad_lider = data.permisoSeguridadLider !== undefined ? Boolean(data.permisoSeguridadLider) : Boolean(c.permiso_seguridad_lider);
     const permiso_cafeteria_lider = data.permisoCafeteriaLider !== undefined ? Boolean(data.permisoCafeteriaLider) : Boolean(c.permiso_cafeteria_lider);
+    const bautizado = data.bautizado !== undefined ? Boolean(data.bautizado) : Boolean(c.bautizado);
+    const fecha_bautismo = !bautizado
+      ? null
+      : (data.fechaBautismo !== undefined ? (data.fechaBautismo ? String(data.fechaBautismo).slice(0, 10) : null) : (c.fecha_bautismo ? String(c.fecha_bautismo).slice(0, 10) : null));
+    const viene_otra_iglesia = data.vieneOtraIglesia !== undefined ? Boolean(data.vieneOtraIglesia) : Boolean(c.viene_otra_iglesia);
+    const iglesia_procedencia = !viene_otra_iglesia
+      ? ''
+      : (data.iglesiaProcedencia !== undefined ? String(data.iglesiaProcedencia || '').trim() : (c.iglesia_procedencia || ''));
+    const estado_activo = data.estadoActivo !== undefined ? Boolean(data.estadoActivo) : (c.estado_activo !== false);
 
     if (data.password && data.password.trim()) {
       const hash = bcrypt.hashSync(data.password, 10);
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, permiso_cafeteria_lider=$19, contacto_emergencia_nombre=$20, contacto_emergencia_telefono=$21, foto_url=$22 WHERE id=$23`,
-        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, permiso_cafeteria_lider=$19, contacto_emergencia_nombre=$20, contacto_emergencia_telefono=$21, bautizado=$22, fecha_bautismo=$23, viene_otra_iglesia=$24, iglesia_procedencia=$25, estado_activo=$26, foto_url=$27 WHERE id=$28`,
+        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, bautizado, fecha_bautismo, viene_otra_iglesia, iglesia_procedencia, estado_activo, foto_url, id]
       );
     } else {
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, permiso_cafeteria_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20, foto_url=$21 WHERE id=$22`,
-        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, permiso_cafeteria_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20, bautizado=$21, fecha_bautismo=$22, viene_otra_iglesia=$23, iglesia_procedencia=$24, estado_activo=$25, foto_url=$26 WHERE id=$27`,
+        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, bautizado, fecha_bautismo, viene_otra_iglesia, iglesia_procedencia, estado_activo, foto_url, id]
       );
     }
     if (Array.isArray(data.ministryIds)) await syncUserMinistries(id, data.ministryIds);
-    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url });
+    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, bautizado, fecha_bautismo, viene_otra_iglesia, iglesia_procedencia, estado_activo, foto_url });
   }
 
   const db = loadLocal();
@@ -804,6 +825,13 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     if (data.permisoEvangelismoLider !== undefined) u.permiso_evangelismo_lider = Boolean(data.permisoEvangelismoLider);
     if (data.permisoSeguridadLider !== undefined) u.permiso_seguridad_lider = Boolean(data.permisoSeguridadLider);
     if (data.permisoCafeteriaLider !== undefined) u.permiso_cafeteria_lider = Boolean(data.permisoCafeteriaLider);
+    if (data.bautizado !== undefined) u.bautizado = Boolean(data.bautizado);
+    if (!u.bautizado) u.fecha_bautismo = null;
+    else if (data.fechaBautismo !== undefined) u.fecha_bautismo = data.fechaBautismo ? String(data.fechaBautismo).slice(0, 10) : null;
+    if (data.vieneOtraIglesia !== undefined) u.viene_otra_iglesia = Boolean(data.vieneOtraIglesia);
+    if (!u.viene_otra_iglesia) u.iglesia_procedencia = '';
+    else if (data.iglesiaProcedencia !== undefined) u.iglesia_procedencia = String(data.iglesiaProcedencia || '').trim();
+    if (data.estadoActivo !== undefined) u.estado_activo = Boolean(data.estadoActivo);
     if (data.password && data.password.trim()) u.password_hash = bcrypt.hashSync(data.password, 10);
   }
   saveLocal(db);

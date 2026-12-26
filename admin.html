@@ -940,14 +940,30 @@
         </div>
         <div class="fin-kpis" id="hermandadStatsBar" style="margin-bottom:18px;"></div>
         <div class="admin-card">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-            <input type="text" id="hermSearch" placeholder="Buscar por nombre, RUT, usuario o ministerio..." oninput="renderHermandad()" style="flex:1; min-width:220px; padding:10px 14px; border-radius:10px; border:1.5px solid var(--border-light);">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+            <input type="text" id="hermSearch" placeholder="Buscar por nombre, RUT, usuario, ministerio o iglesia..." oninput="renderHermandad()" style="flex:1; min-width:220px; padding:10px 14px; border-radius:10px; border:1.5px solid var(--border-light);">
+            <select id="hermFilterEstado" onchange="renderHermandad()" style="padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
+              <option value="">Estado: Todos</option>
+              <option value="activo">Solo Activos</option>
+              <option value="inactivo">Solo Inactivos</option>
+            </select>
+            <select id="hermFilterBautismo" onchange="renderHermandad()" style="padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
+              <option value="">Bautismo: Todos</option>
+              <option value="si">Bautizados</option>
+              <option value="no">No bautizados</option>
+            </select>
+            <select id="hermFilterOrigen" onchange="renderHermandad()" style="padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
+              <option value="">Origen: Todos</option>
+              <option value="nuevo">Hermanos nuevos</option>
+              <option value="otra_iglesia">De otra iglesia</option>
+            </select>
             <select id="hermFilterSexo" onchange="renderHermandad()" style="padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-light);">
-              <option value="">Todos</option>
+              <option value="">Sexo: Todos</option>
               <option value="F">Hermanas (F)</option>
               <option value="M">Hermanos (M)</option>
             </select>
           </div>
+          <div id="hermFilteredCount" style="font-size:0.8rem; color:#64748B; font-weight:700; margin-bottom:10px;"></div>
           <div id="hermandadGrid" class="herm-grid"></div>
         </div>
       </section>
@@ -1543,8 +1559,27 @@
             </div>
           </div>
 
+          <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:0.78rem; font-weight:800; color:#1E40AF; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px;"><i class="ri-shield-check-line"></i> Estado, Bautismo y Procedencia</div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:0.84rem; margin-bottom:8px;">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#166534;"><input type="checkbox" id="hmEstadoActivo" checked style="width:auto;"> Activo en la iglesia</label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#1D4ED8;"><input type="checkbox" id="hmBautizado" onchange="toggleHmBautismoDate()" style="width:auto;"> Bautizado/a</label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#0369A1;"><input type="checkbox" id="hmEsNuevo" style="width:auto;"> Hermano Nuevo</label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#6D28D9;"><input type="checkbox" id="hmVieneOtra" onchange="toggleHmOtraIglesia()" style="width:auto;"> Viene de otra iglesia</label>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div id="hmFechaBautWrap" style="display:none;">
+                <label style="font-size:0.76rem; color:#1E3A8A; font-weight:700;">Fecha de bautismo</label>
+                <input type="date" id="hmFechaBautismo" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #93C5FD;">
+              </div>
+              <div id="hmIglesiaProcWrap" style="display:none;">
+                <label style="font-size:0.76rem; color:#5B21B6; font-weight:700;">¿De qué iglesia? (opcional)</label>
+                <input type="text" id="hmIglesiaProc" placeholder="Ej: Iglesia..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #C4B5FD;">
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex; flex-wrap:wrap; gap:10px; background:#F8FAFC; padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.82rem;">
-            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmEsNuevo"> Hermano Nuevo</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermFinanzas"> Permiso Finanzas</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermDanza"> Líder Danza Ruahj</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermAdor"> Líder Adoración</label>
@@ -4690,59 +4725,135 @@
       renderHermandad();
     }
 
+    function formatClDate(iso) {
+      if (!iso) return '';
+      const p = String(iso).slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function toggleHmBautismoDate() {
+      const checked = document.getElementById('hmBautizado')?.checked;
+      const wrap = document.getElementById('hmFechaBautWrap');
+      if (wrap) wrap.style.display = checked ? 'block' : 'none';
+    }
+
+    function toggleHmOtraIglesia() {
+      const checked = document.getElementById('hmVieneOtra')?.checked;
+      const wrap = document.getElementById('hmIglesiaProcWrap');
+      if (wrap) wrap.style.display = checked ? 'block' : 'none';
+    }
+
+    async function toggleHermanoActivo(id, nextActivo) {
+      const label = nextActivo ? 'reactivar' : 'inactivar';
+      if (!confirm(`¿Seguro que deseas ${label} a este hermano?`)) return;
+      const res = await fetch(`/api/admin/hermandad/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ estadoActivo: nextActivo })
+      });
+      if (res.ok) { await loadHermandad(); }
+      else { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo actualizar el estado.'); }
+    }
+
     function renderHermandad() {
       const grid = document.getElementById('hermandadGrid');
       if (!grid) return;
       const q = (document.getElementById('hermSearch')?.value || '').toLowerCase().trim();
       const sx = document.getElementById('hermFilterSexo')?.value || '';
+      const fEstado = document.getElementById('hermFilterEstado')?.value || '';
+      const fBaut = document.getElementById('hermFilterBautismo')?.value || '';
+      const fOrigen = document.getElementById('hermFilterOrigen')?.value || '';
       const statsEl = document.getElementById('hermandadStatsBar');
       if (statsEl) {
         const total = hermandadList.length;
+        const activos = hermandadList.filter(x => x.estadoActivo !== false).length;
+        const inactivos = total - activos;
+        const bautizados = hermandadList.filter(x => x.bautizado).length;
+        const noBaut = total - bautizados;
+        const deOtra = hermandadList.filter(x => x.vieneOtraIglesia).length;
         const mujeres = hermandadList.filter(x => x.sexo === 'F').length;
         const hombres = hermandadList.filter(x => x.sexo !== 'F').length;
         const nuevos = hermandadList.filter(x => x.esNuevo).length;
         const ninos = hermandadList.filter(x => Number(x.edad) >= 4 && Number(x.edad) <= 11).length;
         const enDisc = hermandadList.filter(x => x.role === 'student' && x.nivel && String(x.nivel).trim() !== '').length;
-        const conEmerg = hermandadList.filter(x => (x.contactoEmergenciaNombre || '').trim() || (x.contactoEmergenciaTelefono || '').trim()).length;
         statsEl.innerHTML = `
           <div class="fin-kpi"><div class="lbl">Total Hermandad</div><div class="val" style="color:#0F172A;">${total}</div></div>
-          <div class="fin-kpi"><div class="lbl">Hombres / Mujeres</div><div class="val" style="color:#1D4ED8; font-size:1.15rem;">${hombres} H · ${mujeres} M</div></div>
+          <div class="fin-kpi"><div class="lbl">Activos / Inactivos</div><div class="val" style="color:#16A34A; font-size:1.12rem;">${activos} Act · <span style="color:${inactivos ? '#DC2626' : '#64748B'};">${inactivos} Inac</span></div></div>
+          <div class="fin-kpi"><div class="lbl">Bautizados / No</div><div class="val" style="color:#1D4ED8; font-size:1.12rem;">${bautizados} Sí · <span style="color:#64748B;">${noBaut} No</span></div></div>
+          <div class="fin-kpi"><div class="lbl">De Otra Iglesia</div><div class="val" style="color:#7C3AED;">${deOtra}</div></div>
           <div class="fin-kpi"><div class="lbl">Hermanos Nuevos</div><div class="val" style="color:#0284C7;">${nuevos}</div></div>
+          <div class="fin-kpi"><div class="lbl">Hombres / Mujeres</div><div class="val" style="color:#334155; font-size:1.12rem;">${hombres} H · ${mujeres} M</div></div>
           <div class="fin-kpi"><div class="lbl">Niños (4–11 años)</div><div class="val" style="color:#D97706;">${ninos}</div></div>
-          <div class="fin-kpi"><div class="lbl">En Discipulado</div><div class="val" style="color:#7C3AED;">${enDisc}</div></div>
-          <div class="fin-kpi"><div class="lbl">Con Emergencia</div><div class="val" style="color:#16A34A;">${conEmerg}</div></div>
+          <div class="fin-kpi"><div class="lbl">En Discipulado</div><div class="val" style="color:#0EA5E9;">${enDisc}</div></div>
         `;
       }
       const filtered = hermandadList.filter(m => {
+        const isActivo = m.estadoActivo !== false;
         if (sx && m.sexo !== sx) return false;
+        if (fEstado === 'activo' && !isActivo) return false;
+        if (fEstado === 'inactivo' && isActivo) return false;
+        if (fBaut === 'si' && !m.bautizado) return false;
+        if (fBaut === 'no' && m.bautizado) return false;
+        if (fOrigen === 'nuevo' && !m.esNuevo) return false;
+        if (fOrigen === 'otra_iglesia' && !m.vieneOtraIglesia) return false;
         if (!q) return true;
         const mins = (m.ministerios || []).map(x => x.nombre).join(' ').toLowerCase();
-        return (m.nombre || '').toLowerCase().includes(q) || (m.rut || '').toLowerCase().includes(q) || (m.username || '').toLowerCase().includes(q) || mins.includes(q);
+        return (m.nombre || '').toLowerCase().includes(q)
+          || (m.rut || '').toLowerCase().includes(q)
+          || (m.username || '').toLowerCase().includes(q)
+          || (m.iglesiaProcedencia || '').toLowerCase().includes(q)
+          || mins.includes(q);
       });
-      grid.innerHTML = filtered.map(m => {
+      const countEl = document.getElementById('hermFilteredCount');
+      if (countEl) {
+        countEl.textContent = `Mostrando ${filtered.length} de ${hermandadList.length} hermanos`;
+      }
+      grid.innerHTML = filtered.map((m, idx) => {
+        const isActivo = m.estadoActivo !== false;
         const av = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
         const minBadges = (m.ministerios || []).map(mm => `<span class="min-badge" style="background:${escW(mm.color || '#0F172A')};">${escW(mm.nombre)}${mm.esLider ? ' ★' : ''}</span>`).join('');
+        const statusBadges = [
+          isActivo
+            ? '<span class="perm-badge" style="background:#DCFCE7; color:#166534;">● ACTIVO</span>'
+            : '<span class="perm-badge" style="background:#FEE2E2; color:#991B1B;">● INACTIVO</span>',
+          m.bautizado
+            ? `<span class="perm-badge" style="background:#DBEAFE; color:#1E40AF;"><i class="ri-drop-fill"></i> Bautizado${m.fechaBautismo ? ' · ' + escW(formatClDate(m.fechaBautismo)) : ''}</span>`
+            : '<span class="perm-badge" style="background:#F1F5F9; color:#475569;">No bautizado</span>',
+          m.esNuevo ? '<span class="perm-badge" style="background:#E0F2FE; color:#0369A1;">Hermano Nuevo</span>' : '',
+          m.vieneOtraIglesia
+            ? `<span class="perm-badge" style="background:#EDE9FE; color:#5B21B6;">Otra iglesia${m.iglesiaProcedencia ? ': ' + escW(m.iglesiaProcedencia) : ''}</span>`
+            : ''
+        ].filter(Boolean).join(' ');
         const perms = [
           m.permisoFinanzas ? '<span class="perm-badge" style="background:#DCFCE7; color:#166534;">Finanzas</span>' : '',
           m.permisoDanzaLider ? '<span class="perm-badge" style="background:#FCE7F3; color:#BE185D;">Líder Danza</span>' : '',
           m.permisoAdoracionLider ? '<span class="perm-badge" style="background:#FEF3C7; color:#B45309;">Líder Adoración</span>' : '',
-          m.esNuevo ? '<span class="perm-badge" style="background:#E0F2FE; color:#0369A1;">Nuevo</span>' : ''
+          m.permisoCafeteriaLider ? '<span class="perm-badge" style="background:#FFEDD5; color:#9A3412;">Líder Cafetería</span>' : ''
         ].filter(Boolean).join(' ');
         const isMinor = m.edad !== null && m.edad !== undefined && Number(m.edad) < 18 && Number(m.edad) > 0;
         const famHtml = (m.familiares && m.familiares.length)
           ? `<div style="display:flex; flex-wrap:wrap; gap:4px;">${m.familiares.map(f => `<span class="perm-badge" style="background:#DCFCE7; color:#166534;">${escW(f.relacion)} ${escW(f.relatedNombre)}</span>`).join('')}</div>`
           : '';
+        const cardStyle = [
+          !isActivo ? 'opacity:0.76; background:#F8FAFC;' : '',
+          isMinor ? 'border-left:4px solid #DC2626;' : (!isActivo ? 'border-left:4px solid #94A3B8;' : '')
+        ].filter(Boolean).join(' ');
         return `
-          <div class="herm-card" ${isMinor ? 'style="border-left:4px solid #DC2626;"' : ''}>
+          <div class="herm-card" ${cardStyle ? `style="${cardStyle}"` : ''}>
             <div style="display:flex; align-items:center; gap:12px;">
-              <img src="${escW(av)}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid ${isMinor ? '#DC2626' : 'var(--border-light)'}; background:#F8FAFC;">
+              <img src="${escW(av)}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid ${isMinor ? '#DC2626' : (isActivo ? 'var(--border-light)' : '#94A3B8')}; background:#F8FAFC;">
               <div style="flex:1; min-width:0;">
-                <div style="font-weight:800; color:#0F172A; font-size:0.95rem;">${escW(m.nombre)}</div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="display:inline-block; background:#0F172A; color:#FCD34D; font-size:0.68rem; font-weight:800; padding:1px 7px; border-radius:999px;">#${idx + 1}</span>
+                  <div style="font-weight:800; color:#0F172A; font-size:0.95rem;">${escW(m.nombre)}</div>
+                </div>
                 ${isMinor ? '<span style="display:inline-block; background:#DC2626; color:#FFFFFF; font-size:0.66rem; font-weight:800; padding:2px 7px; border-radius:999px; letter-spacing:0.03em; margin:2px 0;">⚠️ MENOR DE 18 AÑOS</span>' : ''}
                 <div style="font-size:0.76rem; color:#64748B;">@${escW(m.username)} · ${m.sexo === 'F' ? 'Mujer' : 'Hombre'}${m.edad ? ` · ${m.edad} años` : ''}</div>
                 <div style="font-size:0.74rem; color:#475569;">${escW(m.rut || 'Sin RUT')} ${m.telefono ? '· ' + escW(m.telefono) : ''}</div>
               </div>
             </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">${statusBadges}</div>
             <div style="font-size:0.76rem; color:#475569;">${escW(m.direccion || 'Sin dirección')}</div>
             ${famHtml}
             ${(m.contactoEmergenciaNombre || m.contactoEmergenciaTelefono) ? `<div style="font-size:0.72rem; color:#9A3412; background:#FFF7ED; padding:4px 8px; border-radius:6px;"><strong>Emergencia:</strong> ${escW(m.contactoEmergenciaNombre)} ${escW(m.contactoEmergenciaTelefono)}</div>` : ''}
@@ -4751,9 +4862,14 @@
               ${minBadges || '<span style="font-size:0.74rem; color:#94A3B8;">Sin ministerio asignado</span>'}
             </div>
             ${perms ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">${perms}</div>` : ''}
-            <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px dashed var(--border-light); padding-top:8px;">
-              <button class="w-icon-btn" onclick="openHermanoModal('${m.id}')"><i class="ri-edit-line"></i> Editar</button>
-              <button class="w-icon-btn danger" onclick="deleteHermano('${m.id}')"><i class="ri-delete-bin-line"></i></button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-top:1px dashed var(--border-light); padding-top:8px;">
+              <button class="w-icon-btn" onclick="toggleHermanoActivo('${m.id}', ${isActivo ? 'false' : 'true'})" style="color:${isActivo ? '#B45309' : '#166534'}; font-weight:700;">
+                <i class="${isActivo ? 'ri-user-unfollow-line' : 'ri-user-follow-line'}"></i> ${isActivo ? 'Inactivar' : 'Reactivar'}
+              </button>
+              <div style="display:flex; gap:6px;">
+                <button class="w-icon-btn" onclick="openHermanoModal('${m.id}')"><i class="ri-edit-line"></i> Editar</button>
+                <button class="w-icon-btn danger" onclick="deleteHermano('${m.id}')"><i class="ri-delete-bin-line"></i></button>
+              </div>
             </div>
           </div>
         `;
@@ -4846,6 +4962,13 @@
         document.getElementById('hmEmail').value = m.email || '';
         document.getElementById('hmNivel').value = m.nivel || '';
         document.getElementById('hmEsNuevo').checked = Boolean(m.esNuevo);
+        document.getElementById('hmEstadoActivo').checked = m.estadoActivo !== false;
+        document.getElementById('hmBautizado').checked = Boolean(m.bautizado);
+        document.getElementById('hmFechaBautismo').value = m.fechaBautismo || '';
+        document.getElementById('hmVieneOtra').checked = Boolean(m.vieneOtraIglesia);
+        document.getElementById('hmIglesiaProc').value = m.iglesiaProcedencia || '';
+        toggleHmBautismoDate();
+        toggleHmOtraIglesia();
         document.getElementById('hmPermFinanzas').checked = Boolean(m.permisoFinanzas);
         document.getElementById('hmPermDanza').checked = Boolean(m.permisoDanzaLider);
         document.getElementById('hmPermAdor').checked = Boolean(m.permisoAdoracionLider);
@@ -4859,6 +4982,13 @@
       } else {
         document.getElementById('hermModalTitle').textContent = 'Registrar Nuevo Hermano';
         document.getElementById('hmId').value = '';
+        document.getElementById('hmEstadoActivo').checked = true;
+        document.getElementById('hmBautizado').checked = false;
+        document.getElementById('hmFechaBautismo').value = '';
+        document.getElementById('hmVieneOtra').checked = false;
+        document.getElementById('hmIglesiaProc').value = '';
+        toggleHmBautismoDate();
+        toggleHmOtraIglesia();
         hmCurrentFotoUrl = null;
         document.getElementById('hmFotoPreview').src = '/images/logos-2027/avatar-lego-hombre.svg';
         document.getElementById('hmFamilySection').style.display = 'none';
@@ -4931,6 +5061,11 @@
         nivel: document.getElementById('hmNivel').value,
         password: document.getElementById('hmPassword').value,
         esNuevo: document.getElementById('hmEsNuevo').checked,
+        estadoActivo: document.getElementById('hmEstadoActivo').checked,
+        bautizado: document.getElementById('hmBautizado').checked,
+        fechaBautismo: document.getElementById('hmBautizado').checked ? (document.getElementById('hmFechaBautismo').value || null) : null,
+        vieneOtraIglesia: document.getElementById('hmVieneOtra').checked,
+        iglesiaProcedencia: document.getElementById('hmVieneOtra').checked ? document.getElementById('hmIglesiaProc').value.trim() : '',
         permisoFinanzas: document.getElementById('hmPermFinanzas').checked,
         permisoDanzaLider: document.getElementById('hmPermDanza').checked,
         permisoAdoracionLider: document.getElementById('hmPermAdor').checked,
