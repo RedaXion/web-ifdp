@@ -964,6 +964,140 @@ async function logRehearsal(userId, fechaInput, nota, rawSlug = 'adoracion') {
 }
 
 // ==========================================================================
+// FECHAS PROGRAMADAS DE ENSAYO (Recordatorios automáticos 24h y 2h antes)
+// ==========================================================================
+function mapRehearsalSchedule(r) {
+  return {
+    id: r.id,
+    ministrySlug: r.ministry_slug || 'adoracion',
+    fecha: normDate(r.fecha),
+    hora: String(r.hora || '19:00').slice(0, 5),
+    titulo: r.titulo || 'Ensayo general',
+    lugar: r.lugar || 'Templo IFDP · Las Heras 460',
+    notas: r.notas || '',
+    recordatorio24hEnviado: Boolean(r.recordatorio_24h_enviado),
+    recordatorio2hEnviado: Boolean(r.recordatorio_2h_enviado),
+    createdBy: r.created_by || null,
+    createdAt: r.created_at
+  };
+}
+
+function getSantiagoNowParts() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Santiago',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(new Date());
+  const get = t => (parts.find(p => p.type === t) || {}).value;
+  const hh = Number(get('hour')) === 24 ? 0 : Number(get('hour'));
+  return {
+    dateStr: `${get('year')}-${get('month')}-${get('day')}`,
+    minutesOfDay: hh * 60 + Number(get('minute'))
+  };
+}
+
+function minutesUntilSantiagoDateTime(fechaIso, horaStr) {
+  const nowP = getSantiagoNowParts();
+  const [ny, nm, nd] = nowP.dateStr.split('-').map(Number);
+  const [ty, tm, td] = String(fechaIso || '').slice(0, 10).split('-').map(Number);
+  const [th, tmin] = String(horaStr || '19:00').split(':').map(x => parseInt(x, 10) || 0);
+  if (!ty || !tm || !td) return -999999;
+  const nowUtc = Date.UTC(ny, nm - 1, nd, 0, nowP.minutesOfDay);
+  const tgtUtc = Date.UTC(ty, tm - 1, td, th, tmin);
+  return Math.round((tgtUtc - nowUtc) / 60000);
+}
+
+async function listRehearsalSchedules({ ministrySlug, includePast = false } = {}) {
+  let rows = [];
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM rehearsal_schedules ORDER BY fecha ASC, hora ASC');
+    rows = r.rows;
+  } else {
+    const db = loadLocal();
+    rows = (db.rehearsal_schedules || []).slice().sort((a, b) => (normDate(a.fecha) + ' ' + a.hora).localeCompare(normDate(b.fecha) + ' ' + b.hora));
+  }
+  let mapped = rows.map(mapRehearsalSchedule);
+  if (ministrySlug && ALLOWED_REHEARSAL_SLUGS.includes(normRehearsalSlug(ministrySlug))) {
+    const slug = normRehearsalSlug(ministrySlug);
+    mapped = mapped.filter(x => x.ministrySlug === slug);
+  }
+  if (!includePast) {
+    mapped = mapped.filter(x => minutesUntilSantiagoDateTime(x.fecha, x.hora) >= -180);
+  }
+  return mapped;
+}
+
+async function createRehearsalSchedule(data, createdBy = null) {
+  const rawSlug = normRehearsalSlug(data.ministrySlug || data.ministry || 'adoracion');
+  const ministrySlug = ALLOWED_REHEARSAL_SLUGS.includes(rawSlug) ? rawSlug : 'adoracion';
+  const fecha = normDate(data.fecha);
+  const horaMatch = String(data.hora || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) throw new Error('Fecha inválida (usa formato AAAA-MM-DD).');
+  if (!horaMatch) throw new Error('Hora inválida (usa formato HH:MM).');
+  const hh = Math.max(0, Math.min(23, parseInt(horaMatch[1], 10)));
+  const mm = Math.max(0, Math.min(59, parseInt(horaMatch[2], 10)));
+  const hora = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  const id = 'rs_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  const row = {
+    id,
+    ministry_slug: ministrySlug,
+    fecha,
+    hora,
+    titulo: String(data.titulo || 'Ensayo general').trim().slice(0, 180) || 'Ensayo general',
+    lugar: String(data.lugar || 'Templo IFDP · Las Heras 460').trim().slice(0, 180) || 'Templo IFDP · Las Heras 460',
+    notas: String(data.notas || '').trim().slice(0, 600),
+    recordatorio_24h_enviado: false,
+    recordatorio_2h_enviado: false,
+    created_by: createdBy,
+    created_at: new Date().toISOString()
+  };
+  if (hasPostgres) {
+    await pool.query(
+      `INSERT INTO rehearsal_schedules (id, ministry_slug, fecha, hora, titulo, lugar, notas, recordatorio_24h_enviado, recordatorio_2h_enviado, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,FALSE,FALSE,$8)`,
+      [row.id, row.ministry_slug, row.fecha, row.hora, row.titulo, row.lugar, row.notas, row.created_by]
+    );
+  } else {
+    const db = loadLocal();
+    if (!db.rehearsal_schedules) db.rehearsal_schedules = [];
+    db.rehearsal_schedules.push(row);
+    saveLocal(db);
+  }
+  return mapRehearsalSchedule(row);
+}
+
+async function getRehearsalScheduleById(id) {
+  if (hasPostgres) {
+    const r = await pool.query('SELECT * FROM rehearsal_schedules WHERE id = $1', [id]);
+    return r.rows.length ? mapRehearsalSchedule(r.rows[0]) : null;
+  }
+  const db = loadLocal();
+  const found = (db.rehearsal_schedules || []).find(x => x.id === id);
+  return found ? mapRehearsalSchedule(found) : null;
+}
+
+async function markRehearsalReminderSent(id, field) {
+  const col = field === '2h' ? 'recordatorio_2h_enviado' : 'recordatorio_24h_enviado';
+  if (hasPostgres) {
+    await pool.query(`UPDATE rehearsal_schedules SET ${col} = TRUE WHERE id = $1`, [id]);
+  } else {
+    const db = loadLocal();
+    const rec = (db.rehearsal_schedules || []).find(x => x.id === id);
+    if (rec) { rec[col] = true; saveLocal(db); }
+  }
+}
+
+async function deleteRehearsalSchedule(id) {
+  if (hasPostgres) {
+    await pool.query('DELETE FROM rehearsal_schedules WHERE id = $1', [id]);
+  } else {
+    const db = loadLocal();
+    db.rehearsal_schedules = (db.rehearsal_schedules || []).filter(x => x.id !== id);
+    saveLocal(db);
+  }
+}
+
+// ==========================================================================
 // FINANZAS (Estricto Admin + permiso_finanzas)
 // ==========================================================================
 async function getFinanceOverview() {
@@ -2167,6 +2301,8 @@ async function sendBroadcastPush({ titulo, mensaje, url = '/', dedupKey = null, 
       else if (targetScope === 'user_chris' && (u.username === 'Christopher Rodval' || (u.email || '').toLowerCase() === 'chris.rodval@gmail.com')) allowedUserIds.add(u.id);
       else if (targetScope === 'danza_lider' && (u.permiso_danza_lider || nom.includes('danitza') || nom.includes('cynthia') || nom.includes('cinthia'))) allowedUserIds.add(u.id);
       else if (targetScope === 'adoracion' && (isAdmin || u.permiso_adoracion_lider || u.role === 'adoracion' || inSlug(u.id, ['adoracion']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'danza_ruaj' && (isAdmin || u.permiso_danza_lider || inSlug(u.id, ['danza-ruaj']))) allowedUserIds.add(u.id);
+      else if (targetScope === 'coros_ifdp' && (isAdmin || u.permiso_danza_lider || inSlug(u.id, ['coros-ifdp']))) allowedUserIds.add(u.id);
       else if (targetScope === 'adoracion_danza' && (isAdmin || u.permiso_adoracion_lider || u.permiso_danza_lider || u.role === 'adoracion' || u.role === 'danza' || inSlug(u.id, ['adoracion','danza-ruaj','coros-ifdp']))) allowedUserIds.add(u.id);
       else if (targetScope === 'cuna_lider' && (isAdmin || u.permiso_cuna_lider || inSlug(u.id, ['cuna-profetica']))) allowedUserIds.add(u.id);
       else if (targetScope === 'evangelismo_lider' && (isAdmin || u.permiso_evangelismo_lider || inSlug(u.id, ['evangelismo']))) allowedUserIds.add(u.id);
@@ -2297,6 +2433,42 @@ function startNotificationScheduler(listServicesFn, generateReportFn) {
             dedupKey: dedup
           });
         }
+      }
+      // Recordatorios automáticos de ensayos programados (1 día antes y 2 horas antes)
+      try {
+        const schedules = await listRehearsalSchedules({ includePast: false });
+        const metaBySlug = {
+          'adoracion': { label: 'Adoración', scope: 'adoracion', url: '/adoracion' },
+          'danza-ruaj': { label: 'Danza Ruahj', scope: 'danza_ruaj', url: '/danza' },
+          'coros-ifdp': { label: 'Corros IFDP', scope: 'coros_ifdp', url: '/danza' }
+        };
+        for (const rs of schedules) {
+          const diffMin = minutesUntilSantiagoDateTime(rs.fecha, rs.hora);
+          const m = metaBySlug[rs.ministrySlug] || metaBySlug.adoracion;
+          const [ry, rm, rd] = rs.fecha.split('-');
+          const fechaCl = `${rd}/${rm}/${ry}`;
+          if (!rs.recordatorio24hEnviado && diffMin <= 24 * 60 && diffMin > 22 * 60) {
+            await markRehearsalReminderSent(rs.id, '24h');
+            await sendBroadcastPush({
+              titulo: `🎵 Mañana hay ensayo · ${m.label}`,
+              mensaje: `Recuerda que mañana ${fechaCl} a las ${rs.hora} hrs tenemos ensayo: ${rs.titulo} (${rs.lugar}). ¡Te esperamos!`,
+              url: m.url,
+              targetScope: m.scope,
+              dedupKey: `reh_24h_${rs.id}`
+            });
+          } else if (!rs.recordatorio2hEnviado && diffMin <= 120 && diffMin > 0) {
+            await markRehearsalReminderSent(rs.id, '2h');
+            await sendBroadcastPush({
+              titulo: `⏰ En 2 horas: Ensayo · ${m.label}`,
+              mensaje: `Hoy a las ${rs.hora} hrs es el ensayo de ${rs.titulo} (${rs.lugar}). ¡Nos vemos pronto!`,
+              url: m.url,
+              targetScope: m.scope,
+              dedupKey: `reh_2h_${rs.id}`
+            });
+          }
+        }
+      } catch (reErr) {
+        console.warn('Rehearsal reminder notice:', reErr.message);
       }
     } catch (e) {
       console.warn('Scheduler notice:', e.message);
@@ -2543,6 +2715,10 @@ module.exports = {
   syncUserMinistries,
   getWeeklyRehearsals,
   logRehearsal,
+  listRehearsalSchedules,
+  createRehearsalSchedule,
+  getRehearsalScheduleById,
+  deleteRehearsalSchedule,
   getFinanceOverview,
   getCafeteriaOverview,
   getCafeteriaPosOverview,

@@ -929,6 +929,20 @@ async function initDB() {
         max_streak INTEGER DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      // Fechas programadas de ensayo (recordatorios automáticos 24h y 2h antes)
+      await pool.query(`CREATE TABLE IF NOT EXISTS rehearsal_schedules (
+        id VARCHAR(60) PRIMARY KEY,
+        ministry_slug VARCHAR(40) NOT NULL DEFAULT 'adoracion',
+        fecha DATE NOT NULL,
+        hora VARCHAR(10) NOT NULL DEFAULT '19:00',
+        titulo VARCHAR(180) DEFAULT 'Ensayo general',
+        lugar VARCHAR(180) DEFAULT 'Templo IFDP · Las Heras 460',
+        notas TEXT DEFAULT '',
+        recordatorio_24h_enviado BOOLEAN DEFAULT FALSE,
+        recordatorio_2h_enviado BOOLEAN DEFAULT FALSE,
+        created_by VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }

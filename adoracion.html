@@ -324,8 +324,25 @@
         </div>
       </div>
 
-      <!-- ENSAYOS DE LA SEMANA (Puntos verdes motivacionales) -->
+      <!-- ENSAYOS DE LA SEMANA (Puntos verdes motivacionales + fechas programadas) -->
       <div id="ensayosPanel" style="display:none;">
+        <div class="service-card" style="padding:22px 24px; margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:1.25rem; font-weight:800; color:var(--navy);"><i class="ri-calendar-schedule-line" style="color:var(--gold-deep);"></i> Próximos Ensayos Programados</h2>
+              <p style="font-size:0.84rem; color:var(--muted);">🔔 Cada ensayo envía aviso automático <strong>1 día antes</strong> y <strong>2 horas antes</strong> al equipo de Adoración.</p>
+            </div>
+          </div>
+          <form id="adorSchedForm" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; border-radius:12px; padding:12px; margin-bottom:14px; gap:8px; flex-wrap:wrap; align-items:end;">
+            <label style="font-size:0.74rem; font-weight:700; color:#92400E;">Fecha<br><input type="date" id="adorSchedFecha" required style="padding:8px 10px; border-radius:8px; border:1px solid #FCD34D; font-family:inherit; margin-top:3px;"></label>
+            <label style="font-size:0.74rem; font-weight:700; color:#92400E;">Hora<br><input type="time" id="adorSchedHora" value="19:30" required style="padding:8px 10px; border-radius:8px; border:1px solid #FCD34D; font-family:inherit; margin-top:3px;"></label>
+            <label style="font-size:0.74rem; font-weight:700; color:#92400E; flex:1; min-width:150px;">Título<br><input type="text" id="adorSchedTitulo" value="Ensayo general de Adoración" placeholder="Ej: Ensayo Domingo" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #FCD34D; font-family:inherit; margin-top:3px;"></label>
+            <label style="font-size:0.74rem; font-weight:700; color:#92400E; flex:1; min-width:150px;">Lugar<br><input type="text" id="adorSchedLugar" value="Templo IFDP · Las Heras 460" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #FCD34D; font-family:inherit; margin-top:3px;"></label>
+            <button type="submit" class="btn btn-gold"><i class="ri-add-line"></i> Programar</button>
+          </form>
+          <div id="adorSchedList" style="display:flex; flex-direction:column; gap:8px;"><p style="color:var(--muted); font-size:0.86rem;">Cargando ensayos programados...</p></div>
+        </div>
+
         <div class="service-card" style="padding:22px 24px;">
           <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
             <div>
@@ -400,7 +417,62 @@
       else renderView();
     }
 
+    async function loadRehearsalSchedules() {
+      const box = document.getElementById('adorSchedList');
+      const form = document.getElementById('adorSchedForm');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/rehearsal-schedules?ministry=adoracion', { credentials: 'include' });
+        const data = await res.json();
+        const canEdit = Boolean(data.canManageAdoracion);
+        if (form) form.style.display = canEdit ? 'flex' : 'none';
+        const list = data.schedules || [];
+        if (!list.length) {
+          box.innerHTML = '<p style="color:var(--muted); font-size:0.86rem; margin:0;">No hay fechas de ensayo programadas próximamente.</p>';
+          return;
+        }
+        box.innerHTML = list.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#F8FAFC; border:1px solid var(--border); border-left:4px solid #EA580C; border-radius:10px; padding:10px 14px;">
+            <div>
+              <div style="font-weight:800; color:var(--navy); font-size:0.92rem;">${esc(formatFecha(s.fecha))} · ${esc(s.hora)} hrs</div>
+              <div style="font-size:0.82rem; color:#334155;">${esc(s.titulo)} · <span style="color:var(--muted);">${esc(s.lugar)}</span></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; font-size:0.7rem; font-weight:700;">
+                <span style="padding:2px 8px; border-radius:999px; background:${s.recordatorio24hEnviado ? '#DCFCE7; color:#166534;' : '#FEF3C7; color:#92400E;'}">${s.recordatorio24hEnviado ? '✓ Aviso 24h enviado' : '⏳ Aviso 1 día antes'}</span>
+                <span style="padding:2px 8px; border-radius:999px; background:${s.recordatorio2hEnviado ? '#DCFCE7; color:#166534;' : '#E0F2FE; color:#0369A1;'}">${s.recordatorio2hEnviado ? '✓ Aviso 2h enviado' : '⏳ Aviso 2 horas antes'}</span>
+              </div>
+            </div>
+            ${canEdit ? `<button type="button" onclick="deleteAdorSched('${esc(s.id)}')" class="btn" style="background:#FEE2E2; color:#991B1B; padding:6px 10px; font-size:0.78rem;"><i class="ri-delete-bin-line"></i></button>` : ''}
+          </div>
+        `).join('');
+      } catch {
+        box.innerHTML = '<p style="color:var(--red); font-size:0.86rem;">Error al cargar ensayos programados.</p>';
+      }
+    }
+
+    async function deleteAdorSched(id) {
+      if (!confirm('¿Eliminar esta fecha de ensayo programada?')) return;
+      const r = await fetch('/api/rehearsal-schedules/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'include' });
+      if (r.ok) loadRehearsalSchedules();
+    }
+
+    document.getElementById('adorSchedForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        ministrySlug: 'adoracion',
+        fecha: document.getElementById('adorSchedFecha').value,
+        hora: document.getElementById('adorSchedHora').value,
+        titulo: document.getElementById('adorSchedTitulo').value.trim(),
+        lugar: document.getElementById('adorSchedLugar').value.trim()
+      };
+      const res = await fetch('/api/rehearsal-schedules', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body)
+      });
+      if (res.ok) { loadRehearsalSchedules(); }
+      else { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo programar el ensayo.'); }
+    });
+
     async function loadRehearsals() {
+      loadRehearsalSchedules();
       const board = document.getElementById('rehearsalBoard');
       try {
         const res = await fetch('/api/worship/rehearsals?ministry=adoracion', { credentials: 'include' });

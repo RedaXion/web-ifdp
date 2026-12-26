@@ -1921,6 +1921,60 @@ app.post('/api/worship/rehearsals', authRole(ANY_MEMBER_ROLES), async (req, res)
   }
 });
 
+// Programación de fechas de ensayo (con avisos automáticos 24h y 2h antes)
+function canManageRehearsalSchedule(user, slug) {
+  if (!user) return false;
+  if (user.role === 'admin' || (user.email || '').toLowerCase() === SUPERADMIN_EMAIL.toLowerCase()) return true;
+  if (slug === 'adoracion') return Boolean(user.permisoAdoracionLider);
+  if (slug === 'danza-ruaj' || slug === 'coros-ifdp') return Boolean(user.permisoDanzaLider);
+  return false;
+}
+
+app.get('/api/rehearsal-schedules', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const slug = req.query.ministry || undefined;
+    const includePast = req.query.includePast === '1' || req.query.includePast === 'true';
+    const schedules = await churchStore.listRehearsalSchedules({ ministrySlug: slug, includePast });
+    const u = req.session.user;
+    res.json({
+      schedules,
+      canManageAdoracion: canManageRehearsalSchedule(u, 'adoracion'),
+      canManageDanza: canManageRehearsalSchedule(u, 'danza-ruaj')
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar fechas de ensayo' });
+  }
+});
+
+app.post('/api/rehearsal-schedules', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  const slug = req.body.ministrySlug || req.body.ministry || 'adoracion';
+  if (!canManageRehearsalSchedule(req.session.user, slug)) {
+    return res.status(403).json({ error: 'Solo los líderes o administradores pueden programar ensayos de esta área.' });
+  }
+  try {
+    const schedule = await churchStore.createRehearsalSchedule(req.body, req.session.user.id);
+    res.json({ success: true, schedule });
+  } catch (err) {
+    res.status(400).json({ error: err.message || 'No se pudo programar el ensayo' });
+  }
+});
+
+app.delete('/api/rehearsal-schedules/:id', authRole(ANY_MEMBER_ROLES), async (req, res) => {
+  try {
+    const existing = await churchStore.getRehearsalScheduleById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Ensayo no encontrado' });
+    if (!canManageRehearsalSchedule(req.session.user, existing.ministrySlug)) {
+      return res.status(403).json({ error: 'Solo los líderes o administradores pueden eliminar ensayos de esta área.' });
+    }
+    await churchStore.deleteRehearsalSchedule(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar ensayo' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - REGISTRO DE HERMANDAD (Base de datos centralizada)
 // --------------------------------------------------------------------------

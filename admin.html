@@ -562,6 +562,7 @@
 
         <div class="w-subtabs">
           <button class="w-subtab active" id="wSubTabProg" onclick="switchWorshipSubTab('prog')"><i class="ri-calendar-2-line"></i> Programación (Domingo / Miércoles)</button>
+          <button class="w-subtab" id="wSubTabEns" onclick="switchWorshipSubTab('ens')"><i class="ri-calendar-schedule-line"></i> Fechas de Ensayo (Avisos 24h / 2h)</button>
           <button class="w-subtab" id="wSubTabRep" onclick="switchWorshipSubTab('rep')"><i class="ri-disc-line"></i> Repertorio Completo (<span id="repTotalBadge">0</span>)</button>
         </div>
 
@@ -575,6 +576,41 @@
             <button type="button" onclick="document.getElementById('adminWorshipMonthFilter').value=''; renderAdminWorshipServices();" class="btn btn-outline" style="padding:7px 14px; font-size:0.8rem;">Ver Todas</button>
           </div>
           <div id="adminWorshipServicesList"></div>
+        </div>
+
+        <!-- Fechas de Ensayo Programadas (con avisos automáticos 1 día y 2 horas antes) -->
+        <div id="worshipEnsPanel" style="display:none;">
+          <div class="admin-card" style="margin-bottom:16px;">
+            <h3 style="margin-bottom:4px;"><i class="ri-notification-badge-line" style="color:#EA580C;"></i> Programar Fecha de Ensayo</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">El sistema enviará automáticamente una notificación push y aviso en bandeja <strong>1 día antes</strong> y <strong>2 horas antes</strong> (hora Chile) solo a los integrantes del ministerio seleccionado.</p>
+            <form id="adminRehSchedForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label>Ministerio</label>
+                <select id="adminRehMin">
+                  <option value="adoracion">Área de Adoración</option>
+                  <option value="danza-ruaj">Danza Ruahj</option>
+                  <option value="coros-ifdp">Corros IFDP</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;"><label>Fecha</label><input type="date" id="adminRehFecha" required></div>
+              <div class="form-group" style="margin:0;"><label>Hora (Chile)</label><input type="time" id="adminRehHora" value="19:30" required></div>
+              <div class="form-group" style="margin:0;"><label>Título</label><input type="text" id="adminRehTitulo" value="Ensayo general"></div>
+              <div class="form-group" style="margin:0;"><label>Lugar</label><input type="text" id="adminRehLugar" value="Templo IFDP · Las Heras 460"></div>
+              <button type="submit" class="btn btn-primary" style="background:#EA580C; border-color:#EA580C; height:42px;"><i class="ri-add-line"></i> Programar</button>
+            </form>
+          </div>
+          <div class="admin-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <h3 style="margin:0;">Próximos Ensayos Programados</h3>
+              <select id="adminRehFilterMin" onchange="loadAdminRehearsalSchedules()" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-light); font-weight:700;">
+                <option value="">Todos los ministerios</option>
+                <option value="adoracion">Adoración</option>
+                <option value="danza-ruaj">Danza Ruahj</option>
+                <option value="coros-ifdp">Corros IFDP</option>
+              </select>
+            </div>
+            <div id="adminRehSchedList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
         </div>
 
         <!-- Repertorio Completo -->
@@ -3478,11 +3514,66 @@
 
     function switchWorshipSubTab(sub) {
       document.getElementById('wSubTabProg').classList.toggle('active', sub === 'prog');
+      document.getElementById('wSubTabEns').classList.toggle('active', sub === 'ens');
       document.getElementById('wSubTabRep').classList.toggle('active', sub === 'rep');
       document.getElementById('worshipProgPanel').style.display = sub === 'prog' ? 'block' : 'none';
+      document.getElementById('worshipEnsPanel').style.display = sub === 'ens' ? 'block' : 'none';
       document.getElementById('worshipRepPanel').style.display = sub === 'rep' ? 'block' : 'none';
       if (sub === 'rep') renderAdminSongs();
+      if (sub === 'ens') loadAdminRehearsalSchedules();
     }
+
+    async function loadAdminRehearsalSchedules() {
+      const box = document.getElementById('adminRehSchedList');
+      if (!box) return;
+      const min = document.getElementById('adminRehFilterMin')?.value || '';
+      const qs = min ? `?ministry=${encodeURIComponent(min)}` : '';
+      const res = await fetch('/api/rehearsal-schedules' + qs, { credentials: 'include' });
+      if (!res.ok) { box.innerHTML = '<p style="color:#DC2626;">Error al cargar ensayos.</p>'; return; }
+      const { schedules } = await res.json();
+      const labels = { 'adoracion': ['Adoración', '#EA580C'], 'danza-ruaj': ['Danza Ruahj', '#BE185D'], 'coros-ifdp': ['Corros IFDP', '#1D4ED8'] };
+      box.innerHTML = (schedules && schedules.length) ? schedules.map(s => {
+        const [lbl, col] = labels[s.ministrySlug] || ['Adoración', '#EA580C'];
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#F8FAFC; border:1px solid var(--border-light); border-left:4px solid ${col}; border-radius:10px; padding:10px 14px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="min-badge" style="background:${col};">${lbl}</span>
+                <strong style="color:#0F172A;">${escW(formatClDate(s.fecha))} · ${escW(s.hora)} hrs</strong>
+              </div>
+              <div style="font-size:0.83rem; color:#334155; margin-top:2px;">${escW(s.titulo)} · <span style="color:#64748B;">${escW(s.lugar)}</span></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; font-size:0.7rem; font-weight:700;">
+                <span style="padding:2px 8px; border-radius:999px; background:${s.recordatorio24hEnviado ? '#DCFCE7; color:#166534;' : '#FEF3C7; color:#92400E;'}">${s.recordatorio24hEnviado ? '✓ Aviso 24h enviado' : '⏳ Aviso 1 día antes'}</span>
+                <span style="padding:2px 8px; border-radius:999px; background:${s.recordatorio2hEnviado ? '#DCFCE7; color:#166534;' : '#E0F2FE; color:#0369A1;'}">${s.recordatorio2hEnviado ? '✓ Aviso 2h enviado' : '⏳ Aviso 2 horas antes'}</span>
+              </div>
+            </div>
+            <button type="button" onclick="deleteAdminRehSched('${escW(s.id)}')" class="w-icon-btn danger"><i class="ri-delete-bin-line"></i></button>
+          </div>
+        `;
+      }).join('') : '<p style="color:var(--text-secondary);">No hay fechas de ensayo programadas aún.</p>';
+    }
+
+    async function deleteAdminRehSched(id) {
+      if (!confirm('¿Eliminar esta fecha de ensayo programada?')) return;
+      const r = await fetch('/api/rehearsal-schedules/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'include' });
+      if (r.ok) loadAdminRehearsalSchedules();
+    }
+
+    document.getElementById('adminRehSchedForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        ministrySlug: document.getElementById('adminRehMin').value,
+        fecha: document.getElementById('adminRehFecha').value,
+        hora: document.getElementById('adminRehHora').value,
+        titulo: document.getElementById('adminRehTitulo').value.trim(),
+        lugar: document.getElementById('adminRehLugar').value.trim()
+      };
+      const res = await fetch('/api/rehearsal-schedules', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body)
+      });
+      if (res.ok) { loadAdminRehearsalSchedules(); }
+      else { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo programar el ensayo.'); }
+    });
 
     async function loadWorshipAdmin() {
       if (!isFullAdmin) return;
