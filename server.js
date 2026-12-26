@@ -16,10 +16,34 @@ const { runDiscipuladoMigration2026 } = require('./db/discipulado_migration_2026
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-// Middlewares
-app.use(cors());
+// Cabeceras de seguridad HTTP globales
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+// CORS restringido a orígenes propios de IFDP
+const ALLOWED_ORIGINS = new Set([
+  'https://ifdp.cl',
+  'https://www.ifdp.cl',
+  'http://localhost:3000',
+  'http://localhost:8080',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:8080'
+]);
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || ALLOWED_ORIGINS.has(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
@@ -77,7 +101,27 @@ setInterval(() => {
   }
 }, 30000);
 
-// Servir la web principal de la iglesia
+// Bloquear exposición directa de código fuente, bases de datos, seeds, biblias y archivos ocultos
+app.use((req, res, next) => {
+  const p = decodeURIComponent(req.path || '/').replace(/\\/g, '/').toLowerCase();
+  const blockedPrefixes = ['/db/', '/data/', '/persistent/', '/node_modules/', '/scripts/', '/.git', '/.env', '/.'];
+  if (blockedPrefixes.some(pre => p === pre.slice(0, -1) || p.startsWith(pre))) {
+    return res.status(403).send('Acceso denegado');
+  }
+  // Permitir JS solo en /js/ y /sw.js; JSON solo en /manifest.json
+  if (p.endsWith('.js') && !p.startsWith('/js/') && p !== '/sw.js') {
+    return res.status(403).send('Acceso denegado');
+  }
+  if (p.endsWith('.json') && p !== '/manifest.json') {
+    return res.status(403).send('Acceso denegado');
+  }
+  if (/\.(md|sql|sh|py|log|xlsx|xls|csv|bak|env|gz|bbli|cmt|cmti|sqlite|db)$/i.test(p)) {
+    return res.status(403).send('Acceso denegado');
+  }
+  next();
+});
+
+// Servir la web principal de la iglesia (solo archivos públicos)
 app.use(express.static(path.join(__dirname)));
 
 app.get('/api/admin/stats', authRole(['admin']), async (req, res) => {
@@ -307,9 +351,25 @@ app.get('/api/youtube/predicaciones', async (req, res) => {
 });
 
 // --------------------------------------------------------------------------
-// RUTAS DE AUTENTICACIÓN
+// RUTAS DE AUTENTICACIÓN (con protección anti fuerza bruta por IP)
 // --------------------------------------------------------------------------
+const loginAttempts = new Map();
+setInterval(() => {
+  const cutoff = Date.now() - 10 * 60 * 1000;
+  for (const [ip, rec] of loginAttempts.entries()) {
+    if (rec.ts < cutoff) loginAttempts.delete(ip);
+  }
+}, 5 * 60 * 1000);
+
 app.post('/api/login', async (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  const rec = loginAttempts.get(ip);
+  if (rec && (now - rec.ts) < 10 * 60 * 1000 && rec.count >= 25) {
+    return res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos e intenta nuevamente.' });
+  }
+  loginAttempts.set(ip, (rec && (now - rec.ts) < 10 * 60 * 1000) ? { count: rec.count + 1, ts: rec.ts } : { count: 1, ts: now });
+
   const { username, password } = req.body;
   const cleanUsername = (username || '').trim().replace(/\s+/g, ' ');
   try {

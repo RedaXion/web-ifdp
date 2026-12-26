@@ -119,6 +119,30 @@
       "default": false,
       "requiresAuth": true,
       "versesCount": 31102
+    },
+    {
+      "code": "vbl2022",
+      "abbr": "VBL",
+      "name": "Versión Biblia Libre (2022)",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31086
+    },
+    {
+      "code": "rv1909",
+      "abbr": "RV1909",
+      "name": "Reina-Valera 1909",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
+    },
+    {
+      "code": "se1569",
+      "abbr": "SE1569",
+      "name": "Sagradas Escrituras 1569 (Biblia del Oso)",
+      "default": false,
+      "requiresAuth": true,
+      "versesCount": 31102
     }
   ],
   "books": [
