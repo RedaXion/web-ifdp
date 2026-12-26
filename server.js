@@ -104,8 +104,8 @@ setInterval(() => {
 // Bloquear exposición directa de código fuente, bases de datos, seeds, biblias y archivos ocultos
 app.use((req, res, next) => {
   const p = decodeURIComponent(req.path || '/').replace(/\\/g, '/').toLowerCase();
-  const blockedPrefixes = ['/db/', '/data/', '/persistent/', '/node_modules/', '/scripts/', '/.git', '/.env', '/.'];
-  if (blockedPrefixes.some(pre => p === pre.slice(0, -1) || p.startsWith(pre))) {
+  const blockedPrefixes = ['/db/', '/data/', '/persistent/', '/node_modules/', '/scripts/', '/.git', '/.env'];
+  if (p.startsWith('/.') || blockedPrefixes.some(pre => p === pre.replace(/\/$/, '') || p.startsWith(pre))) {
     return res.status(403).send('Acceso denegado');
   }
   // Permitir JS solo en /js/ y /sw.js; JSON solo en /manifest.json
