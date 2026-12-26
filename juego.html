@@ -219,6 +219,9 @@
 
     function ensureMusicPlaying() {
       if (musicMuted) return;
+      ensureAudioGraph();
+      if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+      if (!bgDucked) setBgDuck(false);
       audio.playbackRate = 1.1;
       if (audio.paused) audio.play().catch(() => {});
     }
@@ -255,9 +258,8 @@
     function ensureAudioCtx() { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } }
     function toggleSfx() {
       sfxOn = !sfxOn;
-      if (!sfxOn && activePastorAudio) {
-        try { activePastorAudio.pause(); activePastorAudio.currentTime = 0; } catch (_) {}
-        activePastorAudio = null;
+      if (!sfxOn) {
+        stopActivePastorVoice();
         restoreBgVolume();
       }
       document.getElementById('sfxBtn').innerHTML = sfxOn ? '<i class="ri-volume-up-fill"></i> SFX' : '<i class="ri-volume-mute-fill"></i> SFX';
@@ -294,11 +296,67 @@
       })
       .catch(() => {});
 
-    // Pre-desbloquear AudioContext al primer toque/tecla en celular y PC
-    const unlockAudioCtxOnce = () => {
+    // =========================================================================
+    // MOTOR DE AUDIO WEB (DUCKING REAL COMPATIBLE CON iOS / ANDROID / PC)
+    // =========================================================================
+    let bgSourceNode = null;
+    let bgGainNode = null;
+    let voiceGainNode = null;
+    const BG_NORMAL_GAIN = 0.52;
+    const BG_DUCK_GAIN = 0.10;
+    let bgDucked = false;
+
+    function ensureAudioGraph() {
       ensureAudioCtx();
+      if (!actx) return;
+      if (!bgGainNode) {
+        try {
+          bgGainNode = actx.createGain();
+          bgGainNode.gain.value = bgDucked ? BG_DUCK_GAIN : BG_NORMAL_GAIN;
+          bgGainNode.connect(actx.destination);
+        } catch (_) {}
+      }
+      if (!bgSourceNode && bgGainNode) {
+        try {
+          bgSourceNode = actx.createMediaElementSource(audio);
+          bgSourceNode.connect(bgGainNode);
+        } catch (_) {}
+      }
+      if (!voiceGainNode) {
+        try {
+          const comp = actx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.12;
+          voiceGainNode = actx.createGain();
+          voiceGainNode.gain.value = 2.85; // Voz fuerte y clara sobre la música
+          voiceGainNode.connect(comp);
+          comp.connect(actx.destination);
+        } catch (_) {}
+      }
+    }
+
+    function setBgDuck(on) {
+      bgDucked = Boolean(on);
+      const target = bgDucked ? BG_DUCK_GAIN : BG_NORMAL_GAIN;
+      if (bgGainNode && actx) {
+        try {
+          bgGainNode.gain.cancelScheduledValues(actx.currentTime);
+          bgGainNode.gain.setTargetAtTime(target, actx.currentTime, on ? 0.04 : 0.18);
+        } catch (_) {}
+      }
+      // Fallback para navegadores sin Web Audio graph
+      try { audio.volume = bgDucked ? 0.12 : 0.55; } catch (_) {}
+    }
+
+    // Pre-desbloquear AudioContext + buffers al primer toque/tecla en celular y PC
+    const unlockAudioCtxOnce = () => {
+      ensureAudioGraph();
       if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
       decodeJumpIfReady();
+      preloadPastorVoiceBuffers();
     };
     window.addEventListener('pointerdown', unlockAudioCtxOnce, { passive: true, once: true });
     window.addEventListener('keydown', unlockAudioCtxOnce, { passive: true, once: true });
@@ -328,7 +386,7 @@
     const sfxOver = () => playTone(260, 75, 0.42, 'sawtooth', 0.09);
 
     // =========================================================================
-    // VOZ REAL DEL PASTOR CHRISTOPHER (recortada de audio oficial)
+    // VOZ REAL DEL PASTOR CHRISTOPHER (Web Audio Boost + Ducking real en iOS/PC)
     // =========================================================================
     const PASTOR_VOICE_CLIPS = {
       inicio: ['/audio/game/pastor-inicio.m4a'],
@@ -340,6 +398,44 @@
       apoyo: ['/audio/game/pastor-apoyo.m4a'],
       fijaOjos: ['/audio/game/pastor-fija-ojos.m4a', '/audio/game/pastor-fija-ojos-2.m4a']
     };
+    const pastorRawBuffers = {};
+    const pastorDecodedBuffers = {};
+    let pastorPreloadStarted = false;
+
+    function preloadPastorVoiceBuffers() {
+      if (pastorPreloadStarted) {
+        // Re-intentar decodificar si actx ya está listo
+        Object.keys(pastorRawBuffers).forEach(k => decodePastorKey(k));
+        return;
+      }
+      pastorPreloadStarted = true;
+      Object.keys(PASTOR_VOICE_CLIPS).forEach(k => {
+        pastorRawBuffers[k] = [];
+        pastorDecodedBuffers[k] = [];
+        PASTOR_VOICE_CLIPS[k].forEach((url, idx) => {
+          fetch(url)
+            .then(r => r.arrayBuffer())
+            .then(ab => {
+              pastorRawBuffers[k][idx] = ab;
+              decodePastorKey(k);
+            })
+            .catch(() => {});
+        });
+      });
+    }
+
+    function decodePastorKey(k) {
+      if (!actx || !pastorRawBuffers[k]) return;
+      pastorRawBuffers[k].forEach((ab, idx) => {
+        if (!ab || pastorDecodedBuffers[k][idx]) return;
+        const copy = ab.slice(0);
+        actx.decodeAudioData(copy).then(dec => {
+          pastorDecodedBuffers[k][idx] = dec;
+        }).catch(() => {});
+      });
+    }
+
+    // Fallback HTMLAudio si algún navegador aún no decodificó el buffer
     const pastorAudioCache = {};
     Object.keys(PASTOR_VOICE_CLIPS).forEach(k => {
       pastorAudioCache[k] = PASTOR_VOICE_CLIPS[k].map(url => {
@@ -349,32 +445,70 @@
         return el;
       });
     });
+
+    let activePastorSource = null;
     let activePastorAudio = null;
     let duckRestoreTimer = null;
 
+    function stopActivePastorVoice() {
+      if (activePastorSource) {
+        try { activePastorSource.stop(); } catch (_) {}
+        activePastorSource = null;
+      }
+      if (activePastorAudio) {
+        try { activePastorAudio.pause(); activePastorAudio.currentTime = 0; } catch (_) {}
+        activePastorAudio = null;
+      }
+    }
+
     function restoreBgVolume() {
       if (duckRestoreTimer) { clearTimeout(duckRestoreTimer); duckRestoreTimer = null; }
-      audio.volume = 1.0;
+      setBgDuck(false);
     }
 
     function playPastorVoice(key) {
       if (!sfxOn) return;
-      const list = pastorAudioCache[key];
-      if (!list || !list.length) return;
-      const el = list[Math.floor(Math.random() * list.length)];
-      if (activePastorAudio && activePastorAudio !== el) {
-        try { activePastorAudio.pause(); activePastorAudio.currentTime = 0; } catch (_) {}
+      ensureAudioGraph();
+      if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+      stopActivePastorVoice();
+      if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
+      setBgDuck(true);
+
+      const decList = (pastorDecodedBuffers[key] || []).filter(Boolean);
+      if (actx && voiceGainNode && decList.length) {
+        try {
+          const buf = decList[Math.floor(Math.random() * decList.length)];
+          const src = actx.createBufferSource();
+          src.buffer = buf;
+          src.connect(voiceGainNode);
+          activePastorSource = src;
+          src.onended = () => {
+            if (activePastorSource === src) { activePastorSource = null; restoreBgVolume(); }
+          };
+          duckRestoreTimer = setTimeout(() => {
+            if (activePastorSource === src) { activePastorSource = null; restoreBgVolume(); }
+          }, Math.ceil((buf.duration + 0.5) * 1000));
+          src.start(0);
+          return;
+        } catch (_) {}
       }
+
+      // Fallback HTMLAudio
+      decodePastorKey(key);
+      const list = pastorAudioCache[key];
+      if (!list || !list.length) { restoreBgVolume(); return; }
+      const el = list[Math.floor(Math.random() * list.length)];
       activePastorAudio = el;
       try { el.currentTime = 0; } catch (_) {}
       el.volume = 1.0;
-      audio.volume = 0.25; // baja la música un instante para que la voz se escuche nítida
-      if (duckRestoreTimer) clearTimeout(duckRestoreTimer);
       el.onended = () => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } };
       el.onerror = () => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } };
       duckRestoreTimer = setTimeout(() => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } }, 4500);
       el.play().catch(() => { if (activePastorAudio === el) { activePastorAudio = null; restoreBgVolume(); } });
     }
+
+    // Iniciar precarga de voz apenas carga la página
+    preloadPastorVoiceBuffers();
 
     // =========================================================================
     // SPRITES Y ESTADO DEL JUEGO

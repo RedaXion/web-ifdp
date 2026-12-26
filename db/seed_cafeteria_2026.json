@@ -16,16 +16,7 @@
     { "id": "cp_frac", "nombre": "FRAC", "categoria": "Galletas", "precio_compra": 0, "precio_venta": 800, "proveedor": "" },
     { "id": "cp_galletas", "nombre": "GALLETAS", "categoria": "Galletas", "precio_compra": 0, "precio_venta": 500, "proveedor": "" },
     { "id": "cp_queques", "nombre": "QUEQUES", "categoria": "Repostería", "precio_compra": 0, "precio_venta": 500, "proveedor": "" },
-    { "id": "cp_otros", "nombre": "OTROS", "categoria": "Otros", "precio_compra": 0, "precio_venta": 500, "proveedor": "" },
-    { "id": "cp_golpe", "nombre": "GOLPE", "categoria": "Dulces", "precio_compra": 260, "precio_venta": 500, "proveedor": "Canario" },
-    { "id": "cp_tifany", "nombre": "TIFANY", "categoria": "Dulces", "precio_compra": 240, "precio_venta": 500, "proveedor": "Kiko" },
-    { "id": "cp_chubi", "nombre": "CHUBI", "categoria": "Dulces", "precio_compra": 241, "precio_venta": 500, "proveedor": "Kiko" },
-    { "id": "cp_doblon", "nombre": "DOBLÓN", "categoria": "Dulces", "precio_compra": 146, "precio_venta": 400, "proveedor": "Kiko" },
-    { "id": "cp_tuyo", "nombre": "TUYO", "categoria": "Dulces", "precio_compra": 196, "precio_venta": 500, "proveedor": "Kiko" },
-    { "id": "cp_super8", "nombre": "SÚPER 8", "categoria": "Dulces", "precio_compra": 295, "precio_venta": 600, "proveedor": "Canario" },
-    { "id": "cp_sustancias", "nombre": "SUSTANCIAS", "categoria": "Dulces", "precio_compra": 216, "precio_venta": 500, "proveedor": "Canario" },
-    { "id": "cp_flipy", "nombre": "FLIPY", "categoria": "Dulces", "precio_compra": 195, "precio_venta": 500, "proveedor": "Canario" },
-    { "id": "cp_amberries", "nombre": "AMBERRIES", "categoria": "Dulces", "precio_compra": 195, "precio_venta": 500, "proveedor": "Canario" }
+    { "id": "cp_otros", "nombre": "OTROS", "categoria": "Otros", "precio_compra": 0, "precio_venta": 500, "proveedor": "" }
   ],
   "sales": [
     { "id": "cv_01", "fecha": "2026-11-11", "producto": "MOTE CON HUESILLO", "cantidad": 24, "valor_unitario": 1000, "valor_total": 24000 },

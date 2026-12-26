@@ -690,17 +690,48 @@
         </div>
         </div><!-- /finViewGeneral -->
 
-        <!-- ===== SUB-VISTA: CAFETERÍA DULCE PAZ (Interconectada con Finanzas General) ===== -->
+        <!-- ===== SUB-VISTA: CAFETERÍA DULCE PAZ (Flujo Eficiente + Interconectada con Finanzas) ===== -->
         <div id="finViewCafeteria" style="display:none;">
           <div class="fin-kpis" id="cafeteriaKpis"></div>
-          <div class="w-subtabs" style="margin-bottom:14px;">
-            <button type="button" class="w-subtab active" id="cafTabResumen" onclick="switchCafTab('resumen')">Resumen y Extras</button>
-            <button type="button" class="w-subtab" id="cafTabVentas" onclick="switchCafTab('ventas')">Detalle Ventas</button>
-            <button type="button" class="w-subtab" id="cafTabCompras" onclick="switchCafTab('compras')">Detalle Compras</button>
-            <button type="button" class="w-subtab" id="cafTabStock" onclick="switchCafTab('stock')">Stock y Precios</button>
+          <div class="w-subtabs" style="margin-bottom:16px;">
+            <button type="button" class="w-subtab active" id="cafTabResumen" onclick="switchCafTab('resumen')"><i class="ri-route-line"></i> Inicio / Flujo</button>
+            <button type="button" class="w-subtab" id="cafTabVentas" onclick="switchCafTab('ventas')"><i class="ri-store-2-line"></i> Punto de Venta</button>
+            <button type="button" class="w-subtab" id="cafTabCompras" onclick="switchCafTab('compras')"><i class="ri-calculator-line"></i> Compras y Precios</button>
+            <button type="button" class="w-subtab" id="cafTabStock" onclick="switchCafTab('stock')"><i class="ri-archive-stack-line"></i> Stock e Inventario</button>
           </div>
 
+          <!-- TAB 1: INICIO / FLUJO -->
           <div id="cafPanelResumen">
+            <!-- Guía visual de 3 pasos -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:16px;">
+              <button type="button" onclick="switchCafTab('compras')" style="text-align:left; background:linear-gradient(135deg,#EFF6FF,#DBEAFE); border:1.5px solid #93C5FD; border-radius:14px; padding:14px 16px; cursor:pointer; font-family:inherit;">
+                <div style="font-size:0.72rem; font-weight:800; color:#1D4ED8; text-transform:uppercase;">Paso 1 · Abastecer</div>
+                <div style="font-size:1rem; font-weight:800; color:#0F172A; margin-top:2px;">Comprar y Fijar Precio →</div>
+                <div style="font-size:0.76rem; color:#334155; margin-top:2px;">Ingresa el costo y calcula tu % de ganancia hacia arriba.</div>
+              </button>
+              <button type="button" onclick="switchCafTab('ventas')" style="text-align:left; background:linear-gradient(135deg,#F0FDF4,#DCFCE7); border:1.5px solid #86EFAC; border-radius:14px; padding:14px 16px; cursor:pointer; font-family:inherit;">
+                <div style="font-size:0.72rem; font-weight:800; color:#15803D; text-transform:uppercase;">Paso 2 · Vender</div>
+                <div style="font-size:1rem; font-weight:800; color:#0F172A; margin-top:2px;">Punto de Venta Rápido →</div>
+                <div style="font-size:0.76rem; color:#334155; margin-top:2px;">Toca el producto, suma unidades y descuenta del stock al instante.</div>
+              </button>
+              <button type="button" onclick="switchCafTab('stock')" style="text-align:left; background:linear-gradient(135deg,#FEFCE8,#FEF3C7); border:1.5px solid #FCD34D; border-radius:14px; padding:14px 16px; cursor:pointer; font-family:inherit;">
+                <div style="font-size:0.72rem; font-weight:800; color:#B45309; text-transform:uppercase;">Paso 3 · Controlar</div>
+                <div style="font-size:1rem; font-weight:800; color:#0F172A; margin-top:2px;">Revisar Stock Actual →</div>
+                <div style="font-size:0.76rem; color:#334155; margin-top:2px;">Solo productos activos (sin saldo 0, salvo Galletas).</div>
+              </button>
+            </div>
+
+            <div class="admin-grid" style="margin-top:0; margin-bottom:16px;">
+              <div class="admin-card">
+                <h3 style="margin-bottom:10px;"><i class="ri-alarm-warning-line" style="color:#D97706;"></i> Alertas de Stock</h3>
+                <div id="cafAlertsBox"></div>
+              </div>
+              <div class="admin-card">
+                <h3 style="margin-bottom:10px;"><i class="ri-bar-chart-2-line" style="color:#16A34A;"></i> Productos Más Vendidos</h3>
+                <div id="cafTopSellingBox"></div>
+              </div>
+            </div>
+
             <div class="admin-grid" style="margin-top:0;">
               <div class="admin-card">
                 <h3 style="margin-bottom:10px;"><i class="ri-add-circle-line" style="color:#B45309;"></i> Registrar Ingreso / Egreso Extra</h3>
@@ -728,50 +759,116 @@
             </div>
           </div>
 
+          <!-- TAB 2: PUNTO DE VENTA RÁPIDO -->
           <div id="cafPanelVentas" style="display:none;">
             <div class="admin-card" style="margin-bottom:16px;">
-              <h3 style="margin-bottom:10px;"><i class="ri-shopping-bag-3-line" style="color:#16A34A;"></i> Registrar Venta</h3>
-              <form id="cafSaleForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:9px; align-items:end;">
+              <h3 style="margin-bottom:8px;"><i class="ri-hand-coin-line" style="color:#16A34A;"></i> Toca un producto para vender rápido</h3>
+              <div id="cafQuickPosGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; margin-bottom:14px;"></div>
+              <form id="cafSaleForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:9px; align-items:end; background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #E2E8F0;">
                 <div><label style="font-size:0.74rem; font-weight:700;">Fecha</label><input type="date" id="cafSaleFecha" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><select id="cafSaleProd" required onchange="cafFillSalePrice()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></select></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Cantidad</label><input type="number" id="cafSaleCant" min="1" value="1" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Valor Unitario</label><input type="number" id="cafSaleUnit" min="0" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <button type="submit" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A;">+ Venta</button>
+                <div><label style="font-size:0.74rem; font-weight:700;">Cantidad</label><input type="number" id="cafSaleCant" min="1" value="1" required oninput="cafUpdateSaleTotalPreview()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Valor Unitario</label><input type="number" id="cafSaleUnit" min="0" required oninput="cafUpdateSaleTotalPreview()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div style="background:#DCFCE7; border-radius:8px; padding:7px 10px; text-align:center;">
+                  <div style="font-size:0.66rem; font-weight:800; color:#166534; text-transform:uppercase;">Total Venta</div>
+                  <div id="cafSaleTotalPreview" style="font-size:1.05rem; font-weight:800; color:#14532D;">$0</div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="background:#16A34A; border-color:#16A34A; height:40px;"><i class="ri-check-line"></i> Registrar Venta</button>
               </form>
             </div>
-            <div class="admin-card"><div class="w-table-wrap" id="cafSalesTable"></div></div>
+            <div class="admin-card">
+              <h3 style="margin-bottom:10px;"><i class="ri-history-line" style="color:#475569;"></i> Historial de Ventas</h3>
+              <div class="w-table-wrap" id="cafSalesTable"></div>
+            </div>
           </div>
 
+          <!-- TAB 3: COMPRAS + CALCULADORA DE PRECIO POR % GANANCIA -->
           <div id="cafPanelCompras" style="display:none;">
+            <!-- CALCULADORA DE PRECIO Y PORCENTAJE DE GANANCIA -->
+            <div class="admin-card" style="margin-bottom:16px; border:2px solid #7C3AED; background:linear-gradient(135deg,#FFFFFF 0%,#F5F3FF 100%);">
+              <h3 style="margin-bottom:6px; color:#5B21B6;"><i class="ri-calculator-line"></i> Calculadora de Precio de Venta (Estimación hacia arriba)</h3>
+              <p style="font-size:0.8rem; color:#475569; margin-bottom:12px;">Ingresa lo que pagaste por unidad, elige el <strong>% de ganancia</strong> deseado y el sistema redondea el precio <strong>hacia arriba</strong> para que ganes siempre sobre ese porcentaje.</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; align-items:stretch;">
+                <div>
+                  <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">Costo Unitario ($ CLP)</label>
+                  <input type="number" id="cafCalcCost" min="0" value="400" oninput="cafRecalcPrice()" style="width:100%; padding:10px 12px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:800; font-size:1rem;">
+                </div>
+                <div>
+                  <label style="font-size:0.74rem; font-weight:800; color:#334155; display:block; margin-bottom:4px;">% Ganancia Deseado</label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input type="number" id="cafCalcPct" min="0" max="500" value="50" oninput="cafRecalcPrice()" style="width:100%; padding:10px 12px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:800; font-size:1rem;">
+                    <select id="cafCalcRound" onchange="cafRecalcPrice()" title="Redondear hacia arriba al múltiplo" style="padding:10px 8px; border:1.5px solid #C4B5FD; border-radius:10px; font-weight:700; background:#FFF;">
+                      <option value="100">↑ $100</option>
+                      <option value="50">↑ $50</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(30)">30%</button>
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(50)">50%</button>
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(60)">60%</button>
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(80)">80%</button>
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(100)">100%</button>
+                    <button type="button" class="w-icon-btn" style="font-size:0.7rem; padding:2px 7px;" onclick="cafSetPct(150)">150%</button>
+                  </div>
+                </div>
+                <!-- Cuadradito Resultado hacia arriba -->
+                <div style="background:#052E16; border:2px solid #22C55E; border-radius:14px; padding:12px 14px; color:#FFF; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                  <div style="font-size:0.68rem; font-weight:800; color:#86EFAC; text-transform:uppercase; letter-spacing:0.04em;">Precio Sugerido (↑)</div>
+                  <div id="cafCalcResult" style="font-size:1.7rem; font-weight:800; color:#4ADE80; line-height:1.15;">$600</div>
+                  <div id="cafCalcDetail" style="font-size:0.72rem; color:#DCFCE7; margin-top:2px;">Ganancia: +$200 (50%)</div>
+                </div>
+                <div style="display:flex; flex-direction:column; justify-content:center; gap:7px;">
+                  <button type="button" onclick="cafApplyCalcToProduct()" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED; width:100%;"><i class="ri-price-tag-3-fill"></i> Aplicar a Producto</button>
+                  <span style="font-size:0.7rem; color:#64748B; text-align:center;">Pasa directo al formulario de producto abajo</span>
+                </div>
+              </div>
+            </div>
+
             <div class="admin-card" style="margin-bottom:16px;">
               <h3 style="margin-bottom:10px;"><i class="ri-truck-line" style="color:#0284C7;"></i> Registrar Compra (Packs)</h3>
-              <form id="cafPurForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:9px; align-items:end;">
+              <form id="cafPurForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(122px, 1fr)); gap:9px; align-items:end;">
                 <div><label style="font-size:0.74rem; font-weight:700;">Fecha</label><input type="date" id="cafPurFecha" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><select id="cafPurProd" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></select></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Packs</label><input type="number" id="cafPurPacks" min="1" value="1" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Unid/Pack</label><input type="number" id="cafPurUnid" min="0" value="12" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <div><label style="font-size:0.74rem; font-weight:700;">Valor Pack</label><input type="number" id="cafPurValor" min="0" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Packs</label><input type="number" id="cafPurPacks" min="1" value="1" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Unid/Pack</label><input type="number" id="cafPurUnid" min="1" value="12" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Valor Pack</label><input type="number" id="cafPurValor" min="0" required oninput="cafSyncPurUnitCost()" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">N° Boleta</label><input type="text" id="cafPurBoleta" placeholder="OFRENDA o N°" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Medio</label><select id="cafPurMedio" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"><option>EFECTIVO</option><option>TRANSFERENCIA</option><option>DEBITO</option><option>OFRENDA</option></select></div>
                 <button type="submit" class="btn btn-primary" style="background:#0284C7; border-color:#0284C7;">+ Compra</button>
               </form>
+              <div id="cafPurUnitPreview" style="font-size:0.78rem; color:#0369A1; font-weight:700; margin-top:8px;"></div>
             </div>
-            <div class="admin-card"><div class="w-table-wrap" id="cafPurchasesTable"></div></div>
-          </div>
 
-          <div id="cafPanelStock" style="display:none;">
             <div class="admin-card" style="margin-bottom:16px;">
-              <h3 style="margin-bottom:10px;"><i class="ri-price-tag-3-line" style="color:#7C3AED;"></i> Agregar / Actualizar Producto y Precios</h3>
+              <h3 style="margin-bottom:10px;"><i class="ri-price-tag-3-line" style="color:#7C3AED;"></i> Guardar / Actualizar Producto y Precio Final</h3>
               <form id="cafProdForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:9px; align-items:end;">
-                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><input type="text" id="cafProdNom" placeholder="Ej: AGUA" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Producto</label><input type="text" id="cafProdNom" placeholder="Ej: GALLETAS" required style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Categoría</label><input type="text" id="cafProdCat" placeholder="Bebidas/Dulces" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Costo Unit.</label><input type="number" id="cafProdCompra" min="0" value="0" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Precio Venta</label><input type="number" id="cafProdVenta" min="0" value="500" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
                 <div><label style="font-size:0.74rem; font-weight:700;">Proveedor</label><input type="text" id="cafProdProv" placeholder="Canario/Kiko" style="width:100%; padding:8px; border:1px solid var(--border-light); border-radius:8px;"></div>
-                <button type="submit" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED;">Guardar</button>
+                <button type="submit" class="btn btn-primary" style="background:#7C3AED; border-color:#7C3AED;">Guardar Precio</button>
               </form>
             </div>
-            <div class="admin-card"><div class="w-table-wrap" id="cafStockTable"></div></div>
+
+            <div class="admin-card">
+              <h3 style="margin-bottom:10px;"><i class="ri-file-list-3-line" style="color:#475569;"></i> Historial de Compras</h3>
+              <div class="w-table-wrap" id="cafPurchasesTable"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: STOCK E INVENTARIO (SIN SALDO 0, SALVO GALLETAS) -->
+          <div id="cafPanelStock" style="display:none;">
+            <div class="admin-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0;"><i class="ri-archive-stack-line" style="color:#B45309;"></i> Stock Actual Dulce Paz</h3>
+                  <p style="font-size:0.78rem; color:var(--text-secondary); margin:2px 0 0;">Se ocultan automáticamente los artículos con saldo 0 (excepto <strong>GALLETAS</strong>).</p>
+                </div>
+                <button type="button" onclick="switchCafTab('compras')" class="btn btn-outline" style="border-color:#7C3AED; color:#7C3AED; padding:7px 13px; font-size:0.8rem;"><i class="ri-calculator-line"></i> Abrir Calculadora de Precios</button>
+              </div>
+              <div class="w-table-wrap" id="cafStockTable"></div>
+            </div>
           </div>
         </div>
         <div id="adminLeaderNoteFinanzas"></div>
@@ -4161,6 +4258,91 @@
       const nom = document.getElementById('cafSaleProd').value;
       const p = (cafeteriaData?.products || []).find(x => x.nombre === nom);
       if (p) document.getElementById('cafSaleUnit').value = p.precioVenta || 0;
+      cafUpdateSaleTotalPreview();
+    }
+
+    function cafUpdateSaleTotalPreview() {
+      const q = Math.max(0, Number(document.getElementById('cafSaleCant')?.value || 0));
+      const u = Math.max(0, Number(document.getElementById('cafSaleUnit')?.value || 0));
+      const el = document.getElementById('cafSaleTotalPreview');
+      if (el) el.textContent = fmtCLP(q * u);
+    }
+
+    function cafTapQuickProd(nom) {
+      const sel = document.getElementById('cafSaleProd');
+      const cant = document.getElementById('cafSaleCant');
+      if (!sel || !cant) return;
+      if (sel.value === nom) {
+        cant.value = String((Number(cant.value) || 0) + 1);
+      } else {
+        sel.value = nom;
+        cant.value = '1';
+        cafFillSalePrice();
+      }
+      cafUpdateSaleTotalPreview();
+    }
+
+    function cafSetPct(pct) {
+      const el = document.getElementById('cafCalcPct');
+      if (el) { el.value = String(pct); cafRecalcPrice(); }
+    }
+
+    function cafRecalcPrice() {
+      const cost = Math.max(0, Number(document.getElementById('cafCalcCost')?.value || 0));
+      const pct = Math.max(0, Number(document.getElementById('cafCalcPct')?.value || 0));
+      const step = Math.max(10, Number(document.getElementById('cafCalcRound')?.value || 100));
+      const exact = cost * (1 + pct / 100);
+      const suggested = cost > 0 ? Math.ceil(exact / step) * step : 0;
+      const gain = suggested - cost;
+      const realPct = cost > 0 ? ((gain / cost) * 100).toFixed(1) : '0';
+      const rEl = document.getElementById('cafCalcResult');
+      const dEl = document.getElementById('cafCalcDetail');
+      if (rEl) rEl.textContent = fmtCLP(suggested);
+      if (dEl) dEl.textContent = cost > 0 ? `Exacto ${fmtCLP(Math.round(exact))} → +${fmtCLP(gain)} (+${realPct}% real)` : 'Ingresa un costo mayor a 0';
+      return { cost, suggested };
+    }
+
+    function cafSyncPurUnitCost() {
+      const unid = Number(document.getElementById('cafPurUnid')?.value || 0);
+      const valorPack = Number(document.getElementById('cafPurValor')?.value || 0);
+      const prev = document.getElementById('cafPurUnitPreview');
+      if (unid > 0 && valorPack > 0) {
+        const unit = Math.round(valorPack / unid);
+        if (prev) prev.textContent = `Costo unitario calculado: ${fmtCLP(unit)} por unidad (enviado a la calculadora arriba)`;
+        const cEl = document.getElementById('cafCalcCost');
+        if (cEl) { cEl.value = String(unit); cafRecalcPrice(); }
+      } else if (prev) {
+        prev.textContent = '';
+      }
+    }
+
+    function cafApplyCalcToProduct() {
+      const { cost, suggested } = cafRecalcPrice();
+      const selNom = document.getElementById('cafPurProd')?.value || '';
+      const nomEl = document.getElementById('cafProdNom');
+      const comEl = document.getElementById('cafProdCompra');
+      const venEl = document.getElementById('cafProdVenta');
+      if (nomEl && !nomEl.value && selNom) nomEl.value = selNom;
+      if (comEl) comEl.value = String(Math.round(cost));
+      if (venEl) venEl.value = String(Math.round(suggested));
+      nomEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cafEditProductPrice(nom, cost, cat, prov) {
+      switchCafTab('compras');
+      document.getElementById('cafProdNom').value = nom || '';
+      document.getElementById('cafProdCat').value = cat || '';
+      document.getElementById('cafProdProv').value = prov || '';
+      document.getElementById('cafProdCompra').value = String(Math.round(cost || 0));
+      document.getElementById('cafCalcCost').value = String(Math.round(cost || 0));
+      cafRecalcPrice();
+      document.getElementById('cafCalcCost').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function delCafProduct(id, nom) {
+      if (!confirm(`¿Quitar "${nom}" del stock activo? (No borra ventas históricas)`)) return;
+      await fetch('/api/finance/cafeteria/products/' + id, { method: 'DELETE', credentials: 'include' });
+      await loadCafeteria();
     }
 
     async function loadCafeteria() {
@@ -4175,12 +4357,53 @@
         <div class="fin-kpi"><div class="lbl">Ingresos Cafetería</div><div class="val" style="color:#16A34A;">${fmtCLP(s.ingresos)}</div><div style="font-size:0.7rem; color:#64748B;">Ventas ${fmtCLP(s.totalVentas)} + Extras ${fmtCLP(s.ingresosExtras)}</div></div>
         <div class="fin-kpi"><div class="lbl">Egresos Cafetería</div><div class="val" style="color:#DC2626;">${fmtCLP(s.egresos)}</div><div style="font-size:0.7rem; color:#64748B;">Compras ${fmtCLP(s.totalCompras)} + Extras ${fmtCLP(s.egresosExtras)}</div></div>
         <div class="fin-kpi" style="background:#78350F; border-color:#78350F;"><div class="lbl" style="color:#FDE68A;">Saldo Dulce Paz</div><div class="val" style="color:#FFFFFF;">${fmtCLP(s.saldo)}</div><div style="font-size:0.7rem; color:#FDE68A;">${s.unidadesVendidas || 0} vend. / ${s.unidadesCompradas || 0} comp.</div></div>
+        <div class="fin-kpi"><div class="lbl">Stock Disponible</div><div class="val" style="color:#0284C7;">${s.stockUnits || 0} u.</div><div style="font-size:0.7rem; color:#64748B;">${s.productosActivos || 0} productos activos · Valor venta: ${fmtCLP(s.stockValueVenta || 0)}</div></div>
       `;
+
+      // Alertas de stock
+      const alertsEl = document.getElementById('cafAlertsBox');
+      if (alertsEl) {
+        const al = cafeteriaData.stockAlerts || [];
+        alertsEl.innerHTML = al.length
+          ? al.map(it => `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:9px; background:${it.saldo < 0 ? '#FEF2F2' : '#FFFBEB'}; border:1px solid ${it.saldo < 0 ? '#FECACA' : '#FDE68A'}; margin-bottom:6px; font-size:0.82rem;">
+              <strong>${escW(it.nombre)}</strong>
+              <span style="font-weight:800; color:${it.saldo < 0 ? '#B91C1C' : '#B45309'};">${it.saldo === 0 ? 'Agotado (0)' : it.saldo + ' u.'}</span>
+            </div>`).join('')
+          : '<p style="color:#16A34A; font-size:0.84rem; font-weight:700;">Todo el stock se encuentra en nivel saludable.</p>';
+      }
+
+      // Top productos más vendidos
+      const topEl = document.getElementById('cafTopSellingBox');
+      if (topEl) {
+        const top = cafeteriaData.topSelling || [];
+        const mx = Math.max(1, ...top.map(t => t.ingresoProd));
+        topEl.innerHTML = top.length
+          ? top.map(t => `<div style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:3px;"><span>${escW(t.nombre)} (${t.vendida} u.)</span><span style="color:#15803D;">${fmtCLP(t.ingresoProd)}</span></div>
+              <div style="height:7px; background:#DCFCE7; border-radius:999px; overflow:hidden;"><div style="width:${Math.round(t.ingresoProd / mx * 100)}%; height:100%; background:#16A34A;"></div></div>
+            </div>`).join('')
+          : '<p style="color:#64748B; font-size:0.84rem;">Sin ventas registradas.</p>';
+      }
+
+      // Punto de venta rápido (botones táctiles de productos activos)
+      const posEl = document.getElementById('cafQuickPosGrid');
+      if (posEl) {
+        posEl.innerHTML = (cafeteriaData.inventory || []).map(it => `
+          <button type="button" onclick="cafTapQuickProd('${escW(it.nombre).replace(/'/g,"\\'")}')" style="text-align:left; background:#FFF; border:1.5px solid #CBD5E1; border-radius:12px; padding:10px; cursor:pointer; font-family:inherit; transition:all 0.14s;">
+            <div style="font-size:0.78rem; font-weight:800; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escW(it.nombre)}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <span style="font-size:0.86rem; font-weight:800; color:#15803D;">${fmtCLP(it.precioVenta)}</span>
+              <span style="font-size:0.68rem; font-weight:800; padding:1px 6px; border-radius:999px; background:${it.saldo <= 0 ? '#FEE2E2' : (it.saldo <= 5 ? '#FEF3C7' : '#DCFCE7')}; color:${it.saldo <= 0 ? '#991B1B' : (it.saldo <= 5 ? '#92400E' : '#166534')};">${it.saldo} u.</span>
+            </div>
+          </button>
+        `).join('');
+      }
 
       const opts = (cafeteriaData.products || []).map(p => `<option value="${escW(p.nombre)}">${escW(p.nombre)}</option>`).join('');
       document.getElementById('cafSaleProd').innerHTML = opts;
       document.getElementById('cafPurProd').innerHTML = opts;
       cafFillSalePrice();
+      cafRecalcPrice();
 
       document.getElementById('cafExtrasTable').innerHTML = (cafeteriaData.extras || []).length ? `
         <table class="w-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th>Finanzas</th><th></th></tr></thead><tbody>
@@ -4210,14 +4433,18 @@
         </tr>`).join('')}</tbody></table>`;
 
       document.getElementById('cafStockTable').innerHTML = `
-        <table class="w-table"><thead><tr><th>Producto</th><th>Compra</th><th>Venta</th><th>Ganancia</th><th>Comprado</th><th>Vendido</th><th>Stock Saldo</th><th>Ventas $</th></tr></thead><tbody>
+        <table class="w-table"><thead><tr><th>Producto</th><th>Costo Unit.</th><th>P. Venta</th><th>Ganancia</th><th>Comp.</th><th>Vend.</th><th>Stock Saldo</th><th>Ventas $</th><th></th></tr></thead><tbody>
         ${(cafeteriaData.inventory || []).map(it => `<tr>
           <td><strong>${escW(it.nombre)}</strong>${it.proveedor ? `<div style="font-size:0.7rem; color:#64748B;">${escW(it.proveedor)}</div>` : ''}</td>
-          <td>${fmtCLP(it.precioCompra)}</td><td>${fmtCLP(it.precioVenta)}</td>
+          <td>${fmtCLP(it.precioCompra)}</td><td><strong>${fmtCLP(it.precioVenta)}</strong></td>
           <td style="color:#16A34A; font-weight:700;">${fmtCLP(it.gananciaUnit)} (${it.margenPct}%)</td>
           <td>${it.comprada}</td><td>${it.vendida}</td>
-          <td><span style="padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; background:${it.saldo < 0 ? '#FEE2E2' : (it.saldo <= 5 ? '#FEF3C7' : '#DCFCE7')}; color:${it.saldo < 0 ? '#991B1B' : (it.saldo <= 5 ? '#92400E' : '#166534')};">${it.saldo}</span></td>
+          <td><span style="padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; background:${it.saldo < 0 ? '#FEE2E2' : (it.saldo <= 5 ? '#FEF3C7' : '#DCFCE7')}; color:${it.saldo < 0 ? '#991B1B' : (it.saldo <= 5 ? '#92400E' : '#166534')};">${it.saldo === 0 ? '0 (Galletas)' : it.saldo}</span></td>
           <td style="font-weight:800;">${fmtCLP(it.ingresoProd)}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="w-icon-btn" onclick="cafEditProductPrice('${escW(it.nombre).replace(/'/g,"\\'")}', ${it.precioCompra || 0}, '${escW(it.categoria || '')}', '${escW(it.proveedor || '')}')" title="Calcular / cambiar precio"><i class="ri-calculator-line"></i></button>
+            ${it.id && it.nombre !== 'GALLETAS' ? `<button type="button" class="w-icon-btn danger" onclick="delCafProduct('${it.id}','${escW(it.nombre).replace(/'/g,"\\'")}')" title="Quitar del stock"><i class="ri-delete-bin-line"></i></button>` : ''}
+          </td>
         </tr>`).join('')}</tbody></table>`;
     }
 

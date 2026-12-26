@@ -1961,6 +1961,16 @@ app.post('/api/finance/cafeteria/products', authFinance, async (req, res) => {
   }
 });
 
+app.delete('/api/finance/cafeteria/products/:id', authFinance, async (req, res) => {
+  try {
+    await churchStore.deleteCafeteriaProduct(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar producto' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - ORGANIGRAMA VISUAL DE MINISTERIOS
 // --------------------------------------------------------------------------

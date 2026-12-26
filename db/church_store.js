@@ -255,6 +255,11 @@ async function seedChurchModulesIfEmpty() {
           }
           console.log('✅ Cafetería Dulce Paz importada desde Excel oficial.');
         }
+        // Limpiar del catálogo los productos sin stock (saldo 0) excepto GALLETAS
+        await pool.query(
+          `UPDATE cafeteria_products SET activo = FALSE
+           WHERE UPPER(nombre) IN ('GOLPE','TIFANY','CHUBI','DOBLÓN','DOBLON','TUYO','SÚPER 8','SUPER 8','SUSTANCIAS','FLIPY','AMBERRIES')`
+        );
       }
 
       // Seed Ministries org chart
@@ -1170,25 +1175,56 @@ async function getCafeteriaOverview() {
       saldo: comprada - vendida,
       ingresoProd
     };
-  }).filter(it => it.vendida > 0 || it.comprada > 0 || it.id);
+  }).filter(it => it.nombre === 'GALLETAS' || it.saldo !== 0);
+
+  // Filtrar catálogo activo de productos para selectores (sin stock 0 salvo GALLETAS)
+  const activeInvNames = new Set(inventory.map(it => it.nombre));
+  const activeProducts = products.filter(p => activeInvNames.has(String(p.nombre || '').toUpperCase()));
+
+  const topSelling = inventory
+    .filter(it => it.vendida > 0)
+    .sort((a, b) => b.ingresoProd - a.ingresoProd)
+    .slice(0, 6);
+
+  const stockAlerts = inventory
+    .filter(it => it.saldo < 0 || (it.saldo > 0 && it.saldo <= 5) || it.nombre === 'GALLETAS')
+    .sort((a, b) => a.saldo - b.saldo);
+
+  const stockUnits = inventory.filter(it => it.saldo > 0).reduce((s, it) => s + it.saldo, 0);
+  const stockValueVenta = inventory.filter(it => it.saldo > 0).reduce((s, it) => s + it.saldo * it.precioVenta, 0);
 
   return {
     summary: {
       totalVentas, totalCompras, ingresosExtras, egresosExtras,
       ingresos, egresos, saldo: ingresos - egresos,
       unidadesVendidas: normSales.reduce((s, x) => s + x.cantidad, 0),
-      unidadesCompradas: normPurchases.reduce((s, x) => s + x.cantidadProducto, 0)
+      unidadesCompradas: normPurchases.reduce((s, x) => s + x.cantidadProducto, 0),
+      stockUnits,
+      stockValueVenta,
+      productosActivos: inventory.length
     },
-    products: products.map(p => ({
+    products: activeProducts.map(p => ({
       id: p.id, nombre: p.nombre, categoria: p.categoria || 'Otros',
       precioCompra: Number(p.precio_compra || 0), precioVenta: Number(p.precio_venta || 0),
       proveedor: p.proveedor || ''
     })),
     inventory,
+    topSelling,
+    stockAlerts,
     sales: normSales,
     purchases: normPurchases,
     extras: normExtras
   };
+}
+
+async function deleteCafeteriaProduct(id) {
+  if (hasPostgres) await pool.query('UPDATE cafeteria_products SET activo = FALSE WHERE id = $1', [id]);
+  else {
+    const db = loadLocal();
+    const p = db.cafeteria_products.find(x => x.id === id);
+    if (p) p.activo = false;
+    saveLocal(db);
+  }
 }
 
 async function addCafeteriaSale(data, createdBy) {
@@ -2412,6 +2448,7 @@ module.exports = {
   addCafeteriaExtra,
   deleteCafeteriaExtra,
   upsertCafeteriaProduct,
+  deleteCafeteriaProduct,
   createFinanceTransaction,
   deleteFinanceTransaction,
   createFinanceProject,
