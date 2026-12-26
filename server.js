@@ -1,7 +1,9 @@
 const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
+const crypto = require('crypto');
 const path = require('path');
+const zlib = require('zlib');
 const bcrypt = require('bcryptjs');
 const multer = require('multer'); // added for file uploads
 const fs = require('fs'); // file system utilities
@@ -19,12 +21,55 @@ const PORT = process.env.PORT || 3000;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
+// Limitador de tasa reutilizable por IP (en memoria, sin dependencias extra)
+function createRateLimiter({ windowMs, max, message }) {
+  const buckets = new Map();
+  const timer = setInterval(() => {
+    const cutoff = Date.now() - windowMs;
+    for (const [k, rec] of buckets.entries()) {
+      if (rec.ts < cutoff) buckets.delete(k);
+    }
+  }, Math.max(60 * 1000, Math.min(windowMs, 10 * 60 * 1000)));
+  if (timer.unref) timer.unref();
+  return (req, res, next) => {
+    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    const rec = buckets.get(key);
+    if (rec && (now - rec.ts) < windowMs) {
+      if (rec.count >= max) {
+        return res.status(429).json({ error: message || 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.' });
+      }
+      rec.count += 1;
+      return next();
+    }
+    buckets.set(key, { count: 1, ts: now });
+    next();
+  };
+}
+
+// Validación estricta de imágenes base64 (bloquea SVG/HTML para evitar XSS)
+function isSafeRasterDataUrl(str) {
+  return typeof str === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(str);
+}
+
+// Neutralizar fórmulas en exportación CSV (Excel/Sheets Formula Injection)
+function csvCell(val) {
+  let s = String(val === null || val === undefined ? '' : val);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 // Cabeceras de seguridad HTTP globales
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'");
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   next();
 });
 
@@ -44,15 +89,25 @@ app.use(cors({
   },
   credentials: true
 }));
+app.use('/api/', createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 300,
+  message: 'Límite temporal de solicitudes excedido. Espera un momento.'
+}));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 const FORTY_FIVE_DAYS_MS = 45 * 24 * 60 * 60 * 1000;
 const sessionStore = new IFDPSessionStore();
+const SESSION_SECRET = process.env.SESSION_SECRET || (() => {
+  console.warn('⚠️ SESSION_SECRET no está definido; usando clave aleatoria temporal (configura SESSION_SECRET en Railway).');
+  return crypto.randomBytes(48).toString('hex');
+})();
 
 app.use(session({
   store: sessionStore,
-  secret: process.env.SESSION_SECRET || 'ifdp_secret_key_discipulado_2026',
+  name: 'ifdp.sid',
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   rolling: true,
@@ -65,14 +120,48 @@ app.use(session({
   }
 }));
 
-// Persistent upload directory (Railway) and Multer config
+// Persistent upload directory (Railway) and hardened Multer config
 const uploadDir = path.join(__dirname, 'persistent', 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
-const upload = multer({ dest: uploadDir });
-// Serve uploaded files via /uploads URL
-app.use('/uploads', express.static(uploadDir));
+const ALLOWED_UPLOAD_EXTS = new Set(['.pdf', '.ppt', '.pptx', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const ALLOWED_UPLOAD_MIMES = new Set([
+  'application/pdf',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif'
+]);
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, uploadDir),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      const safeExt = ALLOWED_UPLOAD_EXTS.has(ext) ? ext : '';
+      cb(null, `${Date.now()}-${crypto.randomBytes(12).toString('hex')}${safeExt}`);
+    }
+  }),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!ALLOWED_UPLOAD_EXTS.has(ext) || !ALLOWED_UPLOAD_MIMES.has(file.mimetype)) {
+      return cb(new Error('Tipo de archivo no permitido. Solo PDF, Office o imágenes (JPG/PNG/WEBP/GIF).'));
+    }
+    cb(null, true);
+  }
+});
+// Serve uploaded files via /uploads URL with safe download headers (nunca ejecutar HTML/SVG/JS)
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (!/\.(jpg|jpeg|png|webp|gif|pdf)$/i.test(req.path || '')) {
+    res.setHeader('Content-Disposition', 'attachment');
+  }
+  next();
+}, express.static(uploadDir, { dotfiles: 'deny', index: false }));
 
 // Super admin email constant
 const SUPERADMIN_EMAIL = 'chris.rodval@gmail.com';
@@ -353,25 +442,31 @@ app.get('/api/youtube/predicaciones', async (req, res) => {
 // --------------------------------------------------------------------------
 // RUTAS DE AUTENTICACIÓN (con protección anti fuerza bruta por IP)
 // --------------------------------------------------------------------------
-const loginAttempts = new Map();
-setInterval(() => {
-  const cutoff = Date.now() - 10 * 60 * 1000;
-  for (const [ip, rec] of loginAttempts.entries()) {
-    if (rec.ts < cutoff) loginAttempts.delete(ip);
-  }
-}, 5 * 60 * 1000);
+const loginLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+  message: 'Demasiados intentos. Espera unos minutos e intenta nuevamente.'
+});
+const scoreLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 30,
+  message: 'Espera un momento antes de guardar otro puntaje.'
+});
+const publicFormLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  message: 'Has enviado varias solicitudes seguidas. Espera unos minutos.'
+});
 
-app.post('/api/login', async (req, res) => {
-  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
-  const now = Date.now();
-  const rec = loginAttempts.get(ip);
-  if (rec && (now - rec.ts) < 10 * 60 * 1000 && rec.count >= 25) {
-    return res.status(429).json({ error: 'Demasiados intentos. Espera unos minutos e intenta nuevamente.' });
+app.post('/api/login', loginLimiter, async (req, res) => {
+  const { username, password } = req.body || {};
+  if (typeof username !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Usuario y contraseña requeridos.' });
   }
-  loginAttempts.set(ip, (rec && (now - rec.ts) < 10 * 60 * 1000) ? { count: rec.count + 1, ts: rec.ts } : { count: 1, ts: now });
-
-  const { username, password } = req.body;
-  const cleanUsername = (username || '').trim().replace(/\s+/g, ' ');
+  const cleanUsername = username.trim().replace(/\s+/g, ' ').slice(0, 120);
+  if (!cleanUsername || !password || password.length > 200) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  }
   try {
     const userRes = await pool.query(
       "SELECT * FROM users WHERE LOWER(TRIM(username)) = LOWER($1) OR LOWER(TRIM(COALESCE(email, ''))) = LOWER($1) OR LOWER(TRIM(nombre)) = LOWER($1)",
@@ -382,7 +477,7 @@ app.post('/api/login', async (req, res) => {
     }
     const user = userRes.rows[0];
 
-    const validPassword = bcrypt.compareSync(password, user.password_hash);
+    const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) {
       return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
@@ -418,8 +513,8 @@ app.put('/api/me/profile', async (req, res) => {
     return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
   }
   const { nombre, email, rut, direccion, edad, sexo, telefono, fotoUrl, contactoEmergenciaNombre, contactoEmergenciaTelefono } = req.body;
-  if (fotoUrl && typeof fotoUrl === 'string' && !fotoUrl.startsWith('data:image/')) {
-    return res.status(400).json({ error: 'Formato de imagen inválido.' });
+  if (fotoUrl && !isSafeRasterDataUrl(fotoUrl)) {
+    return res.status(400).json({ error: 'Formato de imagen inválido. Usa JPG, PNG, WEBP o GIF.' });
   }
   if (fotoUrl && fotoUrl.length > 3 * 1024 * 1024) {
     return res.status(400).json({ error: 'La imagen es demasiado grande.' });
@@ -543,12 +638,18 @@ function authCounselingAccess(req, res, next) {
 // RUTAS API - ESTUDIANTES (/discipulado)
 // --------------------------------------------------------------------------
 app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
-  const userId = req.query.studentId || req.session.user.id;
+  const caller = req.session.user;
+  const isAdminOrSuper = caller.role === 'admin' || (caller.email && caller.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+  // Prevención IDOR: un estudiante SOLO puede consultar su propio dashboard
+  const userId = (caller.role === 'student' && !isAdminOrSuper) ? caller.id : (req.query.studentId || caller.id);
   try {
     const studentRes = await pool.query('SELECT id, nombre, nivel, foto_url as "fotoUrl" FROM users WHERE id = $1', [userId]);
+    if (caller.role === 'paidagogo' && !isAdminOrSuper && req.query.studentId && studentRes.rows[0]?.nivel !== caller.nivel) {
+      return res.status(403).json({ error: 'Acceso denegado. Solo puedes ver estudiantes de tu propio nivel.' });
+    }
     // Para paidagogos: filtrar por su propio nivel, no por el del estudiante buscado
-    const callerNivel = req.session.user.nivel;
-    const studentNivel = (req.session.user.role === 'paidagogo') ? callerNivel : studentRes.rows[0]?.nivel;
+    const callerNivel = caller.nivel;
+    const studentNivel = (caller.role === 'paidagogo' && !isAdminOrSuper) ? callerNivel : studentRes.rows[0]?.nivel;
 
     let classesQuery = 'SELECT id, titulo, nivel, numero_clase as "numeroClase", youtube_id as "youtubeId", ppt_url as "pptUrl", apunte_url as "apunteUrl", descripcion, anexos_youtube as "anexosYoutube", visible, archived, archive_year as "archiveYear" FROM classes WHERE nivel = $1 AND (archived IS NULL OR archived = false)';
     let classesParams = [studentNivel];
@@ -618,8 +719,8 @@ app.get('/api/student/dashboard', authRole(['student', 'paidagogo', 'admin']), a
 // Foto de perfil opcional del estudiante
 app.post('/api/student/photo', authRole(['student', 'paidagogo', 'admin']), async (req, res) => {
   const { fotoUrl } = req.body;
-  if (fotoUrl && typeof fotoUrl === 'string' && !fotoUrl.startsWith('data:image/')) {
-    return res.status(400).json({ error: 'Formato de imagen inválido.' });
+  if (fotoUrl && !isSafeRasterDataUrl(fotoUrl)) {
+    return res.status(400).json({ error: 'Formato de imagen inválido. Usa JPG, PNG, WEBP o GIF.' });
   }
   if (fotoUrl && fotoUrl.length > 3 * 1024 * 1024) {
     return res.status(400).json({ error: 'La imagen es demasiado grande. Intenta con una más liviana.' });
@@ -732,6 +833,14 @@ app.get('/api/paidagogo/students', authRole(['paidagogo', 'admin']), async (req,
 app.post('/api/paidagogo/grades', authRole(['paidagogo', 'admin']), async (req, res) => {
   const { studentId, evaluacionId, evaluationId, unidad, nota: directNota, puntajeObtenido, puntajeTotal, observaciones } = req.body;
   const evalId = evaluacionId || evaluationId || null;
+  const caller = req.session.user;
+  const isAdminOrSuper = caller.role === 'admin' || (caller.email && caller.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+  if (caller.role === 'paidagogo' && !isAdminOrSuper) {
+    const checkSt = await pool.query('SELECT nivel FROM users WHERE id = $1', [studentId]).catch(() => ({ rows: [] }));
+    if (!checkSt.rows.length || checkSt.rows[0].nivel !== caller.nivel) {
+      return res.status(403).json({ error: 'Solo puedes calificar estudiantes de tu propio nivel.' });
+    }
+  }
 
   let nota = null;
   let pTotal = 7.0;
@@ -785,6 +894,14 @@ app.put('/api/paidagogo/grades/:id', authRole(['paidagogo', 'admin']), async (re
     const existing = await pool.query('SELECT * FROM grades WHERE id = $1', [gradeId]);
     if(existing.rows.length === 0) return res.status(404).json({ error: 'Calificación no encontrada' });
     const g = existing.rows[0];
+    const caller = req.session.user;
+    const isAdminOrSuper = caller.role === 'admin' || (caller.email && caller.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+    if (caller.role === 'paidagogo' && !isAdminOrSuper) {
+      const checkSt = await pool.query('SELECT nivel FROM users WHERE id = $1', [g.student_id]).catch(() => ({ rows: [] }));
+      if (!checkSt.rows.length || checkSt.rows[0].nivel !== caller.nivel) {
+        return res.status(403).json({ error: 'Solo puedes editar notas de estudiantes de tu propio nivel.' });
+      }
+    }
 
     let nota = null;
     let pTotal = puntajeTotal !== undefined ? parseFloat(puntajeTotal) : parseFloat(g.puntaje_total);
@@ -834,11 +951,18 @@ app.put('/api/paidagogo/grades/:id', authRole(['paidagogo', 'admin']), async (re
 app.post('/api/paidagogo/attendance', authRole(['paidagogo', 'admin']), async (req, res) => {
   const { classId, absentStudentIds } = req.body;
   try {
+    const caller = req.session.user;
+    const isAdminOrSuper = caller.role === 'admin' || (caller.email && caller.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+    const classRes = await pool.query('SELECT nivel FROM classes WHERE id = $1', [classId]);
+    if (!classRes.rows.length) return res.status(404).json({ error: 'Clase no encontrada' });
+    if (caller.role === 'paidagogo' && !isAdminOrSuper && classRes.rows[0].nivel !== caller.nivel) {
+      return res.status(403).json({ error: 'Solo puedes registrar asistencia para clases de tu propio nivel.' });
+    }
     // Limpiar previa
     await pool.query('DELETE FROM attendance WHERE class_id = $1', [classId]);
     
-    // Obtener estudiantes del mismo nivel que el pedagogo
-    const nivelId = req.session.user.nivel; 
+    // Obtener estudiantes del mismo nivel que la clase
+    const nivelId = classRes.rows[0].nivel; 
     const studentsRes = await pool.query(
       "SELECT id FROM users WHERE role = 'student' AND nivel = $1",
       [nivelId]
@@ -973,7 +1097,7 @@ app.get('/api/admin/export', authRole(['admin']), async (req, res) => {
       const presentAtt = uAtt.filter(a => a.status === 'presente').length;
       const avgAtt = totalAtt > 0 ? Math.round((presentAtt/totalAtt)*100) + '%' : 'N/A';
 
-      csv += `"${u.id}","${u.nombre}","${u.username}","${u.email}","${u.role}","${u.nivel}","${avgGrade}","${avgAtt}"\n`;
+      csv += [u.id, u.nombre, u.username, u.email, u.role, u.nivel, avgGrade, avgAtt].map(csvCell).join(',') + '\n';
     });
 
     res.header('Content-Type', 'text/csv; charset=utf-8');
@@ -1091,6 +1215,9 @@ app.post('/api/paidagogo/grades/batch', authRole(['paidagogo', 'admin']), upload
 // Crear evaluación (manual o formulario interactivo con autocalificación)
 app.post('/api/admin/evaluations', authRole(['admin', 'paidagogo']), async (req, res) => {
   const { titulo, nivel, puntajeTotal, descripcion, preguntas } = req.body;
+  const caller = req.session.user;
+  const isAdminOrSuper = caller.role === 'admin' || (caller.email && caller.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase());
+  const targetNivel = (caller.role === 'paidagogo' && !isAdminOrSuper) ? caller.nivel : nivel;
   const newId = 'e_' + Date.now();
   const qArr = Array.isArray(preguntas) ? preguntas.filter(q => q && String(q.pregunta || '').trim()) : [];
   const totalFromQs = qArr.reduce((acc, q) => acc + (Number(q.puntos) || 1), 0);
@@ -1099,7 +1226,7 @@ app.post('/api/admin/evaluations', authRole(['admin', 'paidagogo']), async (req,
   try {
     await pool.query(
       'INSERT INTO evaluations (id, titulo, nivel, puntaje_total, descripcion, preguntas_json) VALUES ($1, $2, $3, $4, $5, $6)',
-      [newId, titulo, nivel, pTotal, descripcion || '', preguntasJson]
+      [newId, titulo, targetNivel, pTotal, descripcion || '', preguntasJson]
     );
     res.json({ success: true, id: newId });
   } catch (err) {
@@ -1229,7 +1356,7 @@ app.get('/api/game/leaderboard', async (req, res) => {
   }
 });
 
-app.post('/api/game/score', async (req, res) => {
+app.post('/api/game/score', scoreLimiter, async (req, res) => {
   const score = Math.max(0, Math.min(999999, parseInt(req.body.score, 10) || 0));
   if (score <= 0) return res.json({ success: false });
   const user = req.session && req.session.user;
@@ -1481,7 +1608,7 @@ app.delete('/api/admin/evaluations/:id', authRole(['admin']), async (req, res) =
 });
 
 // Motivos de oración
-app.post('/api/prayer-requests', async (req, res) => {
+app.post('/api/prayer-requests', publicFormLimiter, async (req, res) => {
   const { nombre, motivo } = req.body;
   if (!motivo) {
     return res.status(400).json({ error: 'El motivo de oración es requerido' });
@@ -2316,7 +2443,7 @@ app.get('/api/push/public-key', (req, res) => {
   res.json({ publicKey: churchStore.getPublicVapidKey() });
 });
 
-app.post('/api/push/subscribe', async (req, res) => {
+app.post('/api/push/subscribe', createRateLimiter({ windowMs: 10 * 60 * 1000, max: 30 }), async (req, res) => {
   const sub = req.body.subscription || req.body;
   if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
     return res.status(400).json({ error: 'Suscripción push inválida' });
@@ -2677,6 +2804,132 @@ app.get('/juego', (req, res) => {
   res.sendFile(path.join(__dirname, 'juego.html'));
 });
 
+app.get('/trivia', (req, res) => {
+  res.sendFile(path.join(__dirname, 'trivia.html'));
+});
+
+app.get('/juegos', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// --------------------------------------------------------------------------
+// RUTAS API - TRIVIA BÍBLICA RELÁMPAGO (Banco 1.200+ preguntas verificadas)
+// --------------------------------------------------------------------------
+let triviaBankCache = null;
+function loadTriviaBank() {
+  if (!triviaBankCache) {
+    const p = path.join(__dirname, 'data', 'trivia', 'questions.json.gz');
+    if (!fs.existsSync(p)) return [];
+    const raw = zlib.gunzipSync(fs.readFileSync(p)).toString('utf8');
+    triviaBankCache = JSON.parse(raw);
+  }
+  return triviaBankCache;
+}
+
+const triviaRoundTokens = new Map();
+setInterval(() => {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [t, rec] of triviaRoundTokens.entries()) {
+    if (rec.ts < cutoff) triviaRoundTokens.delete(t);
+  }
+}, 5 * 60 * 1000);
+
+app.get('/api/trivia/meta', (req, res) => {
+  const bank = loadTriviaBank();
+  const catMap = {};
+  const diffMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  for (const q of bank) {
+    catMap[q.c] = (catMap[q.c] || 0) + 1;
+    diffMap[q.d] = (diffMap[q.d] || 0) + 1;
+  }
+  res.json({
+    totalQuestions: bank.length,
+    categories: Object.entries(catMap).map(([name, count]) => ({ name, count })),
+    difficulties: [
+      { id: 1, name: 'Corderitos', count: diffMap[1] || 0 },
+      { id: 2, name: 'Tekníon', count: diffMap[2] || 0 },
+      { id: 3, name: 'Neaniskos', count: diffMap[3] || 0 },
+      { id: 4, name: 'Érgates', count: diffMap[4] || 0 }
+    ]
+  });
+});
+
+app.get('/api/trivia/questions', createRateLimiter({ windowMs: 60 * 1000, max: 40 }), (req, res) => {
+  const bank = loadTriviaBank();
+  if (!bank.length) return res.status(503).json({ error: 'Banco de preguntas no disponible.' });
+  const cat = String(req.query.category || 'todas').trim();
+  const diff = parseInt(req.query.difficulty, 10);
+  const count = Math.max(5, Math.min(60, parseInt(req.query.count, 10) || 20));
+  let poolQs = bank;
+  if (cat && cat !== 'todas') {
+    poolQs = poolQs.filter(q => q.c === cat);
+  }
+  if (!isNaN(diff) && diff >= 1 && diff <= 4) {
+    poolQs = poolQs.filter(q => q.d === diff);
+  }
+  if (poolQs.length < 5) poolQs = bank;
+  // Fisher-Yates shuffle
+  const arr = poolQs.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const picked = arr.slice(0, count);
+  const roundToken = crypto.randomBytes(16).toString('hex');
+  triviaRoundTokens.set(roundToken, { ts: Date.now(), count: picked.length });
+  res.json({ roundToken, totalAvailable: poolQs.length, questions: picked });
+});
+
+app.get('/api/trivia/leaderboard', async (req, res) => {
+  try {
+    const r = await pool.query(`
+      SELECT player_name as "playerName",
+             MAX(score) as score,
+             MAX(correct_count) as "correctCount",
+             MAX(max_streak) as "maxStreak",
+             MAX(created_at) as "playedAt"
+      FROM trivia_scores
+      GROUP BY player_name
+      ORDER BY score DESC
+      LIMIT 10
+    `);
+    res.json({ scores: r.rows });
+  } catch (err) {
+    console.error(err);
+    res.json({ scores: [] });
+  }
+});
+
+app.post('/api/trivia/score', scoreLimiter, async (req, res) => {
+  const { roundToken, mode, difficulty } = req.body || {};
+  const score = Math.max(0, Math.min(100000, parseInt(req.body.score, 10) || 0));
+  const correctCount = Math.max(0, Math.min(200, parseInt(req.body.correctCount, 10) || 0));
+  const totalCount = Math.max(0, Math.min(200, parseInt(req.body.totalCount, 10) || 0));
+  const maxStreak = Math.max(0, Math.min(200, parseInt(req.body.maxStreak, 10) || 0));
+  if (score <= 0 || correctCount <= 0) return res.json({ success: false });
+  if (roundToken && triviaRoundTokens.has(roundToken)) {
+    const rec = triviaRoundTokens.get(roundToken);
+    triviaRoundTokens.delete(roundToken);
+    if ((Date.now() - rec.ts) < 2500) {
+      return res.status(400).json({ error: 'Ronda demasiado rápida para validar.' });
+    }
+  }
+  const user = req.session && req.session.user;
+  const name = (user ? user.nombre : String(req.body.playerName || 'Anónimo')).replace(/[<>]/g, '').trim().slice(0, 60) || 'Anónimo';
+  const safeMode = ['relampago', 'clasico', 'supervivencia'].includes(mode) ? mode : 'relampago';
+  const safeDiff = ['mixto', '1', '2', '3', '4'].includes(String(difficulty)) ? String(difficulty) : 'mixto';
+  try {
+    await pool.query(
+      'INSERT INTO trivia_scores (id, user_id, player_name, score, correct_count, total_count, mode, difficulty, max_streak) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+      ['ts_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex'), user ? user.id : null, name, score, correctCount, totalCount, safeMode, safeDiff, maxStreak]
+    );
+    res.json({ success: true, playerName: name, score });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'No se pudo guardar el puntaje' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - BIBLIA DIGITAL ESTILO YOUVERSION
 // --------------------------------------------------------------------------
@@ -2811,7 +3064,7 @@ app.get('/api/biblia/:version/:book/:chapter', (req, res) => {
 // --------------------------------------------------------------------------
 // RUTAS API - CONSEJERÍA PASTORAL
 // --------------------------------------------------------------------------
-app.post('/api/counseling', async (req, res) => {
+app.post('/api/counseling', publicFormLimiter, async (req, res) => {
   try {
     const created = await churchStore.createCounselingRequest(req.body || {}, req.session?.user || null);
     // Notificar push discretamente a administradores/pastores
@@ -2937,6 +3190,22 @@ app.delete('/api/leader-notes/:id', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar nota' });
   }
+});
+
+// Manejador global de errores (evita filtrar stack traces al cliente)
+app.use((err, req, res, next) => {
+  if (err && err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'El archivo excede el límite máximo de 10 MB.' });
+  }
+  if (err && /Tipo de archivo no permitido/i.test(err.message || '')) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Formato JSON inválido.' });
+  }
+  console.error('Unhandled error:', err && err.message ? err.message : err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ error: 'Error interno del servidor.' });
 });
 
 // Arrancar Servidor

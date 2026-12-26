@@ -121,14 +121,6 @@
       "versesCount": 31102
     },
     {
-      "code": "vbl2022",
-      "abbr": "VBL",
-      "name": "Versión Biblia Libre (2022)",
-      "default": false,
-      "requiresAuth": true,
-      "versesCount": 31086
-    },
-    {
       "code": "rv1909",
       "abbr": "RV1909",
       "name": "Reina-Valera 1909",
@@ -143,6 +135,30 @@
       "default": false,
       "requiresAuth": true,
       "versesCount": 31102
+    },
+    {
+      "code": "tla",
+      "abbr": "TLA",
+      "name": "Traducción en Lenguaje Actual",
+      "default": false,
+      "versesCount": 26541,
+      "requiresAuth": true
+    },
+    {
+      "code": "ntv",
+      "abbr": "NTV",
+      "name": "Nueva Traducción Viviente",
+      "default": false,
+      "versesCount": 31064,
+      "requiresAuth": true
+    },
+    {
+      "code": "nbv",
+      "abbr": "NBV",
+      "name": "Nueva Biblia Viva",
+      "default": false,
+      "versesCount": 29035,
+      "requiresAuth": true
     }
   ],
   "books": [

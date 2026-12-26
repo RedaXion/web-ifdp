@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trivia Bíblica Relámpago | Iglesia Familias de Paz</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/png" href="/images/game/ovejita-ifdp.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1220;
+      --card: #131E34;
+      --card2: #192844;
+      --line: rgba(148, 163, 184, 0.2);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --amber: #F59E0B;
+      --amber-hi: #FBBF24;
+      --green: #10B981;
+      --red: #EF4444;
+      --blue: #38BDF8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(245,158,11,0.16), transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(56,189,248,0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 36px;
+    }
+    .wrap { width: 100%; max-width: 560px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 2px solid var(--amber); padding: 2px; image-rendering: pixelated; }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 900; line-height: 1.05; }
+    .brand small { display: block; font-size: 0.72rem; color: var(--amber-hi); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--line); color: var(--text);
+      border-radius: 12px; padding: 8px 11px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      font-family: inherit;
+    }
+    .icon-btn:hover { border-color: var(--amber); }
+
+    .panel {
+      background: linear-gradient(180deg, var(--card), #101A2D);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.42);
+      margin-bottom: 14px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.4);
+      color: var(--amber-hi); font-size: 0.74rem; font-weight: 800;
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .title-big { margin: 0 0 6px; font-size: 1.65rem; font-weight: 900; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    .label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 14px 0 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip-btn {
+      background: var(--card2); border: 1.5px solid var(--line); color: var(--text);
+      border-radius: 14px; padding: 11px 8px; cursor: pointer; text-align: center;
+      font-family: inherit; transition: all 0.16s ease;
+    }
+    .chip-btn strong { display: block; font-size: 0.86rem; font-weight: 800; }
+    .chip-btn span { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .chip-btn.active { border-color: var(--amber); background: rgba(245,158,11,0.18); box-shadow: 0 0 0 2px rgba(245,158,11,0.16); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      background: var(--card2); border: 1.5px solid var(--line); color: var(--text);
+      border-radius: 999px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .pill.active { background: var(--amber); color: #0F172A; border-color: var(--amber); font-weight: 800; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 16px; padding: 15px 18px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C); color: #fff;
+      font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit;
+      box-shadow: 0 12px 28px rgba(234,88,12,0.34);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 18px;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 16px;
+      background: transparent; color: var(--text); font-size: 0.9rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; margin-top: 10px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* HUD en juego */
+    .hud {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .hud-box {
+      background: var(--card2); border: 1px solid var(--line); border-radius: 14px;
+      padding: 8px 6px; text-align: center;
+    }
+    .hud-box small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .hud-box strong { font-size: 1.08rem; font-weight: 900; color: var(--text); }
+    .hud-box.hot strong { color: var(--amber-hi); }
+
+    .timer-track {
+      width: 100%; height: 9px; border-radius: 999px; background: rgba(148,163,184,0.18);
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .timer-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #10B981, #F59E0B, #EF4444);
+      transition: width 0.1s linear;
+    }
+
+    .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .q-cat { font-size: 0.72rem; font-weight: 800; color: var(--blue); background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 4px 10px; border-radius: 999px; }
+    .q-diff { font-size: 0.72rem; font-weight: 800; color: var(--amber-hi); background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 4px 10px; border-radius: 999px; }
+
+    .q-text {
+      font-size: 1.12rem; font-weight: 800; line-height: 1.42; margin: 4px 0 16px;
+      white-space: pre-line; color: #FFFFFF;
+    }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; background: var(--card2);
+      border: 2px solid var(--line); border-radius: 15px; padding: 13px 14px;
+      color: var(--text); font-family: inherit; font-size: 0.94rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--amber); transform: translateY(-1px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-key {
+      width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; flex-shrink: 0;
+    }
+    .opt-btn.correct { background: rgba(16,185,129,0.22); border-color: #10B981; color: #ECFDF5; }
+    .opt-btn.correct .opt-key { background: #10B981; color: #062E22; }
+    .opt-btn.wrong { background: rgba(239,68,68,0.2); border-color: #EF4444; color: #FEF2F2; }
+    .opt-btn.wrong .opt-key { background: #EF4444; color: #fff; }
+
+    .feedback {
+      margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 0.86rem; font-weight: 700;
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .feedback.ok { display: flex; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #A7F3D0; }
+    .feedback.bad { display: flex; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #FECACA; }
+
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .r-box { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align: center; }
+    .r-box strong { display: block; font-size: 1.35rem; font-weight: 900; color: var(--amber-hi); }
+    .r-box small { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+    .input-row { display: flex; gap: 8px; margin-top: 10px; }
+    .input-row input {
+      flex: 1; background: var(--card2); border: 1.5px solid var(--line); color: var(--text);
+      border-radius: 12px; padding: 11px 12px; font-family: inherit; font-size: 16px; font-weight: 700;
+    }
+    .save-btn {
+      background: var(--green); color: #052E16; border: none; border-radius: 12px;
+      padding: 0 16px; font-weight: 900; font-family: inherit; cursor: pointer;
+    }
+
+    .lb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .lb-head h3 { margin: 0; font-size: 1rem; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+    .lb-row {
+      display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center;
+      padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.03);
+      margin-bottom: 6px; font-size: 0.86rem;
+    }
+    .lb-row:nth-child(1) { background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.38); }
+    .lb-rank { font-weight: 900; color: var(--amber-hi); text-align: center; }
+    .lb-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { font-weight: 900; color: #38BDF8; text-align: right; }
+    .lb-sub { font-size: 0.68rem; color: var(--muted); display: block; font-weight: 600; }
+
+    .hidden { display: none !important; }
+    @media (max-width: 420px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      .hud { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="/" class="brand">
+        <img src="/images/game/ovejita-ifdp.png" alt="Ovejita IFDP">
+        <div>
+          <h1>Trivia Bíblica Relámpago</h1>
+          <small id="bankBadge">Cargando banco de preguntas…</small>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="sfxBtn" class="icon-btn" type="button" onclick="toggleSfx()"><i class="ri-volume-up-fill"></i> SFX</button>
+        <a href="/juego" class="icon-btn" title="Ir a La Carrera de la Fe"><i class="ri-run-line"></i> Carrera</a>
+        <a href="/" class="icon-btn" title="Volver al inicio"><i class="ri-home-5-line"></i></a>
+      </div>
+    </div>
+
+    <!-- PANTALLA INICIAL -->
+    <section id="screenHome" class="panel">
+      <span class="hero-badge"><i class="ri-flashlight-fill"></i> JUEGOS IFDP</span>
+      <h2 class="title-big">¿Cuánto conoces la Palabra?</h2>
+      <p class="subtitle">Responde rápido, acumula rachas con multiplicador hasta <strong>×4 🔥</strong> y entra al Top 10 de Iglesia Familias de Paz.</p>
+
+      <div class="label">Modo de juego</div>
+      <div class="mode-grid">
+        <button type="button" class="chip-btn active" data-mode="relampago" onclick="setMode('relampago', this)">
+          <strong>⚡ Relámpago</strong><span>60 segundos</span>
+        </button>
+        <button type="button" class="chip-btn" data-mode="clasico" onclick="setMode('clasico', this)">
+          <strong>📖 Clásico</strong><span>15 preguntas</span>
+        </button>
+        <button type="button" class="chip-btn" data-mode="supervivencia" onclick="setMode('supervivencia', this)">
+          <strong>❤️ Desafío</strong><span>3 vidas</span>
+        </button>
+      </div>
+
+      <div class="label">Nivel / Dificultad</div>
+      <div class="pills" id="diffPills">
+        <button type="button" class="pill active" data-diff="mixto" onclick="setDiff('mixto', this)">Mixto</button>
+        <button type="button" class="pill" data-diff="1" onclick="setDiff('1', this)">Corderitos</button>
+        <button type="button" class="pill" data-diff="2" onclick="setDiff('2', this)">Tekníon</button>
+        <button type="button" class="pill" data-diff="3" onclick="setDiff('3', this)">Neaniskos</button>
+        <button type="button" class="pill" data-diff="4" onclick="setDiff('4', this)">Érgates</button>
+      </div>
+
+      <div class="label">Categoría</div>
+      <div class="pills" id="catPills">
+        <button type="button" class="pill active" data-cat="todas" onclick="setCat('todas', this)">Todas</button>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="startGame()">
+        <i class="ri-play-fill"></i> ¡Comenzar Trivia!
+      </button>
+    </section>
+
+    <!-- PANTALLA DE JUEGO -->
+    <section id="screenPlay" class="panel hidden">
+      <div class="hud">
+        <div class="hud-box hot"><small>Puntaje</small><strong id="hudScore">0</strong></div>
+        <div class="hud-box"><small>Racha</small><strong id="hudStreak">0</strong></div>
+        <div class="hud-box"><small id="hudModeLabel">Tiempo</small><strong id="hudModeVal">60s</strong></div>
+        <div class="hud-box"><small>Aciertos</small><strong id="hudAcc">0/0</strong></div>
+      </div>
+
+      <div class="timer-track"><div id="timerFill" class="timer-fill"></div></div>
+
+      <div class="q-meta">
+        <span class="q-cat" id="qCat">Categoría</span>
+        <span class="q-diff" id="qDiff">Nivel</span>
+      </div>
+      <div class="q-text" id="qText">Cargando pregunta…</div>
+      <div class="opts" id="optsBox"></div>
+      <div class="feedback" id="qFeedback">
+        <span id="fbText"></span>
+        <span id="fbRef" style="opacity:0.9; font-weight:800;"></span>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <section id="screenResult" class="panel hidden">
+      <span class="hero-badge"><i class="ri-trophy-fill"></i> RONDA FINALIZADA</span>
+      <h2 class="title-big" id="resTitle">¡Excelente partida!</h2>
+      <p class="subtitle" id="resSub">Tu puntaje se guardará en el ranking Top 10.</p>
+
+      <div class="result-stats">
+        <div class="r-box"><strong id="resScore">0</strong><small>Puntaje</small></div>
+        <div class="r-box"><strong id="resAcc">0/0</strong><small>Aciertos</small></div>
+        <div class="r-box"><strong id="resStreak">0</strong><small>Mejor Racha</small></div>
+      </div>
+
+      <div id="saveWrap">
+        <div class="label" style="margin-top:4px;">Guardar en Ranking Top 10</div>
+        <div class="input-row">
+          <input type="text" id="playerNameInput" maxlength="60" placeholder="Tu nombre o apodo">
+          <button type="button" class="save-btn" id="saveScoreBtn" onclick="saveScore()">Guardar</button>
+        </div>
+        <div id="saveMsg" style="font-size:0.8rem; color:var(--green); margin-top:6px; font-weight:700;"></div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="startGame()"><i class="ri-refresh-line"></i> Jugar de nuevo</button>
+      <button type="button" class="btn-ghost" onclick="showHome()"><i class="ri-settings-4-line"></i> Cambiar modo o nivel</button>
+    </section>
+
+    <!-- RANKING TOP 10 -->
+    <section class="panel">
+      <div class="lb-head">
+        <h3><i class="ri-trophy-fill" style="color:var(--amber);"></i> Top 10 Trivia IFDP</h3>
+        <button type="button" class="icon-btn" onclick="loadLeaderboard()" style="padding:5px 9px;"><i class="ri-refresh-line"></i></button>
+      </div>
+      <div id="lbList"><div style="color:var(--muted); font-size:0.85rem; text-align:center; padding:12px 0;">Cargando ranking…</div></div>
+    </section>
+  </div>
+
+  <script>
+    const DIFF_NAMES = { 1: 'Corderitos', 2: 'Tekníon', 3: 'Neaniskos', 4: 'Érgates' };
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    let mode = 'relampago';
+    let diff = 'mixto';
+    let category = 'todas';
+    let sfxOn = true;
+    let audioCtx = null;
+
+    let currentUser = null;
+    let roundToken = null;
+    let questions = [];
+    let qIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let answeredCount = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let lives = 3;
+    let timeLeft = 60;
+    let qTimeLeft = 18;
+    let maxQTime = 18;
+    let timerInt = null;
+    let locked = false;
+    let savedThisRound = false;
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function playTone(freq, dur, type = 'sine', gain = 0.09, delay = 0) {
+      if (!sfxOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(gain, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function sfxCorrect(st) {
+      const base = 523.25 + Math.min(st, 6) * 35;
+      playTone(base, 0.11, 'triangle', 0.11, 0);
+      playTone(base * 1.25, 0.14, 'triangle', 0.11, 0.07);
+      if (st >= 3) playTone(base * 1.5, 0.2, 'triangle', 0.1, 0.14);
+    }
+    function sfxWrong() {
+      playTone(220, 0.16, 'sawtooth', 0.07, 0);
+      playTone(165, 0.22, 'sawtooth', 0.07, 0.12);
+    }
+    function sfxFinish() {
+      playTone(523.25, 0.12, 'triangle', 0.1, 0);
+      playTone(659.25, 0.12, 'triangle', 0.1, 0.1);
+      playTone(783.99, 0.24, 'triangle', 0.12, 0.2);
+    }
+
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      document.getElementById('sfxBtn').innerHTML = sfxOn
+        ? '<i class="ri-volume-up-fill"></i> SFX'
+        : '<i class="ri-volume-mute-fill"></i> SFX';
+    }
+
+    function setMode(m, btn) {
+      mode = m;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setDiff(d, btn) {
+      diff = d;
+      document.querySelectorAll('#diffPills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setCat(c, btn) {
+      category = c;
+      document.querySelectorAll('#catPills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function showScreen(id) {
+      ['screenHome', 'screenPlay', 'screenResult'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+    function showHome() {
+      clearInterval(timerInt);
+      showScreen('screenHome');
+    }
+
+    async function initMeta() {
+      try {
+        const r = await fetch('/api/trivia/meta');
+        const d = await r.json();
+        document.getElementById('bankBadge').textContent = `${Number(d.totalQuestions || 0).toLocaleString('es-CL')} preguntas verificadas`;
+        const cp = document.getElementById('catPills');
+        cp.innerHTML = `<button type="button" class="pill active" data-cat="todas" onclick="setCat('todas', this)">Todas (${d.totalQuestions})</button>` +
+          (d.categories || []).map(c => `<button type="button" class="pill" data-cat="${esc(c.name)}" onclick="setCat('${esc(c.name)}', this)">${esc(c.name)} (${c.count})</button>`).join('');
+      } catch (_) {
+        document.getElementById('bankBadge').textContent = 'Banco bíblico listo';
+      }
+      try {
+        const me = await fetch('/api/me', { credentials: 'include' });
+        if (me.ok) {
+          const md = await me.json();
+          if (md.authenticated && md.user) {
+            currentUser = md.user;
+            document.getElementById('playerNameInput').value = currentUser.nombre || '';
+          }
+        }
+      } catch (_) {}
+      loadLeaderboard();
+    }
+
+    async function startGame() {
+      ensureAudio();
+      clearInterval(timerInt);
+      const count = mode === 'clasico' ? 15 : 50;
+      const qs = new URLSearchParams({ category, difficulty: diff, count: String(count) });
+      let data;
+      try {
+        const r = await fetch(`/api/trivia/questions?${qs.toString()}`);
+        data = await r.json();
+        if (!r.ok || !Array.isArray(data.questions) || !data.questions.length) {
+          throw new Error(data.error || 'No se pudieron cargar preguntas.');
+        }
+      } catch (e) {
+        alert(e.message || 'Error cargando preguntas');
+        return;
+      }
+
+      roundToken = data.roundToken;
+      questions = data.questions;
+      qIdx = 0;
+      score = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      streak = 0;
+      maxStreak = 0;
+      lives = 3;
+      timeLeft = 60;
+      qTimeLeft = 18;
+      locked = false;
+      savedThisRound = false;
+      document.getElementById('saveMsg').textContent = '';
+      document.getElementById('saveScoreBtn').disabled = false;
+
+      showScreen('screenPlay');
+      updateHud();
+      renderQuestion();
+
+      timerInt = setInterval(() => {
+        if (mode === 'relampago') {
+          timeLeft = Math.max(0, timeLeft - 0.1);
+          document.getElementById('timerFill').style.width = `${(timeLeft / 60) * 100}%`;
+          document.getElementById('hudModeVal').textContent = `${Math.ceil(timeLeft)}s`;
+          if (timeLeft <= 0) finishGame();
+        } else if (!locked) {
+          qTimeLeft = Math.max(0, qTimeLeft - 0.1);
+          document.getElementById('timerFill').style.width = `${(qTimeLeft / maxQTime) * 100}%`;
+          if (qTimeLeft <= 0) handleTimeout();
+        }
+      }, 100);
+    }
+
+    function updateHud() {
+      const mult = Math.min(4, 1 + Math.floor(streak / 3));
+      document.getElementById('hudScore').textContent = score.toLocaleString('es-CL');
+      document.getElementById('hudStreak').textContent = streak >= 3 ? `${streak} 🔥 ×${mult}` : String(streak);
+      document.getElementById('hudAcc').textContent = `${correctCount}/${answeredCount}`;
+      if (mode === 'relampago') {
+        document.getElementById('hudModeLabel').textContent = 'Tiempo';
+        document.getElementById('hudModeVal').textContent = `${Math.ceil(timeLeft)}s`;
+      } else if (mode === 'clasico') {
+        document.getElementById('hudModeLabel').textContent = 'Pregunta';
+        document.getElementById('hudModeVal').textContent = `${Math.min(qIdx + 1, questions.length)}/${questions.length}`;
+      } else {
+        document.getElementById('hudModeLabel').textContent = 'Vidas';
+        document.getElementById('hudModeVal').textContent = '❤️'.repeat(Math.max(0, lives)) || '0';
+      }
+    }
+
+    function renderQuestion() {
+      if (qIdx >= questions.length) { finishGame(); return; }
+      const q = questions[qIdx];
+      locked = false;
+      qTimeLeft = maxQTime;
+      document.getElementById('qCat').textContent = q.c;
+      document.getElementById('qDiff').textContent = `Nivel: ${DIFF_NAMES[q.d] || 'Mixto'}`;
+      document.getElementById('qText').textContent = q.q;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'feedback';
+      const box = document.getElementById('optsBox');
+      box.innerHTML = q.o.map((opt, i) => `
+        <button type="button" class="opt-btn" onclick="selectOption(${i}, this)">
+          <span class="opt-key">${LETTERS[i]}</span>
+          <span>${esc(opt)}</span>
+        </button>
+      `).join('');
+      if (mode !== 'relampago') document.getElementById('timerFill').style.width = '100%';
+      updateHud();
+    }
+
+    function selectOption(idx, btn) {
+      if (locked) return;
+      locked = true;
+      const q = questions[qIdx];
+      const buttons = document.querySelectorAll('#optsBox .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      answeredCount++;
+
+      const fb = document.getElementById('qFeedback');
+      const fbText = document.getElementById('fbText');
+      const fbRef = document.getElementById('fbRef');
+
+      if (idx === q.a) {
+        btn.classList.add('correct');
+        correctCount++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        const mult = Math.min(4, 1 + Math.floor(streak / 3));
+        const speedBonus = mode === 'relampago' ? 40 : Math.round((qTimeLeft / maxQTime) * 60);
+        const gained = (100 + speedBonus) * mult;
+        score += gained;
+        sfxCorrect(streak);
+        fb.className = 'feedback ok';
+        fbText.textContent = `¡Correcto! +${gained} pts`;
+      } else {
+        btn.classList.add('wrong');
+        if (buttons[q.a]) buttons[q.a].classList.add('correct');
+        streak = 0;
+        if (mode === 'supervivencia') lives--;
+        sfxWrong();
+        fb.className = 'feedback bad';
+        fbText.textContent = `Respuesta: ${q.o[q.a]}`;
+      }
+      fbRef.textContent = q.r || '';
+      updateHud();
+
+      const delay = mode === 'relampago' ? 680 : 1200;
+      setTimeout(() => {
+        if (mode === 'supervivencia' && lives <= 0) { finishGame(); return; }
+        if (mode === 'relampago' && timeLeft <= 0) { finishGame(); return; }
+        qIdx++;
+        renderQuestion();
+      }, delay);
+    }
+
+    function handleTimeout() {
+      if (locked) return;
+      locked = true;
+      const q = questions[qIdx];
+      const buttons = document.querySelectorAll('#optsBox .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      if (buttons[q.a]) buttons[q.a].classList.add('correct');
+      answeredCount++;
+      streak = 0;
+      if (mode === 'supervivencia') lives--;
+      sfxWrong();
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'feedback bad';
+      document.getElementById('fbText').textContent = `Se acabó el tiempo · Era: ${q.o[q.a]}`;
+      document.getElementById('fbRef').textContent = q.r || '';
+      updateHud();
+      setTimeout(() => {
+        if (mode === 'supervivencia' && lives <= 0) { finishGame(); return; }
+        qIdx++;
+        renderQuestion();
+      }, 1250);
+    }
+
+    function finishGame() {
+      clearInterval(timerInt);
+      sfxFinish();
+      document.getElementById('resScore').textContent = score.toLocaleString('es-CL');
+      document.getElementById('resAcc').textContent = `${correctCount}/${answeredCount}`;
+      document.getElementById('resStreak').textContent = String(maxStreak);
+      const pct = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+      document.getElementById('resTitle').textContent = pct >= 85 ? '¡Tremendo dominio bíblico!' : (pct >= 60 ? '¡Muy bien jugado!' : '¡Buen intento, sigue estudiando!');
+      document.getElementById('resSub').textContent = `Precisión: ${pct}% · ${mode === 'relampago' ? 'Modo Relámpago 60s' : (mode === 'clasico' ? 'Modo Clásico 15 preguntas' : 'Modo Desafío 3 vidas')}.`;
+      document.getElementById('saveWrap').classList.toggle('hidden', score <= 0);
+      showScreen('screenResult');
+    }
+
+    async function saveScore() {
+      if (savedThisRound || score <= 0) return;
+      const name = (document.getElementById('playerNameInput').value || '').trim() || 'Anónimo';
+      const btn = document.getElementById('saveScoreBtn');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/trivia/score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ roundToken, playerName: name, score, correctCount, totalCount: answeredCount, maxStreak, mode, difficulty: diff })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'No se pudo guardar');
+        savedThisRound = true;
+        document.getElementById('saveMsg').textContent = `✅ Guardado en el ranking como ${d.playerName}`;
+        loadLeaderboard();
+      } catch (e) {
+        btn.disabled = false;
+        document.getElementById('saveMsg').textContent = '';
+        alert(e.message || 'Error al guardar puntaje');
+      }
+    }
+
+    async function loadLeaderboard() {
+      const box = document.getElementById('lbList');
+      try {
+        const r = await fetch('/api/trivia/leaderboard');
+        const d = await r.json();
+        const rows = d.scores || [];
+        if (!rows.length) {
+          box.innerHTML = '<div style="color:var(--muted); font-size:0.85rem; text-align:center; padding:14px 0;">¡Sé el primero en registrar tu puntaje!</div>';
+          return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        box.innerHTML = rows.map((row, i) => `
+          <div class="lb-row">
+            <div class="lb-rank">${medals[i] || (i + 1)}</div>
+            <div class="lb-name">${esc(row.playerName)}<span class="lb-sub">${row.correctCount || 0} aciertos · Racha ${row.maxStreak || 0}</span></div>
+            <div class="lb-score">${Number(row.score || 0).toLocaleString('es-CL')} pts</div>
+          </div>
+        `).join('');
+      } catch (_) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:0.85rem; text-align:center;">Ranking no disponible ahora.</div>';
+      }
+    }
+
+    initMeta();
+  </script>
+</body>
+</html>

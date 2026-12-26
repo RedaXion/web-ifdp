@@ -275,7 +275,7 @@
           leaderWrap.style.display = 'block';
           memWrap.style.display = 'none';
           sel.innerHTML = '<option value="">-- Elegir persona para chatear --</option>'
-            + (contacts || []).map(c => `<option value="${c.id}">${c.closed ? '🔒 ' : (c.hasThread ? '💬 ' : '')}${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
+            + (contacts || []).map(c => `<option value="${escS(c.id)}">${c.closed ? '🔒 ' : (c.hasThread ? '💬 ' : '')}${escS(c.nombre)} (${escS(c.role)})</option>`).join('');
           if (activeChatPeerId && (contacts || []).some(c => c.id === activeChatPeerId)) {
             sel.value = activeChatPeerId;
             window.ifdpLoadPrivateChat(activeChatPeerId);
@@ -291,7 +291,7 @@
           if ((contacts || []).length) {
             memWrap.style.display = 'block';
             memList.innerHTML = contacts.map(c => `
-              <button type="button" onclick="window.ifdpLoadPrivateChat('${c.id}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:9px 12px; border-radius:10px; border:1.5px solid ${activeChatPeerId===c.id?'#0F172A':'#E2E8F0'}; background:${activeChatPeerId===c.id?'#EFF6FF':'#FFF'}; cursor:pointer; font-family:inherit; font-size:0.84rem; font-weight:700; color:#0F172A;">
+              <button type="button" onclick="window.ifdpLoadPrivateChat('${escS(c.id)}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:9px 12px; border-radius:10px; border:1.5px solid ${activeChatPeerId===c.id?'#0F172A':'#E2E8F0'}; background:${activeChatPeerId===c.id?'#EFF6FF':'#FFF'}; cursor:pointer; font-family:inherit; font-size:0.84rem; font-weight:700; color:#0F172A;">
                 <span>${c.closed ? '🔒 ' : '💬 '}Chat con ${escS(c.nombre)}</span>
                 <span style="font-size:0.7rem; color:${c.closed?'#991B1B':'#0284C7'};">${c.closed ? 'Cerrado' : 'Abrir'}</span>
               </button>

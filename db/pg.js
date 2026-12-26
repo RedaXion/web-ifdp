@@ -910,6 +910,19 @@ async function initDB() {
         score INTEGER NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )`);
+      // Tabla de puntajes de Trivia Bíblica Relámpago
+      await pool.query(`CREATE TABLE IF NOT EXISTS trivia_scores (
+        id VARCHAR(60) PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(id) ON DELETE SET NULL,
+        player_name VARCHAR(120) NOT NULL,
+        score INTEGER NOT NULL,
+        correct_count INTEGER DEFAULT 0,
+        total_count INTEGER DEFAULT 0,
+        mode VARCHAR(30) DEFAULT 'relampago',
+        difficulty VARCHAR(30) DEFAULT 'mixto',
+        max_streak INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
     } catch (e) {
       console.warn('DB Migration notice:', e.message);
     }
