@@ -457,6 +457,18 @@ function authSeguridadLeader(req, res, next) {
   return res.status(403).json({ error: 'Acceso denegado. Se requiere permiso de Área de Seguridad.' });
 }
 
+function authCafeteriaPOS(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
+  }
+  const u = req.session.user;
+  const isSuper = u.email && u.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase();
+  if (isSuper || u.role === 'admin' || u.permisoFinanzas || u.permisoCafeteriaLider) {
+    return next();
+  }
+  return res.status(403).json({ error: 'Acceso reservado para encargadas de Cafetería Dulce Paz.' });
+}
+
 function authCounselingAccess(req, res, next) {
   if (!req.session.user) {
     return res.status(401).json({ error: 'No autorizado. Debe iniciar sesión.' });
@@ -1971,6 +1983,40 @@ app.delete('/api/finance/cafeteria/products/:id', authFinance, async (req, res) 
   }
 });
 
+// ---- PORTAL CAFETERÍA DULCE PAZ (SOLO STOCK Y PUNTO DE VENTA — SIN TOTALES FINANCIEROS) ----
+app.get('/api/cafeteria/pos/overview', authCafeteriaPOS, async (req, res) => {
+  try {
+    const data = await churchStore.getCafeteriaPosOverview();
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al cargar Cafetería Dulce Paz' });
+  }
+});
+
+app.post('/api/cafeteria/pos/sales', authCafeteriaPOS, async (req, res) => {
+  if (!req.body.producto || !req.body.cantidad) {
+    return res.status(400).json({ error: 'Producto y cantidad son obligatorios' });
+  }
+  try {
+    const sale = await churchStore.addCafeteriaSale({ ...req.body, syncFinanzas: false }, req.session.user.id);
+    res.json({ success: true, sale });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al registrar venta' });
+  }
+});
+
+app.delete('/api/cafeteria/pos/sales/:id', authCafeteriaPOS, async (req, res) => {
+  try {
+    await churchStore.deleteCafeteriaSale(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al eliminar venta' });
+  }
+});
+
 // --------------------------------------------------------------------------
 // RUTAS API - ORGANIGRAMA VISUAL DE MINISTERIOS
 // --------------------------------------------------------------------------
@@ -2549,6 +2595,10 @@ app.get('/adoracion', (req, res) => {
 
 app.get('/danza', (req, res) => {
   res.sendFile(path.join(__dirname, 'danza.html'));
+});
+
+app.get('/cafeteria', (req, res) => {
+  res.sendFile(path.join(__dirname, 'cafeteria.html'));
 });
 
 app.get('/biblia', (req, res) => {

@@ -658,6 +658,7 @@ async function initDB() {
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_cuna_lider BOOLEAN DEFAULT FALSE');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_evangelismo_lider BOOLEAN DEFAULT FALSE');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_seguridad_lider BOOLEAN DEFAULT FALSE');
+      await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS permiso_cafeteria_lider BOOLEAN DEFAULT FALSE');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS contacto_emergencia_nombre VARCHAR(180)');
       await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS contacto_emergencia_telefono VARCHAR(60)');
       await pool.query('ALTER TABLE worship_services ADD COLUMN IF NOT EXISTS color_semanal VARCHAR(60)');

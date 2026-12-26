@@ -746,9 +746,7 @@
                   </div>
                   <input type="text" id="cafExConcepto" placeholder="Concepto (ej: ENTREGA PASTOR, HIELO)" required style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
                   <input type="number" id="cafExMonto" min="1" placeholder="Monto CLP" required style="padding:9px; border:1px solid var(--border-light); border-radius:8px;">
-                  <label style="font-size:0.8rem; display:flex; align-items:center; gap:7px; color:#166534; font-weight:700;">
-                    <input type="checkbox" id="cafExSyncFin" checked> Conectar automáticamente con Finanzas Generales
-                  </label>
+                  <div style="font-size:0.74rem; color:#78350F; background:#FEF3C7; border:1px solid #FDE68A; border-radius:8px; padding:7px 10px; font-weight:700;"><i class="ri-information-line"></i> Fondo independiente: Cafetería Dulce Paz nunca se mezcla con Finanzas Generales.</div>
                   <button type="submit" class="btn btn-primary" style="background:#92400E; border-color:#92400E;">Guardar Movimiento Extra</button>
                 </form>
               </div>
@@ -911,7 +909,15 @@
                   <h3 style="margin:0;"><i class="ri-archive-stack-line" style="color:#B45309;"></i> Stock Actual Dulce Paz</h3>
                   <p style="font-size:0.78rem; color:var(--text-secondary); margin:2px 0 0;">Se ocultan automáticamente los artículos con saldo 0 (excepto <strong>GALLETAS</strong>).</p>
                 </div>
-                <button type="button" onclick="switchCafTab('compras')" class="btn btn-outline" style="border-color:#7C3AED; color:#7C3AED; padding:7px 13px; font-size:0.8rem;"><i class="ri-calculator-line"></i> Abrir Calculadora de Precios</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="/cafeteria" target="_blank" class="btn btn-outline" style="border-color:#92400E; color:#92400E; padding:7px 13px; font-size:0.8rem;"><i class="ri-external-link-line"></i> Ver Portal /cafeteria</a>
+                  <button type="button" onclick="switchCafTab('compras')" class="btn btn-outline" style="border-color:#7C3AED; color:#7C3AED; padding:7px 13px; font-size:0.8rem;"><i class="ri-calculator-line"></i> Abrir Compras y Precios</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <input type="text" id="cafStockSearch" placeholder="Buscar producto o categoría..." oninput="renderCafStockTable()" style="flex:1; min-width:190px; padding:8px 12px; border:1.5px solid var(--border-light); border-radius:10px; font-size:0.86rem;">
+                <select id="cafStockFilterProd" onchange="renderCafStockTable()" style="padding:8px 10px; border:1.5px solid var(--border-light); border-radius:10px; font-size:0.84rem; background:#FFF;"><option value="">Todos los productos</option></select>
+                <select id="cafStockFilterCat" onchange="renderCafStockTable()" style="padding:8px 10px; border:1.5px solid var(--border-light); border-radius:10px; font-size:0.84rem; background:#FFF;"><option value="">Todas las categorías</option></select>
               </div>
               <div class="w-table-wrap" id="cafStockTable"></div>
             </div>
@@ -1545,6 +1551,7 @@
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermCuna"> Líder Cuna Profética</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermEvang"> Líder Evangelismo</label>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermSeg"> Líder Seguridad</label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="hmPermCaf"> Líder Cafetería (POS)</label>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" onclick="document.getElementById('hermanoModal').style.display='none'" class="btn btn-outline">Cancelar</button>
@@ -4034,7 +4041,7 @@
           <div class="fin-kpi"><div class="lbl">Promedio Ofrenda</div><div class="val" style="color:#0284C7;">${fmtCLP(s.promedioOfrenda)}</div></div>
           <div class="fin-kpi"><div class="lbl">Promedio Diezmo</div><div class="val" style="color:#7C3AED;">${fmtCLP(s.promedioDiezmo)}</div></div>
           <div class="fin-kpi"><div class="lbl">Ofrendas Especiales</div><div class="val" style="color:#EA580C;">${fmtCLP(s.totalOfrendasEspeciales)}</div></div>
-          <div class="fin-kpi" style="cursor:pointer; border-color:#D97706;" onclick="switchFinSubView('cafeteria')" title="Abrir Cafetería Dulce Paz"><div class="lbl" style="color:#92400E;">Cafetería Dulce Paz →</div><div class="val" style="color:#B45309;">${fmtCLP(cs.saldo || s.totalCafeteria || 0)}</div><div style="font-size:0.7rem; color:#78350F; margin-top:2px;">Ventas: ${fmtCLP(cs.totalVentas || 0)}</div></div>
+          <div class="fin-kpi" style="cursor:pointer; border-color:#D97706;" onclick="switchFinSubView('cafeteria')" title="Fondo independiente — Abrir Cafetería Dulce Paz"><div class="lbl" style="color:#92400E;">Cafetería Dulce Paz →</div><div class="val" style="color:#B45309;">${fmtCLP(cs.saldo || 0)}</div><div style="font-size:0.68rem; color:#78350F; margin-top:2px;">Fondo aparte · Solo visual · Ventas: ${fmtCLP(cs.totalVentas || 0)}</div></div>
         `;
 
         // Render Balance de Ingresos y Egresos (general + mensual)
@@ -4555,9 +4562,36 @@
           <td><button class="w-icon-btn danger" onclick="delCafPurchase('${x.id}')"><i class="ri-delete-bin-line"></i></button></td>
         </tr>`).join('')}</tbody></table>`;
 
-      document.getElementById('cafStockTable').innerHTML = `
+      const cafFp = document.getElementById('cafStockFilterProd');
+      if (cafFp) {
+        const prevFp = cafFp.value;
+        cafFp.innerHTML = '<option value="">Todos los productos</option>' + (cafeteriaData.inventory || []).map(it => `<option value="${escW(it.nombre)}">${escW(it.nombre)}</option>`).join('');
+        cafFp.value = prevFp;
+      }
+      const cafFc = document.getElementById('cafStockFilterCat');
+      if (cafFc) {
+        const prevFc = cafFc.value;
+        cafFc.innerHTML = '<option value="">Todas las categorías</option>' + (cafeteriaData.categories || []).map(c => `<option value="${escW(c)}">${escW(c)}</option>`).join('');
+        cafFc.value = prevFc;
+      }
+      renderCafStockTable();
+    }
+
+    function renderCafStockTable() {
+      const box = document.getElementById('cafStockTable');
+      if (!box || !cafeteriaData) return;
+      const q = (document.getElementById('cafStockSearch')?.value || '').toLowerCase().trim();
+      const fp = document.getElementById('cafStockFilterProd')?.value || '';
+      const fc = document.getElementById('cafStockFilterCat')?.value || '';
+      const list = (cafeteriaData.inventory || []).filter(it => {
+        if (fp && it.nombre !== fp) return false;
+        if (fc && (it.categoria || 'Otros') !== fc) return false;
+        if (q && !it.nombre.toLowerCase().includes(q) && !(it.categoria || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      box.innerHTML = list.length ? `
         <table class="w-table"><thead><tr><th>Producto</th><th>Categoría</th><th>Costo Unit.</th><th>P. Venta</th><th>Ganancia % (s/costo)</th><th>Comp.</th><th>Vend.</th><th>Stock Saldo</th><th>Ventas $</th><th></th></tr></thead><tbody>
-        ${(cafeteriaData.inventory || []).map(it => `<tr>
+        ${list.map(it => `<tr>
           <td><strong>${escW(it.nombre)}</strong></td>
           <td><span style="font-size:0.74rem; background:#F1F5F9; padding:2px 8px; border-radius:999px; font-weight:700;">${escW(it.categoria || 'Otros')}</span></td>
           <td>${fmtCLP(it.precioCompra)}</td><td><strong>${fmtCLP(it.precioVenta)}</strong></td>
@@ -4569,7 +4603,7 @@
             <button type="button" class="w-icon-btn" onclick="cafEditProductPrice('${escW(it.nombre).replace(/'/g,"\\'")}', ${it.precioCompra || 0})" title="Modificar precio"><i class="ri-edit-line"></i></button>
             ${it.id && it.nombre !== 'GALLETAS' ? `<button type="button" class="w-icon-btn danger" onclick="delCafProduct('${it.id}','${escW(it.nombre).replace(/'/g,"\\'")}')" title="Quitar del stock"><i class="ri-delete-bin-line"></i></button>` : ''}
           </td>
-        </tr>`).join('')}</tbody></table>`;
+        </tr>`).join('')}</tbody></table>` : '<p style="padding:12px; color:#64748B;">No se encontraron productos con ese filtro.</p>';
     }
 
     document.getElementById('cafExtraForm')?.addEventListener('submit', async (e) => {
@@ -4581,7 +4615,7 @@
           tipo: document.getElementById('cafExTipo').value,
           concepto: document.getElementById('cafExConcepto').value.trim(),
           monto: Number(document.getElementById('cafExMonto').value),
-          syncFinanzas: document.getElementById('cafExSyncFin').checked
+          syncFinanzas: false
         })
       });
       if (res.ok) { document.getElementById('cafExtraForm').reset(); await loadCafeteria(); await loadFinance(); }
@@ -4818,6 +4852,7 @@
         document.getElementById('hmPermCuna').checked = Boolean(m.permisoCunaLider);
         document.getElementById('hmPermEvang').checked = Boolean(m.permisoEvangelismoLider);
         document.getElementById('hmPermSeg').checked = Boolean(m.permisoSeguridadLider);
+        document.getElementById('hmPermCaf').checked = Boolean(m.permisoCafeteriaLider);
         hmCurrentFotoUrl = m.fotoUrl || null;
         document.getElementById('hmFotoPreview').src = m.fotoUrl || (m.sexo === 'F' ? '/images/logos-2027/avatar-lego-mujer.svg' : '/images/logos-2027/avatar-lego-hombre.svg');
         renderHmFamilySection(m);
@@ -4902,6 +4937,7 @@
         permisoCunaLider: document.getElementById('hmPermCuna').checked,
         permisoEvangelismoLider: document.getElementById('hmPermEvang').checked,
         permisoSeguridadLider: document.getElementById('hmPermSeg').checked,
+        permisoCafeteriaLider: document.getElementById('hmPermCaf').checked,
         fotoUrl: hmCurrentFotoUrl,
         ministryIds
       };

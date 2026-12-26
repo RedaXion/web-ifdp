@@ -78,6 +78,7 @@ function mapUser(u) {
     permisoCunaLider: Boolean(u.permiso_cuna_lider || u.permisoCunaLider),
     permisoEvangelismoLider: Boolean(u.permiso_evangelismo_lider || u.permisoEvangelismoLider),
     permisoSeguridadLider: Boolean(u.permiso_seguridad_lider || u.permisoSeguridadLider),
+    permisoCafeteriaLider: Boolean(u.permiso_cafeteria_lider || u.permisoCafeteriaLider),
     contactoEmergenciaNombre: u.contacto_emergencia_nombre || u.contactoEmergenciaNombre || '',
     contactoEmergenciaTelefono: u.contacto_emergencia_telefono || u.contactoEmergenciaTelefono || ''
   };
@@ -345,6 +346,18 @@ async function seedChurchModulesIfEmpty() {
            VALUES ('mm_danitza_coros_' || $1, 'min_coros', $1, 'Líder Corros IFDP', TRUE)
            ON CONFLICT (ministry_id, user_id) DO UPDATE SET es_lider = TRUE`,
           [dr.id]
+        );
+      }
+
+      // Permiso de acceso Cafetería Dulce Paz (POS + Stock) para Meredith Valdenegro
+      const mereRes = await pool.query("SELECT id FROM users WHERE LOWER(nombre) LIKE '%meredith%'");
+      for (const mr of mereRes.rows) {
+        await pool.query('UPDATE users SET permiso_cafeteria_lider = TRUE WHERE id = $1', [mr.id]);
+        await pool.query(
+          `INSERT INTO ministry_members (id, ministry_id, user_id, funcion, es_lider)
+           VALUES ('mm_meredith_caf_' || $1, 'min_cafeteria', $1, 'Encargada Cafetería Dulce Paz', TRUE)
+           ON CONFLICT (ministry_id, user_id) DO UPDATE SET es_lider = TRUE`,
+          [mr.id]
         );
       }
 
@@ -662,15 +675,16 @@ async function createHermano(data) {
     permiso_cuna_lider: Boolean(data.permisoCunaLider),
     permiso_evangelismo_lider: Boolean(data.permisoEvangelismoLider),
     permiso_seguridad_lider: Boolean(data.permisoSeguridadLider),
+    permiso_cafeteria_lider: Boolean(data.permisoCafeteriaLider),
     contacto_emergencia_nombre: (data.contactoEmergenciaNombre || '').trim(),
     contacto_emergencia_telefono: (data.contactoEmergenciaTelefono || '').trim(),
     foto_url: data.fotoUrl || null
   };
   if (hasPostgres) {
     await pool.query(
-      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
-      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.permiso_seguridad_lider, row.contacto_emergencia_nombre, row.contacto_emergencia_telefono, row.foto_url]
+      `INSERT INTO users (id, nombre, username, email, password_hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
+      [row.id, row.nombre, row.username, row.email, row.password_hash, row.role, row.nivel, row.rut, row.direccion, row.edad, row.sexo, row.telefono, row.es_nuevo, row.permiso_finanzas, row.permiso_danza_lider, row.permiso_adoracion_lider, row.permiso_cuna_lider, row.permiso_evangelismo_lider, row.permiso_seguridad_lider, row.permiso_cafeteria_lider, row.contacto_emergencia_nombre, row.contacto_emergencia_telefono, row.foto_url]
     );
   } else {
     const db = loadLocal();
@@ -747,21 +761,22 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     const permiso_cuna_lider = data.permisoCunaLider !== undefined ? Boolean(data.permisoCunaLider) : Boolean(c.permiso_cuna_lider);
     const permiso_evangelismo_lider = data.permisoEvangelismoLider !== undefined ? Boolean(data.permisoEvangelismoLider) : Boolean(c.permiso_evangelismo_lider);
     const permiso_seguridad_lider = data.permisoSeguridadLider !== undefined ? Boolean(data.permisoSeguridadLider) : Boolean(c.permiso_seguridad_lider);
+    const permiso_cafeteria_lider = data.permisoCafeteriaLider !== undefined ? Boolean(data.permisoCafeteriaLider) : Boolean(c.permiso_cafeteria_lider);
 
     if (data.password && data.password.trim()) {
       const hash = bcrypt.hashSync(data.password, 10);
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20, foto_url=$21 WHERE id=$22`,
-        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, password_hash=$4, role=$5, nivel=$6, rut=$7, direccion=$8, edad=$9, sexo=$10, telefono=$11, es_nuevo=$12, permiso_finanzas=$13, permiso_danza_lider=$14, permiso_adoracion_lider=$15, permiso_cuna_lider=$16, permiso_evangelismo_lider=$17, permiso_seguridad_lider=$18, permiso_cafeteria_lider=$19, contacto_emergencia_nombre=$20, contacto_emergencia_telefono=$21, foto_url=$22 WHERE id=$23`,
+        [nombre, username, email, hash, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
       );
     } else {
       await pool.query(
-        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, contacto_emergencia_nombre=$18, contacto_emergencia_telefono=$19, foto_url=$20 WHERE id=$21`,
-        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
+        `UPDATE users SET nombre=$1, username=$2, email=$3, role=$4, nivel=$5, rut=$6, direccion=$7, edad=$8, sexo=$9, telefono=$10, es_nuevo=$11, permiso_finanzas=$12, permiso_danza_lider=$13, permiso_adoracion_lider=$14, permiso_cuna_lider=$15, permiso_evangelismo_lider=$16, permiso_seguridad_lider=$17, permiso_cafeteria_lider=$18, contacto_emergencia_nombre=$19, contacto_emergencia_telefono=$20, foto_url=$21 WHERE id=$22`,
+        [nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url, id]
       );
     }
     if (Array.isArray(data.ministryIds)) await syncUserMinistries(id, data.ministryIds);
-    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url });
+    return mapUser({ ...c, nombre, username, email, role, nivel, rut, direccion, edad, sexo, telefono, es_nuevo, permiso_finanzas, permiso_danza_lider, permiso_adoracion_lider, permiso_cuna_lider, permiso_evangelismo_lider, permiso_seguridad_lider, permiso_cafeteria_lider, contacto_emergencia_nombre, contacto_emergencia_telefono, foto_url });
   }
 
   const db = loadLocal();
@@ -788,6 +803,7 @@ async function updateHermano(id, data, isSelfUpdate = false) {
     if (data.permisoCunaLider !== undefined) u.permiso_cuna_lider = Boolean(data.permisoCunaLider);
     if (data.permisoEvangelismoLider !== undefined) u.permiso_evangelismo_lider = Boolean(data.permisoEvangelismoLider);
     if (data.permisoSeguridadLider !== undefined) u.permiso_seguridad_lider = Boolean(data.permisoSeguridadLider);
+    if (data.permisoCafeteriaLider !== undefined) u.permiso_cafeteria_lider = Boolean(data.permisoCafeteriaLider);
     if (data.password && data.password.trim()) u.password_hash = bcrypt.hashSync(data.password, 10);
   }
   saveLocal(db);
@@ -1236,6 +1252,38 @@ async function deleteCafeteriaProduct(id) {
   }
 }
 
+// Vista estrictamente restringida para POS de Cafetería Dulce Paz (Meredith Valdenegro)
+// NO expone ingresos totales, egresos, saldo de caja, costos unitarios ni ganancias.
+async function getCafeteriaPosOverview() {
+  const full = await getCafeteriaOverview();
+  return {
+    categories: full.categories,
+    inventory: full.inventory.map(it => ({
+      id: it.id,
+      nombre: it.nombre,
+      categoria: it.categoria,
+      precioVenta: it.precioVenta,
+      comprada: it.comprada,
+      vendida: it.vendida,
+      saldo: it.saldo
+    })),
+    products: full.products.map(p => ({
+      id: p.id,
+      nombre: p.nombre,
+      categoria: p.categoria,
+      precioVenta: p.precioVenta
+    })),
+    sales: full.sales.map(s => ({
+      id: s.id,
+      fecha: s.fecha,
+      producto: s.producto,
+      cantidad: s.cantidad,
+      valorUnitario: s.valorUnitario,
+      valorTotal: s.valorTotal
+    }))
+  };
+}
+
 async function addCafeteriaSale(data, createdBy) {
   const id = 'cv_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
   const fecha = data.fecha || new Date().toISOString().slice(0, 10);
@@ -1245,6 +1293,7 @@ async function addCafeteriaSale(data, createdBy) {
   const valorTotal = cantidad * valorUnitario;
   const medioPago = String(data.medioPago || 'EFECTIVO').toUpperCase();
   const notas = String(data.notas || '').trim();
+  // Cafetería Dulce Paz es un fondo completamente independiente: nunca se mezcla con finance_transactions.
   if (hasPostgres) {
     await pool.query(
       `INSERT INTO cafeteria_sales (id, fecha, producto, cantidad, valor_unitario, valor_total, medio_pago, notas, created_by)
@@ -1255,12 +1304,6 @@ async function addCafeteriaSale(data, createdBy) {
     const db = loadLocal();
     db.cafeteria_sales.push({ id, fecha, producto, cantidad, valor_unitario: valorUnitario, valor_total: valorTotal, medio_pago: medioPago, notas, created_by: createdBy || null });
     saveLocal(db);
-  }
-  if (data.syncFinanzas) {
-    await createFinanceTransaction({
-      fecha, tipo: 'ingreso', categoria: 'cafeteria', ambito: 'reunion',
-      monto: valorTotal, descripcion: `Cafetería Dulce Paz · Venta ${cantidad}x ${producto}`
-    }, createdBy);
   }
   return { id, fecha, producto, cantidad, valorUnitario, valorTotal };
 }
@@ -1351,21 +1394,8 @@ async function addCafeteriaExtra(data, createdBy) {
   const tipo = data.tipo === 'ingreso' ? 'ingreso' : 'egreso';
   const concepto = String(data.concepto || '').trim().toUpperCase();
   const monto = Math.max(0, parseInt(data.monto, 10) || 0);
-  let linkedFinanceTxId = null;
-
-  if (data.syncFinanzas && monto > 0) {
-    // Interconexión real con Finanzas IFDP: ej. "ENTREGA PASTOR" entra como ingreso de Cafetería a Finanzas Generales
-    const finTipo = /entrega\s*pastor/i.test(concepto) ? 'ingreso' : tipo;
-    const tx = await createFinanceTransaction({
-      fecha,
-      tipo: finTipo,
-      categoria: 'cafeteria',
-      ambito: 'reunion',
-      monto,
-      descripcion: `Cafetería Dulce Paz · ${concepto}`
-    }, createdBy);
-    linkedFinanceTxId = tx.id;
-  }
+  // Fondo de Cafetería completamente independiente de Finanzas Generales (nunca se entrelazan).
+  const linkedFinanceTxId = null;
 
   if (hasPostgres) {
     await pool.query(
@@ -2487,6 +2517,7 @@ module.exports = {
   logRehearsal,
   getFinanceOverview,
   getCafeteriaOverview,
+  getCafeteriaPosOverview,
   addCafeteriaSale,
   deleteCafeteriaSale,
   addCafeteriaPurchase,
